@@ -1,7 +1,7 @@
 // The 3D car: loading, layers, picking, highlights, damage decals. Knows nothing about parts.
 import * as T from '../vendor/three.js';
 import { ZONES, MARKERS } from './zones.js';
-import { grime } from './grime.js';
+import { surface } from './grime.js';
 
 T.BufferGeometry.prototype.computeBoundsTree = T.computeBoundsTree;
 T.BufferGeometry.prototype.disposeBoundsTree = T.disposeBoundsTree;
@@ -71,7 +71,7 @@ export class Stage extends EventTarget {
         m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1);
         m.geometry.computeBoundsTree();
         m.userData = { zone, detail, node: name, base: m.material, mat: m.material.name };
-        if (mech && !m.material.userData.grime) grime(m.material);
+        if (!m.material.userData.surface) surface(m.material, mech);
         this.scene.add(m); this.meshes.push(m);
         if (!this.zoneMeshes.has(zone)) this.zoneMeshes.set(zone, []);
         this.zoneMeshes.get(zone).push(m);
@@ -116,7 +116,7 @@ export class Stage extends EventTarget {
   tinted(base, colour, k) {
     const key = `${base.uuid}|${colour}|${k}`; this.cache ??= new Map();
     let m = this.cache.get(key);
-    if (!m) { m = base.clone(); if (base.userData.grime) grime(m); m.emissive = new T.Color(colour); m.emissiveIntensity = k; m.emissiveMap = null; this.cache.set(key, m); }
+    if (!m) { m = base.clone(); surface(m); m.emissive = new T.Color(colour); m.emissiveIntensity = k; m.emissiveMap = null; this.cache.set(key, m); }
     m.color.copy(base.color).lerp(new T.Color(colour), k > .3 ? .55 : .3); if (m.map && k > .3) m.map = null;
     return m;
   }

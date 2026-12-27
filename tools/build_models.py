@@ -10,7 +10,7 @@ for c in cat['categories']:
     for d in c['diagrams']:
         for p in d['parts']: rows.setdefault(group(p.get('zone',d['zone'])),[]).append((d,p))
 ALL=[x for v in rows.values() for x in v]
-EXTRA={'sensors':['exhaust-front','engine-block','radiator','vanos','oil-filter','sump'],'glass-side':['grille','windscreen'],'windscreen':['grille'],'brake-lines':['brake-booster'],'belts':['engine-block'],'hub-rear':['hub-front'],'floor':['underbody-shield','fender-f'],'cylinder-head':['engine-block'],'door-f':['locks'],'door-r':['locks'],'shifter-linkage':['shifter'],'control-arm-front':[],'bumper-front':['fog','grille']}
+EXTRA={'sensors':['exhaust-front','engine-block','radiator','vanos','oil-filter','sump'],'glass-side':['grille','windscreen'],'windscreen':['grille'],'brake-lines':['brake-booster'],'belts':['engine-block'],'hub-rear':['hub-front'],'floor':['underbody-shield','fender-f','strut-front'],'cabin-filter':['windscreen','hood'],'cylinder-head':['engine-block'],'door-f':['locks'],'door-r':['locks'],'shifter-linkage':['shifter'],'control-arm-front':[],'bumper-front':['fog','grille']}
 # node stem -> what the row must (and must not) say. Order matters: best row first.
 RULES={
  'control-arm-front__arm':r'control arm repair kit|control arm without','control-arm-front__bracket':r'fcab bracket set','control-arm-front__bushing-rear':r'fcab bracket set.*66|fcab bracket set|fcab bushing','control-arm-front__ball-joint':r'control arm repair kit|self-locking nut',
@@ -46,6 +46,11 @@ RULES={
  'exhaust-rear__rubber-mount':r'rubber|hanger','engine-mount__mount':r'^engine mount(?!.*shield)','alternator__alternator':r'^alternator','alternator__pulley':r'pulley|regulator','starter__starter':r'^starter','dme__control-unit':r'control unit|programmed','dme__box':r'control unit','battery__battery':r'^battery \d|^battery$','battery__cables':r'battery cable','battery__hold-down':r'hold-down','cabin-filter__element':r'^cabin filter','cabin-filter__housing':r'housing','cylinder-head__head':r'^cylinder head with','cylinder-head__gasket':r'head gasket','engine-block__timing-cover':r'timing case cover','engine-block__crank-seal-front':r'front crankshaft seal|crankshaft seal, front','engine-block__crankshaft-end':r'rear crankshaft seal','engine-block__block':r'gasket set, engine block',
  'glass-side__frame':r'window frame cover','glass-side__trim':r'window moulding','windscreen__cowl':r'windscreen cover \(cowl','windscreen__trim':r'upper cover','door-f__handle':r'handle','door-r__handle':r'handle','sill__panel':r'outer sill cover','steering-wheel__wheel':r'steering wheel','oil-filter__pressure-switch':r'pressure switch','expansion-tank__bleed-screw':r'bleed|vent','floor__liner-front':r'(liner|arch|wheel housing|cover, wheel)','ac__lines':r'hose|pipe','exhaust-mid__pipes':r'front silencer','exhaust-mid__rear-pipe':r'front silencer','wheel__wheel':r'styl','seats__front':r'seat','radiator__radiator':r'^radiator, manual gearbox, with a/c|^radiator',
  'exhaust-front__manifold-rear':r'manifold with catalyst, cyl. 4-6','strut-front__spring':r'coil spring','bumper-front__lower-grille':r'zzz','bumper-front__plate-holder':r'(licen|plate|number).*(holder|base|bracket)','gearbox__output-flange':r'output flange|flange',
+ 'valve-cover__cover-right':r'^coil cover','injectors__rail-cover':r'fuel rail cover','airbox__fan-cover':r'^intake duct','airbox__intake-snorkel':r'^intake duct|housing|air filter',
+ 'wipers__washer-tank':r'(^washer fluid tank|zzscrew)','wipers__washer-pump':r'(^washer pump|zzscrew)','cabin-filter__seal':r'^seal, filter housing|engine compartment seal','cabin-filter__cowl-panel':r'windscreen cover \(cowl',
+ 'cabin-filter__cable-duct':r'housing|filter cover','headlight-__housing':r'^headlight, ','dme__harness-box':r'control unit','dme__wiring-loom':r'control unit',
+ 'battery__jump-terminal':r'cover, b\+ base|cover for b\+ base','floor__strut-tower':r'reinforcement, strut tower',
+ 'exhaust-mid__front-silencers':r'front silencer','subframe-front__reinforcement-plate':r'reinforcement plate','floor__side-cover':r'^cover$',
 }
 out={}; miss=[]
 for n in nodes:

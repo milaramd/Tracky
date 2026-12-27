@@ -1,12 +1,12 @@
 {
 "files": [
 {
-"url": "/models/body.glb?v=1798395930",
-"bytes": 7313288
+"url": "/models/body.glb?v=1798415182",
+"bytes": 7510340
 },
 {
-"url": "/models/mech.glb?v=1798395930",
-"bytes": 7124208
+"url": "/models/mech.glb?v=1798415182",
+"bytes": 10897024
 }
 ],
 "nodes": {
@@ -353,6 +353,9 @@
 "64-ac/4",
 "64-ac/7"
 ],
+"airbox__fan-cover": [
+"13-airbox/9"
+],
 "airbox__filter": [
 "13-airbox/2"
 ],
@@ -361,6 +364,10 @@
 ],
 "airbox__intake-boot": [
 "13-maf/3"
+],
+"airbox__intake-snorkel": [
+"13-airbox/9",
+"13-airbox/2"
 ],
 "airbox__maf": [
 "13-maf/1"
@@ -384,6 +391,11 @@
 ],
 "battery__hold-down": [
 "61-battery-holder/03"
+],
+"battery__jump-terminal": [
+"61-battery-cable/08",
+"61-battery-cable/06",
+"61-battery-cable/09"
 ],
 "belts__ac-belt": [
 "11-belt-ac/1"
@@ -561,6 +573,14 @@
 "brake-rear__wear-sensor-r": [
 "34-rear/12"
 ],
+"cabin-filter__cable-duct": [
+"64-cabin-filter/2",
+"64-cabin-filter/3",
+"64-cabin-filter/4"
+],
+"cabin-filter__cowl-panel": [
+"51-grille/5"
+],
 "cabin-filter__element": [
 "64-cabin-filter/1"
 ],
@@ -568,6 +588,11 @@
 "64-cabin-filter/2",
 "64-cabin-filter/3",
 "64-cabin-filter/4"
+],
+"cabin-filter__seal": [
+"64-cabin-filter/2",
+"64-cabin-filter/5",
+"41-hood-seals/29"
 ],
 "ccv__connecting-line": [
 "11-ccv/3",
@@ -753,6 +778,14 @@
 "12-dme-basic/1-2",
 "12-dme-programmed/1"
 ],
+"dme__harness-box": [
+"12-dme-basic/1",
+"12-dme-basic/1-2"
+],
+"dme__wiring-loom": [
+"12-dme-basic/1",
+"12-dme-basic/1-2"
+],
 "engine-block__block": [
 "11-block-mounts/19"
 ],
@@ -809,6 +842,9 @@
 "exhaust-mid__flange-gasket-rear": [
 "18-mid/06"
 ],
+"exhaust-mid__front-silencers": [
+"18-mid/01"
+],
 "exhaust-mid__pipes": [
 "18-mid/01"
 ],
@@ -851,6 +887,18 @@
 "41-fender-r/11",
 "51-arch/1-2",
 "41-fender-hw/12"
+],
+"floor__side-cover-l": [
+"51-heatshields/17"
+],
+"floor__side-cover-r": [
+"51-heatshields/17"
+],
+"floor__strut-tower-l": [
+"31-topmount/13"
+],
+"floor__strut-tower-r": [
+"31-topmount/13"
 ],
 "fuel-tank__filler-neck": [
 "16-tank/09",
@@ -957,6 +1005,20 @@
 ],
 "handbrake__shoes-r": [
 "34-handbrake/7"
+],
+"headlight-l__housing": [
+"63-headlight/1",
+"63-headlight/1-3",
+"63-headlight/1-5"
+],
+"headlight-r__housing": [
+"63-headlight/1-2",
+"63-headlight/1-4",
+"63-headlight/1-6"
+],
+"heatshield__front-floor": [
+"51-heatshields/02",
+"51-heatshields/07"
 ],
 "heatshield__rear-silencer": [
 "51-heatshields/05"
@@ -1103,6 +1165,9 @@
 "13-injectors/4",
 "13-injectors/5"
 ],
+"injectors__rail-cover": [
+"13-injectors/13"
+],
 "intake__disa-valve": [
 "11-intake/6"
 ],
@@ -1159,6 +1224,11 @@
 ],
 "radiator__fan-shroud": [
 "17-radiator/x"
+],
+"radiator__hose-heater": [
+"17-hoses/1",
+"17-hoses/3",
+"17-hoses/5"
 ],
 "radiator__hose-lower": [
 "17-hoses/3",
@@ -1337,6 +1407,9 @@
 "subframe-front__crossmember": [
 "31-subframe/01"
 ],
+"subframe-front__reinforcement-plate": [
+"31-subframe/03"
+],
 "subframe-rear__bolts-l": [
 "33-subframe/03",
 "33-subframe/05",
@@ -1504,6 +1577,9 @@
 "11-valve-cover/1-2",
 "11-valve-cover/16"
 ],
+"valve-cover__cover-right": [
+"11-valve-cover/11"
+],
 "valve-cover__gasket": [
 "11-valve-cover/16"
 ],
@@ -1542,6 +1618,13 @@
 "water-pump__thermostat": [
 "11-water-pump/4",
 "11-water-pump/5"
+],
+"wipers__washer-pump": [
+"61-washer-tank/04",
+"61-wipers/1"
+],
+"wipers__washer-tank": [
+"61-washer-tank/01"
 ]
 }
 }

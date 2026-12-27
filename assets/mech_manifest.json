@@ -9,13 +9,14 @@
     "ac__lines"
    ],
    "center": [
-    -0.0522,
-    0.4627,
-    1.3703
+    -0.0452,
+    0.4811,
+    1.3899
    ]
   },
   "airbox": {
    "nodes": [
+    "airbox__fan-cover",
     "airbox__filter",
     "airbox__housing",
     "airbox__intake-boot",
@@ -23,9 +24,9 @@
     "airbox__maf"
    ],
    "center": [
-    0.3778,
-    0.6328,
-    1.6925
+    0.1537,
+    0.6613,
+    1.5634
    ]
   },
   "alternator": {
@@ -43,12 +44,13 @@
    "nodes": [
     "battery__battery",
     "battery__cables",
-    "battery__hold-down"
+    "battery__hold-down",
+    "battery__jump-terminal"
    ],
    "center": [
-    -0.5871,
-    0.562,
-    -1.9249
+    -0.4867,
+    0.6517,
+    -0.4179
    ]
   },
   "belts": {
@@ -73,8 +75,8 @@
     "brake-booster__vacuum-hose"
    ],
    "center": [
-    0.3987,
-    0.6346,
+    0.3984,
+    0.6796,
     0.96
    ]
   },
@@ -113,7 +115,7 @@
    ],
    "center": [
     0.0,
-    0.3931,
+    0.3955,
     0.2579
    ]
   },
@@ -139,13 +141,16 @@
   },
   "cabin-filter": {
    "nodes": [
+    "cabin-filter__cable-duct",
+    "cabin-filter__cowl-panel",
     "cabin-filter__element",
-    "cabin-filter__housing"
+    "cabin-filter__housing",
+    "cabin-filter__seal"
    ],
    "center": [
     0.0,
-    0.8524,
-    0.9762
+    0.8738,
+    1.0918
    ]
   },
   "ccv": {
@@ -156,9 +161,9 @@
     "ccv__vent-hose"
    ],
    "center": [
-    0.0437,
-    0.5906,
-    1.3803
+    0.0396,
+    0.5864,
+    1.4431
    ]
   },
   "clutch": {
@@ -209,8 +214,8 @@
    ],
    "center": [
     0.0,
-    0.3207,
-    -1.3962
+    0.3164,
+    -1.3402
    ]
   },
   "cylinder-head": {
@@ -246,12 +251,14 @@
   "dme": {
    "nodes": [
     "dme__box",
-    "dme__control-unit"
+    "dme__control-unit",
+    "dme__harness-box",
+    "dme__wiring-loom"
    ],
    "center": [
-    0.578,
-    0.7488,
-    1.115
+    0.0,
+    0.703,
+    1.3092
    ]
   },
   "engine-block": {
@@ -290,9 +297,9 @@
     "exhaust-front__manifold-rear"
    ],
    "center": [
-    -0.2549,
-    0.3674,
-    1.1375
+    -0.2702,
+    0.3597,
+    1.002
    ]
   },
   "exhaust-mid": {
@@ -300,6 +307,7 @@
     "exhaust-mid__clamp",
     "exhaust-mid__flange-gasket-front",
     "exhaust-mid__flange-gasket-rear",
+    "exhaust-mid__front-silencers",
     "exhaust-mid__hanger-bracket",
     "exhaust-mid__pipes",
     "exhaust-mid__rear-pipe",
@@ -307,9 +315,9 @@
     "exhaust-mid__rubber-mounts"
    ],
    "center": [
-    -0.0368,
-    0.2151,
-    -0.4336
+    0.0825,
+    0.2419,
+    -0.5961
    ]
   },
   "exhaust-rear": {
@@ -320,9 +328,9 @@
     "exhaust-rear__silencer"
    ],
    "center": [
-    0.385,
-    0.3113,
-    -1.8731
+    0.473,
+    0.3249,
+    -1.9107
    ]
   },
   "expansion-tank": {
@@ -334,32 +342,49 @@
     "expansion-tank__tank"
    ],
    "center": [
-    0.3322,
-    0.5338,
-    1.7528
+    0.3084,
+    0.5266,
+    1.7088
    ]
   },
   "floor": {
    "nodes": [
     "floor__bulkhead",
+    "floor__compartment-l",
+    "floor__compartment-r",
     "floor__front-crossbar",
+    "floor__inner-wing-l",
+    "floor__inner-wing-r",
+    "floor__lamp-tray-l",
+    "floor__lamp-tray-r",
     "floor__liner-front-l",
     "floor__liner-front-r",
     "floor__liner-rear-l",
     "floor__liner-rear-r",
     "floor__pan",
+    "floor__partition-l",
+    "floor__partition-r",
     "floor__rail-front-l",
     "floor__rail-front-r",
     "floor__rail-rear-l",
     "floor__rail-rear-r",
+    "floor__rear-panel-r",
+    "floor__side-cover-l",
+    "floor__side-cover-r",
+    "floor__sill-edge-l",
+    "floor__sill-edge-r",
+    "floor__slam-panel",
     "floor__spare-wheel-well",
     "floor__strut-tower-l",
-    "floor__strut-tower-r"
+    "floor__strut-tower-r",
+    "floor__tail-panels",
+    "floor__tow-eye",
+    "floor__tunnel-braces"
    ],
    "center": [
     0.0,
-    0.51,
-    -0.1224
+    0.53,
+    -0.1125
    ]
   },
   "fuel-tank": {
@@ -373,8 +398,8 @@
     "fuel-tank__tank"
    ],
    "center": [
-    -0.1551,
-    0.4734,
+    -0.1139,
+    0.4698,
     -0.3863
    ]
   },
@@ -400,9 +425,9 @@
     "gearbox-mount__mount-r"
    ],
    "center": [
-    0.0,
-    0.2414,
-    0.372
+    -0.0082,
+    0.237,
+    0.345
    ]
   },
   "halfshaft": {
@@ -435,15 +460,36 @@
     -0.8359
    ]
   },
+  "headlight-l": {
+   "nodes": [
+    "headlight-l__housing"
+   ],
+   "center": [
+    0.515,
+    0.6555,
+    1.8025
+   ]
+  },
+  "headlight-r": {
+   "nodes": [
+    "headlight-r__housing"
+   ],
+   "center": [
+    -0.515,
+    0.6555,
+    1.8025
+   ]
+  },
   "heatshield": {
    "nodes": [
+    "heatshield__front-floor",
     "heatshield__rear-silencer",
     "heatshield__tunnel"
    ],
    "center": [
-    0.26,
-    0.3254,
-    -1.0075
+    0.1754,
+    0.3164,
+    -0.6975
    ]
   },
   "hub-front": {
@@ -492,8 +538,8 @@
     "ignition__spark-plug-6"
    ],
    "center": [
-    -0.1508,
-    0.6531,
+    -0.1495,
+    0.6512,
     1.2025
    ]
   },
@@ -505,12 +551,13 @@
     "injectors__injector-3",
     "injectors__injector-4",
     "injectors__injector-5",
-    "injectors__injector-6"
+    "injectors__injector-6",
+    "injectors__rail-cover"
    ],
    "center": [
-    -0.0046,
-    0.7256,
-    1.2015
+    -0.0025,
+    0.7533,
+    1.215
    ]
   },
   "intake": {
@@ -520,9 +567,9 @@
     "intake__manifold"
    ],
    "center": [
-    0.1577,
-    0.6604,
-    1.2025
+    0.1453,
+    0.6763,
+    1.1908
    ]
   },
   "oil-filter": {
@@ -532,9 +579,9 @@
     "oil-filter__pressure-switch"
    ],
    "center": [
-    0.0449,
-    0.6353,
-    1.4957
+    0.0586,
+    0.6525,
+    1.513
    ]
   },
   "power-steering": {
@@ -545,9 +592,9 @@
     "power-steering__reservoir"
    ],
    "center": [
-    0.2545,
-    0.4414,
-    1.5447
+    0.218,
+    0.4955,
+    1.5458
    ]
   },
   "propshaft": {
@@ -567,15 +614,17 @@
   },
   "radiator": {
    "nodes": [
+    "radiator__air-guide",
     "radiator__electric-fan",
     "radiator__fan-shroud",
+    "radiator__hose-heater",
     "radiator__hose-lower",
     "radiator__hose-upper",
     "radiator__radiator"
    ],
    "center": [
-    0.0,
-    0.4663,
+    -0.0001,
+    0.4783,
     1.6845
    ]
   },
@@ -637,8 +686,8 @@
    ],
    "center": [
     0.0,
-    0.3593,
-    -1.4244
+    0.499,
+    -1.3549
    ]
   },
   "starter": {
@@ -675,18 +724,19 @@
    ],
    "center": [
     0.0,
-    0.5766,
-    1.3387
+    0.5709,
+    1.3404
    ]
   },
   "subframe-front": {
    "nodes": [
-    "subframe-front__crossmember"
+    "subframe-front__crossmember",
+    "subframe-front__reinforcement-plate"
    ],
    "center": [
     0.0,
-    0.2925,
-    1.3675
+    0.2852,
+    1.2247
    ]
   },
   "subframe-rear": {
@@ -703,8 +753,8 @@
    ],
    "center": [
     0.0,
-    0.355,
-    -1.3166
+    0.3509,
+    -1.332
    ]
   },
   "sump": {
@@ -714,8 +764,8 @@
     "sump__pan"
    ],
    "center": [
-    0.1133,
-    0.4628,
+    0.0808,
+    0.4647,
     1.215
    ]
   },
@@ -747,8 +797,8 @@
    ],
    "center": [
     0.0,
-    0.361,
-    -1.4763
+    0.343,
+    -1.4144
    ]
   },
   "throttle": {
@@ -758,9 +808,9 @@
     "throttle__idle-control-valve"
    ],
    "center": [
-    0.236,
-    0.5597,
-    1.3466
+    0.233,
+    0.5776,
+    1.256
    ]
   },
   "tie-rod": {
@@ -789,7 +839,7 @@
    ],
    "center": [
     0.0,
-    0.3143,
+    0.3158,
     -1.1961
    ]
   },
@@ -800,19 +850,20 @@
    "center": [
     0.0,
     0.1841,
-    1.5702
+    1.6277
    ]
   },
   "valve-cover": {
    "nodes": [
     "valve-cover__cover",
+    "valve-cover__cover-right",
     "valve-cover__gasket",
     "valve-cover__oil-cap"
    ],
    "center": [
-    -0.1624,
-    0.6816,
-    1.212
+    -0.1672,
+    0.7019,
+    1.2754
    ]
   },
   "vanos": {
@@ -823,9 +874,9 @@
     "vanos__unit"
    ],
    "center": [
-    -0.131,
-    0.5656,
-    1.551
+    -0.1031,
+    0.5749,
+    1.5794
    ]
   },
   "water-pump": {
@@ -838,6 +889,17 @@
     -0.0901,
     0.5043,
     1.5608
+   ]
+  },
+  "wipers": {
+   "nodes": [
+    "wipers__washer-pump",
+    "wipers__washer-tank"
+   ],
+   "center": [
+    -0.5215,
+    0.6531,
+    1.4303
    ]
   }
  }

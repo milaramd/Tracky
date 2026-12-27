@@ -1,4 +1,5 @@
-// Twenty-seven years of use: dust that settles on upward faces in the bay, road dirt and surface rust below. Colour only, no geometry.
+// What every surface of the car gets on top of its material: the baked shading, and on the mechanical parts twenty-seven years of use
+// (dust on upward faces in the bay, road dirt and surface rust below). Colour only, no geometry.
 import * as T from '../vendor/three.js';
 
 const RUST = [[/iron|rust/, .95], [/exhaust/, .45], [/black-steel/, .22], [/^steel/, .4]];
@@ -13,11 +14,27 @@ function noiseTexture() {   // smooth value noise, 32³ and repeating: one looku
   return noise;
 }
 
-/** Dirties a material of the mechanical model. Call it again on a clone: three.js does not copy shader hooks. */
-export function grime(mat) {
+/** Baked shading for any material, dirt for the mechanical ones. Call it again on a clone: three.js does not copy shader hooks. */
+export function surface(mat, dirty = mat.userData.dirty) {
   const rust = RUST.find(([re]) => re.test(mat.name))?.[1] ?? 0;
-  mat.userData.grime = true;
+  mat.userData.dirty = !!dirty; mat.userData.surface = true;
   mat.onBeforeCompile = s => {
+    shade(s); if (dirty) dirt(s, rust);
+  };
+  mat.customProgramCacheKey = () => dirty ? 'dirty' : 'shaded';
+  return mat;
+}
+function shade(s) {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _ao; varying float vAo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo = _ao;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo;').replace('#include <aomap_fragment>', `
+  { float amb = .10 + .90 * vAo * vAo * (1.6 - .6 * vAo), spec = smoothstep(.05, .8, vAo), key = .12 + .88 * smoothstep(.02, .65, vAo);
+    reflectedLight.indirectDiffuse *= amb; reflectedLight.indirectSpecular *= spec * amb; reflectedLight.directDiffuse *= key; reflectedLight.directSpecular *= key;
+    #ifdef USE_CLEARCOAT
+      clearcoatSpecularIndirect *= spec; clearcoatSpecularDirect *= key;
+    #endif
+  }`);
+}
+function dirt(s, rust) {
     s.uniforms.gNoise = { value: noiseTexture() }; s.uniforms.gRust = { value: rust };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 gP; varying vec3 gN;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngP = position; gN = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -33,7 +50,4 @@ float gn(vec3 p){ return texture(gNoise, p / ${N}.).r; }`).replace('#include <me
   dust = clamp(dust, 0., .7);
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.185, .172, .150), vec3(.125, .098, .070), low) * (.8 + .4 * speck), dust);
   float rough = max(rust, dust); metalnessFactor *= 1. - .92 * rough; roughnessFactor = mix(roughnessFactor, .95, min(1., rough * 1.6)); }`);
-  };
-  mat.customProgramCacheKey = () => 'grime';
-  return mat;
 }
