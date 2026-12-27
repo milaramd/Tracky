@@ -1,0 +1,17 @@
+target/
+data-dir/
+bin/
+
+/work/
+/bin/
+/android/build/
+/android/app/build/
+/android/.gradle/
+/android/.kotlin/
+/android/native/target/
+/android/app/src/main/jniLibs/
+*.keystore
+signing.properties
+__pycache__/
+*.blend
+/data-dir/

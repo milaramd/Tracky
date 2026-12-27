@@ -1,0 +1,1547 @@
+{
+"files": [
+{
+"url": "/models/body.glb?v=1798395930",
+"bytes": 7313288
+},
+{
+"url": "/models/mech.glb?v=1798395930",
+"bytes": 7124208
+}
+],
+"nodes": {
+"badges__front": [
+"51-badges/11",
+"51-badges/12",
+"51-badges/13"
+],
+"badges__rear": [
+"51-badges/11",
+"51-badges/12",
+"51-badges/13"
+],
+"bumper-front__cover": [
+"51-bumper-front/1",
+"51-bumper-front/1-2",
+"51-bumper-front/17"
+],
+"bumper-front__moulding": [
+"51-bumper-front/17",
+"51-bumper-front/18",
+"51-grille/8"
+],
+"bumper-front__plate-holder": [
+"51-bumper-front/14",
+"51-bumper-front/15"
+],
+"bumper-rear__cover": [
+"51-bumper-rear/1",
+"51-bumper-rear/1-2",
+"51-bumper-rear/2"
+],
+"cluster__gauges": [
+"62-cluster-unit/01",
+"62-cluster-unit/01-2"
+],
+"door-fl__handle": [
+"41-lock-front/10",
+"41-lock-front/10-3",
+"41-lock-front/10-5"
+],
+"door-fl__panel": [
+"41-door-fl/01",
+"41-lock-front/1-2",
+"41-lock-rear/1"
+],
+"door-fl__strip": [
+"51-mouldings/2"
+],
+"door-fr__handle": [
+"41-lock-front/10-2",
+"41-lock-front/10-4",
+"41-lock-front/10-6"
+],
+"door-fr__panel": [
+"41-door-fr/01",
+"41-lock-front/1",
+"41-lock-rear/1-2"
+],
+"door-fr__strip": [
+"51-mouldings/2-2"
+],
+"door-rl__handle": [
+"41-lock-front/10",
+"41-lock-front/10-3",
+"41-lock-front/10-5"
+],
+"door-rl__panel": [
+"41-door-rear/1",
+"41-door-rear/6",
+"41-door-rear/12"
+],
+"door-rl__strip": [
+"51-mouldings/3"
+],
+"door-rr__handle": [
+"41-lock-front/10-2",
+"41-lock-front/10-4",
+"41-lock-front/10-6"
+],
+"door-rr__panel": [
+"41-door-rear/1-2",
+"41-door-rear/6-2",
+"41-door-rear/12-2"
+],
+"door-rr__strip": [
+"51-mouldings/3-2"
+],
+"exhaust-rear__tips": [
+"18-rear/01",
+"18-rear/02",
+"18-rear/07"
+],
+"fender-fl__panel": [
+"41-fender-l/01",
+"41-fender-l/08",
+"51-mouldings/1"
+],
+"fender-fr__panel": [
+"41-fender-r/01",
+"41-fender-r/08",
+"41-fender-r/08-2"
+],
+"fog-l__lens": [
+"63-fog/1",
+"63-fog/3"
+],
+"fog-r__lens": [
+"63-fog/1-2",
+"63-fog/3"
+],
+"glass-side__frame-l": [
+"51-grille/9",
+"51-grille/9-3",
+"51-grille/12"
+],
+"glass-side__frame-r": [
+"51-grille/9-2",
+"51-grille/9-4",
+"51-grille/12-2"
+],
+"glass-side__ql": [
+"51-glass/4"
+],
+"glass-side__qr": [
+"51-glass/4-2"
+],
+"glass-side__trim-l": [
+"51-grille/13",
+"51-grille/13-3"
+],
+"glass-side__trim-r": [
+"51-grille/13-2",
+"51-grille/13-4"
+],
+"grille__kidney-l": [
+"51-grille/1",
+"51-grille/1-2"
+],
+"grille__kidney-r": [
+"51-grille/2",
+"51-grille/2-2"
+],
+"handbrake__lever": [
+"35-handbrake-lever/01"
+],
+"headlight-l__lens": [
+"63-headlight/1",
+"63-headlight/1-3",
+"63-headlight/1-5"
+],
+"headlight-r__lens": [
+"63-headlight/1-2",
+"63-headlight/1-4",
+"63-headlight/1-6"
+],
+"hood__panel": [
+"41-hood/01",
+"41-hood/02",
+"41-hood/02-2"
+],
+"indicator__front-l": [
+"63-indicators/4",
+"63-indicators/4-3",
+"63-indicators/1"
+],
+"indicator__front-r": [
+"63-indicators/4-2",
+"63-indicators/4-4",
+"63-indicators/1-2"
+],
+"indicator__side-l": [
+"63-indicators/1",
+"63-indicators/1-3",
+"63-indicators/2"
+],
+"indicator__side-r": [
+"63-indicators/1-2",
+"63-indicators/1-4",
+"63-indicators/2"
+],
+"mirror-l__glass": [
+"51-mirror-glass/1"
+],
+"mirror-l__housing": [
+"51-mirror/1",
+"51-mirror/1-3",
+"51-mirror/3"
+],
+"mirror-r__glass": [
+"51-mirror-glass/1"
+],
+"mirror-r__housing": [
+"51-mirror/1-2",
+"51-mirror/1-4",
+"51-mirror/3-2"
+],
+"quarter-l__panel": [
+"41-quarter/1",
+"41-quarter/x"
+],
+"quarter-r__fuel-flap": [
+"41-quarter/3",
+"41-quarter/4",
+"41-quarter/5"
+],
+"quarter-r__panel": [
+"41-quarter/1-2",
+"41-quarter/x"
+],
+"rear-window__glass": [
+"51-glass/5"
+],
+"seats__front-l": [
+"52-seat-rail/01",
+"52-seat-rail/02"
+],
+"seats__front-r": [
+"52-seat-rail/01-2",
+"52-seat-rail/02-2"
+],
+"seats__rear": [
+"52-seat-rail/01",
+"52-seat-rail/01-2",
+"52-seat-rail/02"
+],
+"sill__panel-l": [
+"51-sill/1",
+"51-sill/1-3"
+],
+"sill__panel-r": [
+"51-sill/1-2",
+"51-sill/1-4"
+],
+"steering-wheel__wheel": [
+"32-wheel-sport/01",
+"32-wheel/1"
+],
+"taillight-l__lens": [
+"63-tail/1",
+"63-tail/1-3",
+"63-tail/7"
+],
+"taillight-r__lens": [
+"63-tail/1-2",
+"63-tail/1-4",
+"63-tail/7-2"
+],
+"trunk__lid": [
+"41-trunk/1"
+],
+"tyre__fl": [
+"36-tyres/1"
+],
+"tyre__fr": [
+"36-tyres/1"
+],
+"tyre__rl": [
+"36-tyres/1"
+],
+"tyre__rr": [
+"36-tyres/1"
+],
+"wheel__bolts-fl": [
+"36-hardware/4",
+"36-style42/04",
+"36-style43/04"
+],
+"wheel__bolts-fr": [
+"36-hardware/4",
+"36-style42/04",
+"36-style43/04"
+],
+"wheel__bolts-rl": [
+"36-hardware/4",
+"36-style42/04",
+"36-style43/04"
+],
+"wheel__bolts-rr": [
+"36-hardware/4",
+"36-style42/04",
+"36-style43/04"
+],
+"wheel__cap-fl": [
+"36-hardware/5",
+"36-hardware/9",
+"36-hardware/9-2"
+],
+"wheel__cap-fr": [
+"36-hardware/5",
+"36-hardware/9",
+"36-hardware/9-2"
+],
+"wheel__cap-rl": [
+"36-hardware/5",
+"36-hardware/9",
+"36-hardware/9-2"
+],
+"wheel__cap-rr": [
+"36-hardware/5",
+"36-hardware/9",
+"36-hardware/9-2"
+],
+"wheel__fl": [
+"36-15/2"
+],
+"wheel__fr": [
+"36-15/2"
+],
+"wheel__rl": [
+"36-15/2"
+],
+"wheel__rr": [
+"36-15/2"
+],
+"windscreen__cowl": [
+"51-grille/5"
+],
+"windscreen__glass": [
+"51-glass/1",
+"51-glass/1-2",
+"51-glass/1-3"
+],
+"windscreen__trim": [
+"51-glass/x-3"
+],
+"wipers__arms": [
+"61-wiper-arms/1",
+"61-wiper-arms/2",
+"61-wiper-arms/5"
+],
+"ac__compressor": [
+"64-compressor/1",
+"64-compressor/1-2",
+"64-compressor/3"
+],
+"ac__condenser": [
+"64-ac/2"
+],
+"ac__drier": [
+"64-ac/3"
+],
+"ac__lines": [
+"64-ac/4",
+"64-ac/7"
+],
+"airbox__filter": [
+"13-airbox/2"
+],
+"airbox__housing": [
+"13-airbox/2"
+],
+"airbox__intake-boot": [
+"13-maf/3"
+],
+"airbox__maf": [
+"13-maf/1"
+],
+"alternator__alternator": [
+"12-alternator/1",
+"12-alternator/1-2",
+"12-alternator/1-3"
+],
+"alternator__pulley": [
+"12-alternator/x"
+],
+"battery__battery": [
+"61-battery-unit/01",
+"61-battery-unit/01-2"
+],
+"battery__cables": [
+"61-battery-cable/01",
+"61-battery-cable/02",
+"61-battery-cable/03"
+],
+"battery__hold-down": [
+"61-battery-holder/03"
+],
+"belts__ac-belt": [
+"11-belt-ac/1"
+],
+"belts__crank-damper": [
+"11-damper/1",
+"11-timing/9"
+],
+"belts__main-belt": [
+"11-belts/1",
+"11-belts-mech/1",
+"32-ps/7"
+],
+"belts__tensioner-ac": [
+"11-belt-ac/2"
+],
+"belts__tensioner-main": [
+"11-belts/21",
+"11-belts-mech/2",
+"11-belts/6"
+],
+"brake-booster__booster": [
+"34-booster-unit/01"
+],
+"brake-booster__master-cylinder": [
+"34-hydraulics/1",
+"34-hydraulics/3",
+"34-booster-unit/02"
+],
+"brake-booster__reservoir": [
+"34-hydraulics/4",
+"34-hydraulics/6"
+],
+"brake-booster__vacuum-hose": [
+"34-booster-unit/07",
+"34-booster-unit/06"
+],
+"brake-front__caliper-l": [
+"34-front/1",
+"34-front/2",
+"34-front/3"
+],
+"brake-front__caliper-r": [
+"34-front/1-2",
+"34-front/2",
+"34-front/3"
+],
+"brake-front__carrier-l": [
+"34-front/2",
+"34-front/3"
+],
+"brake-front__carrier-r": [
+"34-front/2",
+"34-front/3"
+],
+"brake-front__disc-l": [
+"34-front-disc/1",
+"34-front-disc/1-2"
+],
+"brake-front__disc-r": [
+"34-front-disc/1",
+"34-front-disc/1-2"
+],
+"brake-front__dust-shield-l": [
+"34-front-disc/3"
+],
+"brake-front__dust-shield-r": [
+"34-front-disc/3-2"
+],
+"brake-front__pads-l": [
+"34-front/11",
+"34-front/12",
+"34-front/13"
+],
+"brake-front__pads-r": [
+"34-front/11",
+"34-front/12",
+"34-front/13"
+],
+"brake-front__wear-sensor-l": [
+"34-front/12"
+],
+"brake-lines__abs-unit": [
+"34-asc-unit/01",
+"34-asc-unit/04",
+"34-dsc-unit/01"
+],
+"brake-lines__hose-front-l": [
+"34-lines/1",
+"34-lines/2",
+"34-lines/7"
+],
+"brake-lines__hose-front-r": [
+"34-lines/1",
+"34-lines/2",
+"34-lines/7"
+],
+"brake-lines__hose-rear-l": [
+"34-lines-rear/6",
+"34-lines-rear/9",
+"34-booster-unit/06"
+],
+"brake-lines__hose-rear-r": [
+"34-lines-rear/6",
+"34-lines-rear/9",
+"34-booster-unit/06"
+],
+"brake-lines__pipe-front-l": [
+"34-lines/3",
+"34-lines/4",
+"34-lines/8"
+],
+"brake-lines__pipe-front-r": [
+"34-lines/3",
+"34-lines/4",
+"34-lines/8"
+],
+"brake-lines__pipe-master": [
+"34-lines/3",
+"34-lines/4",
+"34-lines/8"
+],
+"brake-lines__pipe-rear-l": [
+"34-lines/3",
+"34-lines/4",
+"34-lines/8"
+],
+"brake-lines__pipe-rear-r": [
+"34-lines/3",
+"34-lines/4",
+"34-lines/8"
+],
+"brake-rear__caliper-l": [
+"34-rear/1",
+"34-rear/2",
+"34-rear/2-2"
+],
+"brake-rear__caliper-r": [
+"34-rear/1-2",
+"34-rear/2",
+"34-rear/2-2"
+],
+"brake-rear__carrier-l": [
+"34-rear/2",
+"34-rear/2-2"
+],
+"brake-rear__carrier-r": [
+"34-rear/2",
+"34-rear/2-2"
+],
+"brake-rear__disc-l": [
+"34-rear-disc/2",
+"34-rear-disc/2-2"
+],
+"brake-rear__disc-r": [
+"34-rear-disc/2",
+"34-rear-disc/2-2"
+],
+"brake-rear__dust-shield-l": [
+"34-rear-disc/4"
+],
+"brake-rear__dust-shield-r": [
+"34-rear-disc/4-2"
+],
+"brake-rear__pads-l": [
+"34-rear/11",
+"34-rear/12",
+"34-rear/11-2"
+],
+"brake-rear__pads-r": [
+"34-rear/11",
+"34-rear/12",
+"34-rear/11-2"
+],
+"brake-rear__wear-sensor-r": [
+"34-rear/12"
+],
+"cabin-filter__element": [
+"64-cabin-filter/1"
+],
+"cabin-filter__housing": [
+"64-cabin-filter/2",
+"64-cabin-filter/3",
+"64-cabin-filter/4"
+],
+"ccv__connecting-line": [
+"11-ccv/3",
+"11-ccv/3-2"
+],
+"ccv__return-pipe": [
+"11-ccv/7"
+],
+"ccv__separator": [
+"11-ccv/1",
+"11-ccv/1-2"
+],
+"ccv__vent-hose": [
+"11-ccv/2",
+"11-ccv/2-2",
+"11-ccv/4"
+],
+"clutch__disc": [
+"21-clutch/01",
+"21-clutch/01-2"
+],
+"clutch__flywheel": [
+"11-flywheel/01"
+],
+"clutch__hydraulic-line": [
+"21-hydraulics/08",
+"21-hydraulics/10",
+"21-hydraulics/11"
+],
+"clutch__pressure-plate": [
+"21-clutch/01",
+"21-clutch/01-2",
+"21-clutch/04"
+],
+"clutch__release-bearing": [
+"21-clutch/03"
+],
+"clutch__release-lever": [
+"21-clutch/05"
+],
+"clutch__slave-cylinder": [
+"21-hydraulics/18",
+"21-hydraulics/19",
+"21-hydraulics/22"
+],
+"control-arm-front__arm-l": [
+"31-wishbone/13",
+"31-wishbone/14",
+"31-wishbone/x-2"
+],
+"control-arm-front__arm-r": [
+"31-wishbone/13-2",
+"31-wishbone/14-2",
+"31-wishbone/x-3"
+],
+"control-arm-front__ball-joint-inner-l": [
+"31-wishbone/13",
+"31-wishbone/14",
+"31-wishbone/09"
+],
+"control-arm-front__ball-joint-inner-r": [
+"31-wishbone/13-2",
+"31-wishbone/14-2",
+"31-wishbone/09"
+],
+"control-arm-front__ball-joint-outer-l": [
+"31-wishbone/13",
+"31-wishbone/14",
+"31-wishbone/09"
+],
+"control-arm-front__ball-joint-outer-r": [
+"31-wishbone/13-2",
+"31-wishbone/14-2",
+"31-wishbone/09"
+],
+"control-arm-front__bracket-l": [
+"31-wishbone/07",
+"31-wishbone/07-2"
+],
+"control-arm-front__bracket-r": [
+"31-wishbone/07",
+"31-wishbone/07-2"
+],
+"control-arm-front__bushing-rear-l": [
+"31-wishbone/07",
+"31-wishbone/07-2",
+"31-wishbone/x"
+],
+"control-arm-front__bushing-rear-r": [
+"31-wishbone/07",
+"31-wishbone/07-2",
+"31-wishbone/x"
+],
+"control-arm-rear__bolts-l": [
+"33-arms/10",
+"33-arms/15",
+"33-arms/16"
+],
+"control-arm-rear__bolts-r": [
+"33-arms/10",
+"33-arms/15",
+"33-arms/16"
+],
+"control-arm-rear__bushings-l": [
+"33-arms/06",
+"33-arms/14"
+],
+"control-arm-rear__bushings-r": [
+"33-arms/06",
+"33-arms/14"
+],
+"control-arm-rear__lower-l": [
+"33-arms/05",
+"33-arms/06"
+],
+"control-arm-rear__lower-r": [
+"33-arms/05",
+"33-arms/06"
+],
+"control-arm-rear__upper-l": [
+"33-arms/13",
+"33-arms/14"
+],
+"control-arm-rear__upper-r": [
+"33-arms/13-2",
+"33-arms/14"
+],
+"cylinder-head__gasket": [
+"11-head/x"
+],
+"cylinder-head__head": [
+"11-head/1"
+],
+"diff__bushing-front-l": [
+"33-bushings/07",
+"33-bushings/x",
+"33-bushings/09"
+],
+"diff__bushing-front-r": [
+"33-bushings/07",
+"33-bushings/x",
+"33-bushings/09"
+],
+"diff__bushing-rear": [
+"33-bushings/09",
+"33-bushings/x",
+"33-bushings/07"
+],
+"diff__drain-plug": [
+"33-gaskets/05"
+],
+"diff__fill-plug": [
+"33-gaskets/05"
+],
+"diff__housing": [
+"33-diff/01",
+"33-diff/20"
+],
+"diff__input-flange": [
+"33-diff/10",
+"33-gaskets/07"
+],
+"diff__output-seal-l": [
+"33-diff/14",
+"33-diff/14a",
+"33-gaskets/07"
+],
+"diff__output-seal-r": [
+"33-diff/14",
+"33-diff/14a",
+"33-gaskets/07"
+],
+"diff__rear-cover": [
+"33-diff/01",
+"33-diff/01-2"
+],
+"dme__box": [
+"12-dme-basic/1",
+"12-dme-basic/1-2"
+],
+"dme__control-unit": [
+"12-dme-basic/1",
+"12-dme-basic/1-2",
+"12-dme-programmed/1"
+],
+"engine-block__block": [
+"11-block-mounts/19"
+],
+"engine-block__crank-seal-front": [
+"11-timing-case/4",
+"11-timing/1"
+],
+"engine-block__crankshaft-end": [
+"11-block-mounts/5"
+],
+"engine-block__timing-cover": [
+"11-timing-case/1"
+],
+"engine-mount__bracket-l": [
+"22-engine/01"
+],
+"engine-mount__bracket-r": [
+"22-engine/02"
+],
+"engine-mount__mount-l": [
+"22-engine/04",
+"22-engine/05",
+"22-engine/07"
+],
+"engine-mount__mount-r": [
+"22-engine/04",
+"22-engine/05",
+"22-engine/07"
+],
+"exhaust-front__manifold-front": [
+"11-exhaust-manifold/1",
+"11-exhaust-manifold/1-2",
+"11-exhaust-manifold/1-3"
+],
+"exhaust-front__manifold-gasket-front": [
+"11-exhaust-manifold/3",
+"11-exhaust-manifold/6"
+],
+"exhaust-front__manifold-gasket-rear": [
+"11-exhaust-manifold/3",
+"11-exhaust-manifold/6"
+],
+"exhaust-front__manifold-rear": [
+"11-exhaust-manifold/2",
+"11-exhaust-manifold/2-3"
+],
+"exhaust-mid__clamp": [
+"18-mid/08",
+"18-suspension/08"
+],
+"exhaust-mid__flange-gasket-front": [
+"18-mid/06"
+],
+"exhaust-mid__flange-gasket-rear": [
+"18-mid/06"
+],
+"exhaust-mid__pipes": [
+"18-mid/01"
+],
+"exhaust-mid__rear-pipe": [
+"18-mid/01"
+],
+"exhaust-mid__resonator": [
+"18-mid/01"
+],
+"exhaust-mid__rubber-mounts": [
+"18-mid/04"
+],
+"exhaust-rear__rubber-mount-l": [
+"18-rear/02"
+],
+"exhaust-rear__rubber-mount-r": [
+"18-rear/02"
+],
+"exhaust-rear__silencer": [
+"18-rear/01",
+"18-rear/02"
+],
+"expansion-tank__cap": [
+"17-tank/6"
+],
+"expansion-tank__level-sensor": [
+"17-tank/5",
+"17-tank/11"
+],
+"expansion-tank__tank": [
+"17-tank/3",
+"17-tank/6"
+],
+"floor__liner-front-l": [
+"41-fender-l/11",
+"51-arch/1",
+"41-fender-hw/12"
+],
+"floor__liner-front-r": [
+"41-fender-r/11",
+"51-arch/1-2",
+"41-fender-hw/12"
+],
+"fuel-tank__filler-neck": [
+"16-tank/09",
+"16-tank/09-2",
+"16-tank/12"
+],
+"fuel-tank__filter": [
+"13-fuel-filter/1",
+"13-fuel-filter/2"
+],
+"fuel-tank__pump-r": [
+"16-pump/01",
+"16-pump/03"
+],
+"fuel-tank__sender-l": [
+"16-pump/02",
+"16-pump/04",
+"16-pump/04-2"
+],
+"fuel-tank__straps": [
+"16-tank/02",
+"16-tank/23"
+],
+"fuel-tank__tank": [
+"16-tank/01",
+"16-tank/02"
+],
+"gearbox__bellhousing": [
+"23-housing/01",
+"23-housing/11",
+"23-housing/12"
+],
+"gearbox__case": [
+"23-gearbox/01",
+"23-gearbox/03",
+"23-gearbox/04"
+],
+"gearbox__drain-plug": [
+"23-housing/16"
+],
+"gearbox__fill-plug": [
+"23-housing/16"
+],
+"gearbox__reverse-switch": [
+"23-housing/15"
+],
+"gearbox-mount__crossmember": [
+"22-gearbox/01"
+],
+"gearbox-mount__mount-l": [
+"22-gearbox/02",
+"22-gearbox/A1",
+"22-gearbox/A2"
+],
+"gearbox-mount__mount-r": [
+"22-gearbox/02",
+"22-gearbox/A1",
+"22-gearbox/A2"
+],
+"halfshaft__boot-inner-l": [
+"33-halfshaft/05",
+"33-halfshaft/05-2",
+"33-halfshaft/06"
+],
+"halfshaft__boot-inner-r": [
+"33-halfshaft/05",
+"33-halfshaft/05-2",
+"33-halfshaft/06"
+],
+"halfshaft__boot-outer-l": [
+"33-halfshaft/06",
+"33-halfshaft/06-2",
+"33-halfshaft/05"
+],
+"halfshaft__boot-outer-r": [
+"33-halfshaft/06",
+"33-halfshaft/06-2",
+"33-halfshaft/05"
+],
+"halfshaft__collar-nut-l": [
+"33-halfshaft/04"
+],
+"halfshaft__collar-nut-r": [
+"33-halfshaft/04"
+],
+"halfshaft__shaft-l": [
+"33-halfshaft/01",
+"33-halfshaft/01-3",
+"33-halfshaft/03"
+],
+"halfshaft__shaft-r": [
+"33-halfshaft/01-2",
+"33-halfshaft/01-4",
+"33-halfshaft/03"
+],
+"handbrake__cable-l": [
+"34-handbrake/1-2"
+],
+"handbrake__cable-r": [
+"34-handbrake/1"
+],
+"handbrake__shoes-l": [
+"34-handbrake/7"
+],
+"handbrake__shoes-r": [
+"34-handbrake/7"
+],
+"heatshield__rear-silencer": [
+"51-heatshields/05"
+],
+"heatshield__tunnel": [
+"51-heatshields/04"
+],
+"hub-front__abs-sensor-l": [
+"31-strut/5",
+"34-abs-front/1",
+"31-strut/6"
+],
+"hub-front__abs-sensor-r": [
+"31-strut/5",
+"34-abs-front/1",
+"31-strut/6"
+],
+"hub-front__bearing-l": [
+"31-hub/1",
+"31-hub/3"
+],
+"hub-front__bearing-r": [
+"31-hub/1",
+"31-hub/3"
+],
+"hub-front__knuckle-l": [
+"31-strut/2",
+"31-hub/1"
+],
+"hub-front__knuckle-r": [
+"31-strut/2-2",
+"31-hub/1"
+],
+"hub-rear__abs-sensor-l": [
+"34-abs-front/2",
+"34-abs-front/3",
+"31-strut/6"
+],
+"hub-rear__abs-sensor-r": [
+"34-abs-front/2",
+"34-abs-front/3",
+"31-strut/6"
+],
+"hub-rear__bearing-l": [
+"33-hub/3",
+"33-hub/5",
+"33-bearing-kit/01"
+],
+"hub-rear__bearing-r": [
+"33-hub/3",
+"33-hub/5",
+"33-bearing-kit/01"
+],
+"hub-rear__hub-l": [
+"33-hub/1",
+"31-hub/1",
+"31-hub/3"
+],
+"hub-rear__hub-r": [
+"33-hub/1",
+"31-hub/1",
+"31-hub/3"
+],
+"ignition__coil-1": [
+"12-ignition/2",
+"12-ignition/2-2"
+],
+"ignition__coil-2": [
+"12-ignition/2",
+"12-ignition/2-2"
+],
+"ignition__coil-3": [
+"12-ignition/2",
+"12-ignition/2-2"
+],
+"ignition__coil-4": [
+"12-ignition/2",
+"12-ignition/2-2"
+],
+"ignition__coil-5": [
+"12-ignition/2",
+"12-ignition/2-2"
+],
+"ignition__coil-6": [
+"12-ignition/2",
+"12-ignition/2-2"
+],
+"ignition__spark-plug-1": [
+"12-ignition/8",
+"12-ignition/8-2"
+],
+"ignition__spark-plug-2": [
+"12-ignition/8",
+"12-ignition/8-2"
+],
+"ignition__spark-plug-3": [
+"12-ignition/8",
+"12-ignition/8-2"
+],
+"ignition__spark-plug-4": [
+"12-ignition/8",
+"12-ignition/8-2"
+],
+"ignition__spark-plug-5": [
+"12-ignition/8",
+"12-ignition/8-2"
+],
+"ignition__spark-plug-6": [
+"12-ignition/8",
+"12-ignition/8-2"
+],
+"injectors__fuel-rail": [
+"13-injectors/1",
+"13-injectors/13",
+"13-tank-vent/6"
+],
+"injectors__injector-1": [
+"13-injectors/3",
+"13-injectors/4",
+"13-injectors/5"
+],
+"injectors__injector-2": [
+"13-injectors/3",
+"13-injectors/4",
+"13-injectors/5"
+],
+"injectors__injector-3": [
+"13-injectors/3",
+"13-injectors/4",
+"13-injectors/5"
+],
+"injectors__injector-4": [
+"13-injectors/3",
+"13-injectors/4",
+"13-injectors/5"
+],
+"injectors__injector-5": [
+"13-injectors/3",
+"13-injectors/4",
+"13-injectors/5"
+],
+"injectors__injector-6": [
+"13-injectors/3",
+"13-injectors/4",
+"13-injectors/5"
+],
+"intake__disa-valve": [
+"11-intake/6"
+],
+"intake__gaskets": [
+"11-intake/2"
+],
+"intake__manifold": [
+"11-intake/1",
+"11-intake/2",
+"11-intake-mounts/1"
+],
+"oil-filter__cap": [
+"11-oil-filter/3",
+"11-oil-filter/4"
+],
+"oil-filter__housing": [
+"11-oil-filter/1",
+"11-oil-filter/6"
+],
+"power-steering__hoses": [
+"32-pshoses/1",
+"32-pshoses/2",
+"32-pshoses/3"
+],
+"power-steering__pulley": [
+"32-ps/4"
+],
+"power-steering__pump": [
+"32-ps/1",
+"32-pshoses/1",
+"32-pshoses/3"
+],
+"propshaft__centre-bearing": [
+"26-guibo/08"
+],
+"propshaft__clamping-sleeve": [
+"26-guibo/05"
+],
+"propshaft__guibo": [
+"26-guibo/01"
+],
+"propshaft__guibo-bolts": [
+"26-guibo/03",
+"26-guibo/04"
+],
+"propshaft__shaft-front": [
+"26-propshaft/01"
+],
+"propshaft__shaft-rear": [
+"26-propshaft/01"
+],
+"radiator__electric-fan": [
+"17-radiator/x"
+],
+"radiator__fan-shroud": [
+"17-radiator/x"
+],
+"radiator__hose-lower": [
+"17-hoses/3",
+"17-hoses/1",
+"17-hoses/5"
+],
+"radiator__hose-upper": [
+"17-hoses/1",
+"17-hoses/5",
+"17-hoses/3"
+],
+"radiator__radiator": [
+"17-radiator/2-2",
+"17-radiator/2",
+"17-hoses/1"
+],
+"sensors__camshaft-exhaust": [
+"11-vanos/5",
+"11-vanos/6",
+"11-vanos/18"
+],
+"sensors__camshaft-intake": [
+"11-vanos/5",
+"11-vanos/6",
+"11-vanos/18"
+],
+"sensors__coolant-temp": [
+"11-oil-filter/13",
+"17-hoses/4"
+],
+"sensors__crankshaft": [
+"11-block-mounts/8",
+"11-block-mounts/x",
+"11-block-mounts/9"
+],
+"sensors__knock-front": [
+"11-block-mounts/17",
+"12-sensors/4"
+],
+"sensors__knock-rear": [
+"11-block-mounts/17",
+"12-sensors/4"
+],
+"sensors__lambda-post-front": [
+"11-lambda/2"
+],
+"sensors__lambda-post-rear": [
+"11-lambda/2"
+],
+"sensors__lambda-pre-front": [
+"11-lambda/1"
+],
+"sensors__lambda-pre-rear": [
+"11-lambda/1"
+],
+"sensors__oil-level": [
+"11-sump/14",
+"11-sump/15"
+],
+"shifter-linkage__carrier": [
+"25-linkage/01",
+"25-linkage/02",
+"25-linkage/03"
+],
+"shifter-linkage__carrier-bushing": [
+"25-linkage/04",
+"25-linkage/02",
+"25-linkage/07"
+],
+"shifter-linkage__joint": [
+"25-linkage/12",
+"25-linkage/13",
+"25-linkage/14"
+],
+"shifter-linkage__lever-ball": [
+"25-linkage/05",
+"25-linkage/07",
+"25-lever/1"
+],
+"shifter-linkage__selector-rod": [
+"25-linkage/09",
+"25-linkage/10",
+"25-linkage/11"
+],
+"shock-rear__shock-l": [
+"33-shock/1",
+"33-shock/1-2",
+"33-shock/7"
+],
+"shock-rear__shock-r": [
+"33-shock/1",
+"33-shock/1-2",
+"33-shock/7"
+],
+"shock-rear__top-mount-l": [
+"33-shock/7"
+],
+"shock-rear__top-mount-r": [
+"33-shock/7"
+],
+"spring-rear__pad-lower-l": [
+"33-shock/15",
+"33-shock/18",
+"33-shock/18-2"
+],
+"spring-rear__pad-lower-r": [
+"33-shock/15",
+"33-shock/18",
+"33-shock/18-2"
+],
+"spring-rear__pad-upper-l": [
+"33-shock/18",
+"33-shock/18-2",
+"33-shock/15"
+],
+"spring-rear__pad-upper-r": [
+"33-shock/18",
+"33-shock/18-2",
+"33-shock/15"
+],
+"spring-rear__spring-l": [
+"33-spring/1",
+"33-spring-gap/1"
+],
+"spring-rear__spring-r": [
+"33-spring/1",
+"33-spring-gap/1"
+],
+"starter__starter": [
+"12-starter-motor/1"
+],
+"steering-rack__column-joint": [
+"32-joint/1"
+],
+"steering-rack__housing": [
+"32-rack/1",
+"32-rack/2",
+"32-rack/4"
+],
+"strut-front__bump-stop-l": [
+"31-topmount/9",
+"31-topmount/9-2",
+"31-topmount/9-3"
+],
+"strut-front__bump-stop-r": [
+"31-topmount/9",
+"31-topmount/9-2",
+"31-topmount/9-3"
+],
+"strut-front__shock-l": [
+"31-strut/1",
+"31-strut/1-3",
+"31-strut/4"
+],
+"strut-front__shock-r": [
+"31-strut/1-2",
+"31-strut/1-4",
+"31-strut/4"
+],
+"strut-front__spring-l": [
+"31-spring/1",
+"31-spring-gap/1"
+],
+"strut-front__spring-r": [
+"31-spring/1",
+"31-spring-gap/1"
+],
+"strut-front__top-mount-l": [
+"31-topmount/15",
+"31-topmount/1"
+],
+"strut-front__top-mount-r": [
+"31-topmount/15",
+"31-topmount/1"
+],
+"subframe-front__crossmember": [
+"31-subframe/01"
+],
+"subframe-rear__bolts-l": [
+"33-subframe/03",
+"33-subframe/05",
+"33-subframe/13"
+],
+"subframe-rear__bolts-r": [
+"33-subframe/03",
+"33-subframe/05",
+"33-subframe/13"
+],
+"subframe-rear__bushing-front-l": [
+"33-subframe/02",
+"33-subframe/04"
+],
+"subframe-rear__bushing-front-r": [
+"33-subframe/02-2",
+"33-subframe/04"
+],
+"subframe-rear__bushing-rear-l": [
+"33-subframe/04",
+"33-subframe/02"
+],
+"subframe-rear__bushing-rear-r": [
+"33-subframe/04",
+"33-subframe/02-2"
+],
+"subframe-rear__carrier": [
+"33-subframe/01",
+"33-subframe/04",
+"33-subframe/02"
+],
+"subframe-rear__push-rod-l": [
+"33-subframe/12"
+],
+"subframe-rear__push-rod-r": [
+"33-subframe/12"
+],
+"sump__dipstick": [
+"11-sump/9",
+"11-sump/10",
+"11-sump/11"
+],
+"sump__drain-plug": [
+"11-sump/3",
+"11-sump/4"
+],
+"sump__pan": [
+"11-sump/1",
+"11-sump/5",
+"11-sump/8"
+],
+"swaybar-front__bar": [
+"31-swaybar/01",
+"31-swaybar/01-2"
+],
+"swaybar-front__bracket-l": [
+"31-swaybar/03"
+],
+"swaybar-front__bracket-r": [
+"31-swaybar/03"
+],
+"swaybar-front__bushing-l": [
+"31-swaybar/02",
+"31-swaybar/02-2"
+],
+"swaybar-front__bushing-r": [
+"31-swaybar/02",
+"31-swaybar/02-2"
+],
+"swaybar-front__end-link-l": [
+"31-swaybar/05"
+],
+"swaybar-front__end-link-r": [
+"31-swaybar/05"
+],
+"swaybar-rear__bar": [
+"33-swaybar/1",
+"33-swaybar/1-2",
+"33-swaybar/6"
+],
+"swaybar-rear__bracket-l": [
+"33-swaybar/7"
+],
+"swaybar-rear__bracket-r": [
+"33-swaybar/7"
+],
+"swaybar-rear__bushing-l": [
+"33-swaybar/2",
+"33-swaybar/2-2"
+],
+"swaybar-rear__bushing-r": [
+"33-swaybar/2",
+"33-swaybar/2-2"
+],
+"swaybar-rear__end-link-l": [
+"33-swaybar/6",
+"33-swaybar/7"
+],
+"swaybar-rear__end-link-r": [
+"33-swaybar/6",
+"33-swaybar/7"
+],
+"throttle__body": [
+"13-throttle/1",
+"13-throttle/2"
+],
+"throttle__gasket": [
+"13-throttle/2"
+],
+"throttle__idle-control-valve": [
+"11-intake/7",
+"11-intake/8",
+"11-intake/9"
+],
+"tie-rod__boot-l": [
+"32-tierod/1"
+],
+"tie-rod__boot-r": [
+"32-tierod/1"
+],
+"tie-rod__inner-l": [
+"32-tierod/4"
+],
+"tie-rod__inner-r": [
+"32-tierod/5"
+],
+"tie-rod__outer-l": [
+"32-tierod/6"
+],
+"tie-rod__outer-r": [
+"32-tierod/7"
+],
+"trailing-arm__arm-l": [
+"33-trailing/01",
+"33-trailing/02",
+"33-trailing/03"
+],
+"trailing-arm__arm-r": [
+"33-trailing/01-2",
+"33-trailing/02",
+"33-trailing/03"
+],
+"trailing-arm__rtab-bracket-l": [
+"33-trailing/18"
+],
+"trailing-arm__rtab-bracket-r": [
+"33-trailing/18-2"
+],
+"trailing-arm__rtab-bushing-l": [
+"33-trailing/03",
+"33-trailing/04",
+"33-rtab-kit/01"
+],
+"trailing-arm__rtab-bushing-r": [
+"33-trailing/03",
+"33-trailing/04",
+"33-rtab-kit/01"
+],
+"underbody-shield__splash-guard": [
+"51-underbody/1",
+"51-heatshields/01"
+],
+"valve-cover__cover": [
+"11-valve-cover/1",
+"11-valve-cover/1-2",
+"11-valve-cover/16"
+],
+"valve-cover__gasket": [
+"11-valve-cover/16"
+],
+"valve-cover__oil-cap": [
+"11-valve-cover/4",
+"11-valve-cover/4-2",
+"11-valve-cover/5"
+],
+"vanos__oil-line": [
+"11-vanos/15",
+"11-vanos/17"
+],
+"vanos__solenoid-exhaust": [
+"11-vanos/2",
+"11-vanos/3",
+"11-vanos/4"
+],
+"vanos__solenoid-intake": [
+"11-vanos/2",
+"11-vanos/3",
+"11-vanos/4"
+],
+"vanos__unit": [
+"11-vanos/1"
+],
+"water-pump__pulley": [
+"11-water-pump/8",
+"11-water-pump/9",
+"11-fan-pulley/4"
+],
+"water-pump__pump": [
+"11-water-pump/1",
+"11-water-pump/2",
+"11-water-pump/8"
+],
+"water-pump__thermostat": [
+"11-water-pump/4",
+"11-water-pump/5"
+]
+}
+}

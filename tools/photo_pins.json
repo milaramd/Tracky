@@ -1,0 +1,181 @@
+[
+ {
+  "pin": {
+   "zone": "bumper-front",
+   "pos": [
+    0.66,
+    0.245,
+    1.9343
+   ],
+   "normal": [
+    0.6884,
+    -0.1277,
+    0.714
+   ],
+   "kind": "crack",
+   "severity": 2,
+   "size_mm": 90,
+   "title": "Torn lower lip, left corner",
+   "note": "A piece of the bumper lip hangs down in front of the left wheel. Seen in the garage photos: check the clips and the arch liner behind it.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "a992a400",
+   "aff3e907"
+  ]
+ },
+ {
+  "pin": {
+   "zone": "quarter-l",
+   "pos": [
+    0.7919,
+    0.695,
+    -1.8
+   ],
+   "normal": [
+    0.9699,
+    0.1841,
+    -0.1592
+   ],
+   "kind": "rust",
+   "severity": 1,
+   "size_mm": 15,
+   "title": "Bare or rusty spot above the rear bumper",
+   "note": "Small orange mark at the bumper edge behind the left rear wheel. Could be rust or a paint chip: look at it up close.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "64d92e6a"
+  ]
+ },
+ {
+  "pin": {
+   "zone": "tyre",
+   "pos": [
+    0.8399,
+    0.102,
+    -1.2425
+   ],
+   "normal": [
+    0.9991,
+    -0.0386,
+    0.0201
+   ],
+   "kind": "crack",
+   "severity": 3,
+   "size_mm": 120,
+   "title": "Cracked sidewall, left rear",
+   "note": "Fine cracks all over the sidewall. 195/65 R15 91V, date code 2021 = week 20 of 2021. Have a tyre shop look at it soon and check the other three.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "37484a4a",
+   "4ec5a5cc"
+  ]
+ },
+ {
+  "pin": {
+   "zone": "tyre",
+   "pos": [
+    0.8392,
+    0.427,
+    -1.1225
+   ],
+   "normal": [
+    0.9991,
+    0.0166,
+    0.0402
+   ],
+   "kind": "wear",
+   "severity": 2,
+   "size_mm": 150,
+   "title": "Scuffed shoulder, left rear",
+   "note": "The outer shoulder is scrubbed along a long stretch.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "e44bfb67"
+  ]
+ },
+ {
+  "pin": {
+   "zone": "wheel",
+   "pos": [
+    0.8183,
+    0.1155,
+    -1.3925
+   ],
+   "normal": [
+    0.5199,
+    0.8437,
+    0.1336
+   ],
+   "kind": "scratch",
+   "severity": 1,
+   "size_mm": 140,
+   "title": "Kerb rash, left rear",
+   "note": "The rim edge is scraped along the lower half, plus loose scratches on the face.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "37484a4a",
+   "64d92e6a"
+  ]
+ },
+ {
+  "pin": {
+   "zone": "fender-fr",
+   "pos": [
+    -0.8605,
+    0.635,
+    1.0725
+   ],
+   "normal": [
+    -0.9686,
+    0.1632,
+    -0.1877
+   ],
+   "kind": "chip",
+   "severity": 1,
+   "size_mm": 40,
+   "title": "Chips on the arch edge, front right",
+   "note": "Light spots along the lip of the arch. Check for bare metal.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "5d49d95b"
+  ]
+ },
+ {
+  "pin": {
+   "zone": "steering-wheel",
+   "pos": [
+    0.3362,
+    1.0576,
+    0.3065
+   ],
+   "normal": [
+    0.1442,
+    0.8877,
+    -0.4374
+   ],
+   "kind": "wear",
+   "severity": 2,
+   "size_mm": 130,
+   "title": "Leather worn through at the top",
+   "note": "Bare rim over the top third and a split seam at the right spoke. You are looking for a sew-on cover.",
+   "status": "open",
+   "found_on": "2026-12-24"
+  },
+  "photos": [
+   "86526596",
+   "88525f40"
+  ]
+ }
+]

@@ -1,0 +1,844 @@
+{
+ "zones": {
+  "ac": {
+   "nodes": [
+    "ac__clutch-pulley",
+    "ac__compressor",
+    "ac__condenser",
+    "ac__drier",
+    "ac__lines"
+   ],
+   "center": [
+    -0.0522,
+    0.4627,
+    1.3703
+   ]
+  },
+  "airbox": {
+   "nodes": [
+    "airbox__filter",
+    "airbox__housing",
+    "airbox__intake-boot",
+    "airbox__intake-snorkel",
+    "airbox__maf"
+   ],
+   "center": [
+    0.3778,
+    0.6328,
+    1.6925
+   ]
+  },
+  "alternator": {
+   "nodes": [
+    "alternator__alternator",
+    "alternator__pulley"
+   ],
+   "center": [
+    0.1453,
+    0.5517,
+    1.4942
+   ]
+  },
+  "battery": {
+   "nodes": [
+    "battery__battery",
+    "battery__cables",
+    "battery__hold-down"
+   ],
+   "center": [
+    -0.5871,
+    0.562,
+    -1.9249
+   ]
+  },
+  "belts": {
+   "nodes": [
+    "belts__ac-belt",
+    "belts__crank-damper",
+    "belts__main-belt",
+    "belts__tensioner-ac",
+    "belts__tensioner-main"
+   ],
+   "center": [
+    0.0128,
+    0.4317,
+    1.5681
+   ]
+  },
+  "brake-booster": {
+   "nodes": [
+    "brake-booster__booster",
+    "brake-booster__master-cylinder",
+    "brake-booster__reservoir",
+    "brake-booster__vacuum-hose"
+   ],
+   "center": [
+    0.3987,
+    0.6346,
+    0.96
+   ]
+  },
+  "brake-front": {
+   "nodes": [
+    "brake-front__caliper-l",
+    "brake-front__caliper-r",
+    "brake-front__carrier-l",
+    "brake-front__carrier-r",
+    "brake-front__disc-l",
+    "brake-front__disc-r",
+    "brake-front__dust-shield-l",
+    "brake-front__dust-shield-r",
+    "brake-front__pads-l",
+    "brake-front__pads-r",
+    "brake-front__wear-sensor-l"
+   ],
+   "center": [
+    0.0,
+    0.3278,
+    1.349
+   ]
+  },
+  "brake-lines": {
+   "nodes": [
+    "brake-lines__abs-unit",
+    "brake-lines__hose-front-l",
+    "brake-lines__hose-front-r",
+    "brake-lines__hose-rear-l",
+    "brake-lines__hose-rear-r",
+    "brake-lines__pipe-front-l",
+    "brake-lines__pipe-front-r",
+    "brake-lines__pipe-master",
+    "brake-lines__pipe-rear-l",
+    "brake-lines__pipe-rear-r"
+   ],
+   "center": [
+    0.0,
+    0.3931,
+    0.2579
+   ]
+  },
+  "brake-rear": {
+   "nodes": [
+    "brake-rear__caliper-l",
+    "brake-rear__caliper-r",
+    "brake-rear__carrier-l",
+    "brake-rear__carrier-r",
+    "brake-rear__disc-l",
+    "brake-rear__disc-r",
+    "brake-rear__dust-shield-l",
+    "brake-rear__dust-shield-r",
+    "brake-rear__pads-l",
+    "brake-rear__pads-r",
+    "brake-rear__wear-sensor-r"
+   ],
+   "center": [
+    0.0,
+    0.3203,
+    -1.3023
+   ]
+  },
+  "cabin-filter": {
+   "nodes": [
+    "cabin-filter__element",
+    "cabin-filter__housing"
+   ],
+   "center": [
+    0.0,
+    0.8524,
+    0.9762
+   ]
+  },
+  "ccv": {
+   "nodes": [
+    "ccv__connecting-line",
+    "ccv__return-pipe",
+    "ccv__separator",
+    "ccv__vent-hose"
+   ],
+   "center": [
+    0.0437,
+    0.5906,
+    1.3803
+   ]
+  },
+  "clutch": {
+   "nodes": [
+    "clutch__disc",
+    "clutch__flywheel",
+    "clutch__hydraulic-line",
+    "clutch__pressure-plate",
+    "clutch__release-bearing",
+    "clutch__release-lever",
+    "clutch__slave-cylinder"
+   ],
+   "center": [
+    0.0723,
+    0.413,
+    0.7879
+   ]
+  },
+  "control-arm-front": {
+   "nodes": [
+    "control-arm-front__arm-l",
+    "control-arm-front__arm-r",
+    "control-arm-front__ball-joint-inner-l",
+    "control-arm-front__ball-joint-inner-r",
+    "control-arm-front__ball-joint-outer-l",
+    "control-arm-front__ball-joint-outer-r",
+    "control-arm-front__bracket-l",
+    "control-arm-front__bracket-r",
+    "control-arm-front__bushing-rear-l",
+    "control-arm-front__bushing-rear-r"
+   ],
+   "center": [
+    0.0,
+    0.2735,
+    1.1933
+   ]
+  },
+  "control-arm-rear": {
+   "nodes": [
+    "control-arm-rear__bolts-l",
+    "control-arm-rear__bolts-r",
+    "control-arm-rear__bushings-l",
+    "control-arm-rear__bushings-r",
+    "control-arm-rear__lower-l",
+    "control-arm-rear__lower-r",
+    "control-arm-rear__upper-l",
+    "control-arm-rear__upper-r"
+   ],
+   "center": [
+    0.0,
+    0.3207,
+    -1.3962
+   ]
+  },
+  "cylinder-head": {
+   "nodes": [
+    "cylinder-head__gasket",
+    "cylinder-head__head"
+   ],
+   "center": [
+    -0.1355,
+    0.6147,
+    1.2075
+   ]
+  },
+  "diff": {
+   "nodes": [
+    "diff__bushing-front-l",
+    "diff__bushing-front-r",
+    "diff__bushing-rear",
+    "diff__drain-plug",
+    "diff__fill-plug",
+    "diff__housing",
+    "diff__input-flange",
+    "diff__output-seal-l",
+    "diff__output-seal-r",
+    "diff__rear-cover"
+   ],
+   "center": [
+    0.0,
+    0.329,
+    -1.3225
+   ]
+  },
+  "dme": {
+   "nodes": [
+    "dme__box",
+    "dme__control-unit"
+   ],
+   "center": [
+    0.578,
+    0.7488,
+    1.115
+   ]
+  },
+  "engine-block": {
+   "nodes": [
+    "engine-block__block",
+    "engine-block__crank-seal-front",
+    "engine-block__crankshaft-end",
+    "engine-block__timing-cover"
+   ],
+   "center": [
+    -0.0283,
+    0.431,
+    1.234
+   ]
+  },
+  "engine-mount": {
+   "nodes": [
+    "engine-mount__bracket-l",
+    "engine-mount__bracket-r",
+    "engine-mount__mount-l",
+    "engine-mount__mount-r"
+   ],
+   "center": [
+    0.0,
+    0.3433,
+    1.3475
+   ]
+  },
+  "exhaust-front": {
+   "nodes": [
+    "exhaust-front__downpipe-front",
+    "exhaust-front__downpipe-rear",
+    "exhaust-front__manifold-front",
+    "exhaust-front__manifold-gasket-front",
+    "exhaust-front__manifold-gasket-rear",
+    "exhaust-front__manifold-rear"
+   ],
+   "center": [
+    -0.2549,
+    0.3674,
+    1.1375
+   ]
+  },
+  "exhaust-mid": {
+   "nodes": [
+    "exhaust-mid__clamp",
+    "exhaust-mid__flange-gasket-front",
+    "exhaust-mid__flange-gasket-rear",
+    "exhaust-mid__hanger-bracket",
+    "exhaust-mid__pipes",
+    "exhaust-mid__rear-pipe",
+    "exhaust-mid__resonator",
+    "exhaust-mid__rubber-mounts"
+   ],
+   "center": [
+    -0.0368,
+    0.2151,
+    -0.4336
+   ]
+  },
+  "exhaust-rear": {
+   "nodes": [
+    "exhaust-rear__hanger-bracket",
+    "exhaust-rear__rubber-mount-l",
+    "exhaust-rear__rubber-mount-r",
+    "exhaust-rear__silencer"
+   ],
+   "center": [
+    0.385,
+    0.3113,
+    -1.8731
+   ]
+  },
+  "expansion-tank": {
+   "nodes": [
+    "expansion-tank__bleed-screw",
+    "expansion-tank__cap",
+    "expansion-tank__hose",
+    "expansion-tank__level-sensor",
+    "expansion-tank__tank"
+   ],
+   "center": [
+    0.3322,
+    0.5338,
+    1.7528
+   ]
+  },
+  "floor": {
+   "nodes": [
+    "floor__bulkhead",
+    "floor__front-crossbar",
+    "floor__liner-front-l",
+    "floor__liner-front-r",
+    "floor__liner-rear-l",
+    "floor__liner-rear-r",
+    "floor__pan",
+    "floor__rail-front-l",
+    "floor__rail-front-r",
+    "floor__rail-rear-l",
+    "floor__rail-rear-r",
+    "floor__spare-wheel-well",
+    "floor__strut-tower-l",
+    "floor__strut-tower-r"
+   ],
+   "center": [
+    0.0,
+    0.51,
+    -0.1224
+   ]
+  },
+  "fuel-tank": {
+   "nodes": [
+    "fuel-tank__filler-neck",
+    "fuel-tank__filter",
+    "fuel-tank__lines",
+    "fuel-tank__pump-r",
+    "fuel-tank__sender-l",
+    "fuel-tank__straps",
+    "fuel-tank__tank"
+   ],
+   "center": [
+    -0.1551,
+    0.4734,
+    -0.3863
+   ]
+  },
+  "gearbox": {
+   "nodes": [
+    "gearbox__bellhousing",
+    "gearbox__case",
+    "gearbox__drain-plug",
+    "gearbox__fill-plug",
+    "gearbox__output-flange",
+    "gearbox__reverse-switch"
+   ],
+   "center": [
+    0.01,
+    0.3751,
+    0.561
+   ]
+  },
+  "gearbox-mount": {
+   "nodes": [
+    "gearbox-mount__crossmember",
+    "gearbox-mount__mount-l",
+    "gearbox-mount__mount-r"
+   ],
+   "center": [
+    0.0,
+    0.2414,
+    0.372
+   ]
+  },
+  "halfshaft": {
+   "nodes": [
+    "halfshaft__boot-inner-l",
+    "halfshaft__boot-inner-r",
+    "halfshaft__boot-outer-l",
+    "halfshaft__boot-outer-r",
+    "halfshaft__collar-nut-l",
+    "halfshaft__collar-nut-r",
+    "halfshaft__shaft-l",
+    "halfshaft__shaft-r"
+   ],
+   "center": [
+    0.0,
+    0.3264,
+    -1.3489
+   ]
+  },
+  "handbrake": {
+   "nodes": [
+    "handbrake__cable-l",
+    "handbrake__cable-r",
+    "handbrake__shoes-l",
+    "handbrake__shoes-r"
+   ],
+   "center": [
+    0.0,
+    0.3579,
+    -0.8359
+   ]
+  },
+  "heatshield": {
+   "nodes": [
+    "heatshield__rear-silencer",
+    "heatshield__tunnel"
+   ],
+   "center": [
+    0.26,
+    0.3254,
+    -1.0075
+   ]
+  },
+  "hub-front": {
+   "nodes": [
+    "hub-front__abs-sensor-l",
+    "hub-front__abs-sensor-r",
+    "hub-front__bearing-l",
+    "hub-front__bearing-r",
+    "hub-front__knuckle-l",
+    "hub-front__knuckle-r"
+   ],
+   "center": [
+    0.0,
+    0.3748,
+    1.3647
+   ]
+  },
+  "hub-rear": {
+   "nodes": [
+    "hub-rear__abs-sensor-l",
+    "hub-rear__abs-sensor-r",
+    "hub-rear__bearing-l",
+    "hub-rear__bearing-r",
+    "hub-rear__hub-l",
+    "hub-rear__hub-r"
+   ],
+   "center": [
+    0.0,
+    0.3606,
+    -1.2684
+   ]
+  },
+  "ignition": {
+   "nodes": [
+    "ignition__coil-1",
+    "ignition__coil-2",
+    "ignition__coil-3",
+    "ignition__coil-4",
+    "ignition__coil-5",
+    "ignition__coil-6",
+    "ignition__spark-plug-1",
+    "ignition__spark-plug-2",
+    "ignition__spark-plug-3",
+    "ignition__spark-plug-4",
+    "ignition__spark-plug-5",
+    "ignition__spark-plug-6"
+   ],
+   "center": [
+    -0.1508,
+    0.6531,
+    1.2025
+   ]
+  },
+  "injectors": {
+   "nodes": [
+    "injectors__fuel-rail",
+    "injectors__injector-1",
+    "injectors__injector-2",
+    "injectors__injector-3",
+    "injectors__injector-4",
+    "injectors__injector-5",
+    "injectors__injector-6"
+   ],
+   "center": [
+    -0.0046,
+    0.7256,
+    1.2015
+   ]
+  },
+  "intake": {
+   "nodes": [
+    "intake__disa-valve",
+    "intake__gaskets",
+    "intake__manifold"
+   ],
+   "center": [
+    0.1577,
+    0.6604,
+    1.2025
+   ]
+  },
+  "oil-filter": {
+   "nodes": [
+    "oil-filter__cap",
+    "oil-filter__housing",
+    "oil-filter__pressure-switch"
+   ],
+   "center": [
+    0.0449,
+    0.6353,
+    1.4957
+   ]
+  },
+  "power-steering": {
+   "nodes": [
+    "power-steering__hoses",
+    "power-steering__pulley",
+    "power-steering__pump",
+    "power-steering__reservoir"
+   ],
+   "center": [
+    0.2545,
+    0.4414,
+    1.5447
+   ]
+  },
+  "propshaft": {
+   "nodes": [
+    "propshaft__centre-bearing",
+    "propshaft__clamping-sleeve",
+    "propshaft__guibo",
+    "propshaft__guibo-bolts",
+    "propshaft__shaft-front",
+    "propshaft__shaft-rear"
+   ],
+   "center": [
+    0.0,
+    0.3379,
+    -0.432
+   ]
+  },
+  "radiator": {
+   "nodes": [
+    "radiator__electric-fan",
+    "radiator__fan-shroud",
+    "radiator__hose-lower",
+    "radiator__hose-upper",
+    "radiator__radiator"
+   ],
+   "center": [
+    0.0,
+    0.4663,
+    1.6845
+   ]
+  },
+  "sensors": {
+   "nodes": [
+    "sensors__camshaft-exhaust",
+    "sensors__camshaft-intake",
+    "sensors__coolant-temp",
+    "sensors__crankshaft",
+    "sensors__knock-front",
+    "sensors__knock-rear",
+    "sensors__lambda-post-front",
+    "sensors__lambda-post-rear",
+    "sensors__lambda-pre-front",
+    "sensors__lambda-pre-rear",
+    "sensors__oil-level"
+   ],
+   "center": [
+    -0.1055,
+    0.4398,
+    1.2056
+   ]
+  },
+  "shifter-linkage": {
+   "nodes": [
+    "shifter-linkage__carrier",
+    "shifter-linkage__carrier-bushing",
+    "shifter-linkage__joint",
+    "shifter-linkage__lever-ball",
+    "shifter-linkage__selector-rod"
+   ],
+   "center": [
+    0.006,
+    0.4151,
+    0.0685
+   ]
+  },
+  "shock-rear": {
+   "nodes": [
+    "shock-rear__shock-l",
+    "shock-rear__shock-r",
+    "shock-rear__top-mount-l",
+    "shock-rear__top-mount-r"
+   ],
+   "center": [
+    0.0,
+    0.4458,
+    -1.5245
+   ]
+  },
+  "spring-rear": {
+   "nodes": [
+    "spring-rear__pad-lower-l",
+    "spring-rear__pad-lower-r",
+    "spring-rear__pad-upper-l",
+    "spring-rear__pad-upper-r",
+    "spring-rear__spring-l",
+    "spring-rear__spring-r"
+   ],
+   "center": [
+    0.0,
+    0.3593,
+    -1.4244
+   ]
+  },
+  "starter": {
+   "nodes": [
+    "starter__starter"
+   ],
+   "center": [
+    0.1354,
+    0.4724,
+    1.013
+   ]
+  },
+  "steering-rack": {
+   "nodes": [
+    "steering-rack__column-joint",
+    "steering-rack__housing"
+   ],
+   "center": [
+    0.053,
+    0.3897,
+    1.1929
+   ]
+  },
+  "strut-front": {
+   "nodes": [
+    "strut-front__bump-stop-l",
+    "strut-front__bump-stop-r",
+    "strut-front__shock-l",
+    "strut-front__shock-r",
+    "strut-front__spring-l",
+    "strut-front__spring-r",
+    "strut-front__top-mount-l",
+    "strut-front__top-mount-r"
+   ],
+   "center": [
+    0.0,
+    0.5766,
+    1.3387
+   ]
+  },
+  "subframe-front": {
+   "nodes": [
+    "subframe-front__crossmember"
+   ],
+   "center": [
+    0.0,
+    0.2925,
+    1.3675
+   ]
+  },
+  "subframe-rear": {
+   "nodes": [
+    "subframe-rear__bolts-l",
+    "subframe-rear__bolts-r",
+    "subframe-rear__bushing-front-l",
+    "subframe-rear__bushing-front-r",
+    "subframe-rear__bushing-rear-l",
+    "subframe-rear__bushing-rear-r",
+    "subframe-rear__carrier",
+    "subframe-rear__push-rod-l",
+    "subframe-rear__push-rod-r"
+   ],
+   "center": [
+    0.0,
+    0.355,
+    -1.3166
+   ]
+  },
+  "sump": {
+   "nodes": [
+    "sump__dipstick",
+    "sump__drain-plug",
+    "sump__pan"
+   ],
+   "center": [
+    0.1133,
+    0.4628,
+    1.215
+   ]
+  },
+  "swaybar-front": {
+   "nodes": [
+    "swaybar-front__bar",
+    "swaybar-front__bracket-l",
+    "swaybar-front__bracket-r",
+    "swaybar-front__bushing-l",
+    "swaybar-front__bushing-r",
+    "swaybar-front__end-link-l",
+    "swaybar-front__end-link-r"
+   ],
+   "center": [
+    0.0,
+    0.3802,
+    1.474
+   ]
+  },
+  "swaybar-rear": {
+   "nodes": [
+    "swaybar-rear__bar",
+    "swaybar-rear__bracket-l",
+    "swaybar-rear__bracket-r",
+    "swaybar-rear__bushing-l",
+    "swaybar-rear__bushing-r",
+    "swaybar-rear__end-link-l",
+    "swaybar-rear__end-link-r"
+   ],
+   "center": [
+    0.0,
+    0.361,
+    -1.4763
+   ]
+  },
+  "throttle": {
+   "nodes": [
+    "throttle__body",
+    "throttle__gasket",
+    "throttle__idle-control-valve"
+   ],
+   "center": [
+    0.236,
+    0.5597,
+    1.3466
+   ]
+  },
+  "tie-rod": {
+   "nodes": [
+    "tie-rod__boot-l",
+    "tie-rod__boot-r",
+    "tie-rod__inner-l",
+    "tie-rod__inner-r",
+    "tie-rod__outer-l",
+    "tie-rod__outer-r"
+   ],
+   "center": [
+    0.0,
+    0.2489,
+    1.4596
+   ]
+  },
+  "trailing-arm": {
+   "nodes": [
+    "trailing-arm__arm-l",
+    "trailing-arm__arm-r",
+    "trailing-arm__rtab-bracket-l",
+    "trailing-arm__rtab-bracket-r",
+    "trailing-arm__rtab-bushing-l",
+    "trailing-arm__rtab-bushing-r"
+   ],
+   "center": [
+    0.0,
+    0.3143,
+    -1.1961
+   ]
+  },
+  "underbody-shield": {
+   "nodes": [
+    "underbody-shield__splash-guard"
+   ],
+   "center": [
+    0.0,
+    0.1841,
+    1.5702
+   ]
+  },
+  "valve-cover": {
+   "nodes": [
+    "valve-cover__cover",
+    "valve-cover__gasket",
+    "valve-cover__oil-cap"
+   ],
+   "center": [
+    -0.1624,
+    0.6816,
+    1.212
+   ]
+  },
+  "vanos": {
+   "nodes": [
+    "vanos__oil-line",
+    "vanos__solenoid-exhaust",
+    "vanos__solenoid-intake",
+    "vanos__unit"
+   ],
+   "center": [
+    -0.131,
+    0.5656,
+    1.551
+   ]
+  },
+  "water-pump": {
+   "nodes": [
+    "water-pump__pulley",
+    "water-pump__pump",
+    "water-pump__thermostat"
+   ],
+   "center": [
+    -0.0901,
+    0.5043,
+    1.5608
+   ]
+  }
+ }
+}

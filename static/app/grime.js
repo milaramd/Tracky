@@ -1,0 +1,39 @@
+// Twenty-seven years of use: dust that settles on upward faces in the bay, road dirt and surface rust below. Colour only, no geometry.
+import * as T from '../vendor/three.js';
+
+const RUST = [[/iron|rust/, .95], [/exhaust/, .45], [/black-steel/, .22], [/^steel/, .4]];
+const N = 32;
+let noise;
+function noiseTexture() {   // smooth value noise, 32³ and repeating: one lookup instead of eight hashes per layer
+  if (noise) return noise;
+  const d = new Uint8Array(N ** 3); let s = 46;
+  for (let i = 0; i < d.length; i++) { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; d[i] = (s ^ s >>> 13) & 255; }
+  noise = new T.Data3DTexture(d, N, N, N); noise.format = T.RedFormat; noise.type = T.UnsignedByteType; noise.unpackAlignment = 1;
+  noise.minFilter = noise.magFilter = T.LinearFilter; noise.wrapS = noise.wrapT = noise.wrapR = T.RepeatWrapping; noise.needsUpdate = true;
+  return noise;
+}
+
+/** Dirties a material of the mechanical model. Call it again on a clone: three.js does not copy shader hooks. */
+export function grime(mat) {
+  const rust = RUST.find(([re]) => re.test(mat.name))?.[1] ?? 0;
+  mat.userData.grime = true;
+  mat.onBeforeCompile = s => {
+    s.uniforms.gNoise = { value: noiseTexture() }; s.uniforms.gRust = { value: rust };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 gP; varying vec3 gN;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngP = position; gN = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 gP; varying vec3 gN; uniform mediump sampler3D gNoise; uniform float gRust;
+float gn(vec3 p){ return texture(gNoise, p / ${N}.).r; }`).replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+{ float big = gn(gP * 13.) * .6 + gn(gP * 29. + 7.) * .4, fine = gn(gP * 71. + 3.) * .55 + gn(gP * 190.) * .45, speck = gn(gP * 520.);
+  float low = smoothstep(.56, .40, gP.y), up = smoothstep(.05, .95, normalize(gN).y);
+  float rust = gRust * smoothstep(.50 - .16 * low, .74, big * .5 + fine * .5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.150, .058, .024) * (.45 + 1.1 * speck), rust);
+  float bare = smoothstep(.4, .8, metalnessFactor);   // bare metal goes dull and stained
+  diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.40, .38, .35), vec3(.82), smoothstep(.25, .75, big * .55 + fine * .45)), bare);
+  float dust = mix(up * (.03 + .30 * big) + .04 * big, .05 + .34 * big, low) * (.4 + 1.1 * fine);
+  dust = clamp(dust, 0., .7);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.185, .172, .150), vec3(.125, .098, .070), low) * (.8 + .4 * speck), dust);
+  float rough = max(rust, dust); metalnessFactor *= 1. - .92 * rough; roughnessFactor = mix(roughnessFactor, .95, min(1., rough * 1.6)); }`);
+  };
+  mat.customProgramCacheKey = () => 'grime';
+  return mat;
+}

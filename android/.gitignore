@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+native/target/
+app/src/main/jniLibs/
+app/src/main/assets/initial.zip
+e46.keystore
+signing.properties

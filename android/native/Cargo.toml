@@ -1,0 +1,22 @@
+[package]
+name = "e46-android"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "e46app"
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+e46 = { path = "../.." }
+jni = "0.21"
+tokio = { version = "1", features = ["rt-multi-thread", "net"] }
+
+[workspace]
+
+[profile.release]
+strip = true
+lto = "thin"

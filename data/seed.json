@@ -1,0 +1,152 @@
+{
+ "car": {
+  "km": 289820,
+  "paint": "#0b0b0d"
+ },
+ "part_states": [
+  {
+   "part_id": "31-wishbone/07",
+   "status": "todo",
+   "priority": 3,
+   "note": "Plan: Meyle HD 300 311 2604/HD. RealOEM changes this part in 07/1999, the month the car was built, so measure the bracket bore (66 mm or the early size) before ordering."
+  },
+  {
+   "part_id": "31-swaybar/05",
+   "status": "todo",
+   "priority": 2,
+   "note": "Both sides, same number."
+  },
+  {
+   "part_id": "31-swaybar/06",
+   "status": "todo",
+   "priority": 2,
+   "note": "New nuts with the end links."
+  },
+  {
+   "part_id": "32-tierod/4",
+   "status": "todo",
+   "priority": 2,
+   "note": "Changing both. Needs a wheel alignment afterwards."
+  },
+  {
+   "part_id": "32-tierod/5",
+   "status": "todo",
+   "priority": 2,
+   "note": "Changing both. Needs a wheel alignment afterwards."
+  },
+  {
+   "part_id": "32-tierod/1",
+   "status": "todo",
+   "priority": 1,
+   "note": "One per side while the tie rods are off."
+  },
+  {
+   "part_id": "26-guibo/01",
+   "status": "todo",
+   "priority": 2,
+   "note": "Do it together with the shifter bushings."
+  },
+  {
+   "part_id": "26-guibo/03",
+   "status": "todo",
+   "priority": 2,
+   "note": "New bolts with the guibo."
+  },
+  {
+   "part_id": "26-guibo/04",
+   "status": "todo",
+   "priority": 2,
+   "note": "New nuts with the guibo."
+  },
+  {
+   "part_id": "26-guibo/02",
+   "status": "todo",
+   "priority": 1,
+   "note": "Cheap while the propshaft is down."
+  },
+  {
+   "part_id": "25-linkage/04",
+   "status": "ordered",
+   "priority": 2,
+   "note": "Shifter bushing kit already bought. Fit with the guibo."
+  },
+  {
+   "part_id": "21-clutch/01",
+   "status": "watch",
+   "priority": 2,
+   "note": "Squeaky pedal, engagement point feels off. Slip test Dec 2026: does not slip. Not decided yet."
+  },
+  {
+   "part_id": "11-flywheel/01",
+   "status": "watch",
+   "priority": 2,
+   "note": "Suspected dual-mass flywheel wear. A shop would do it together with the clutch."
+  },
+  {
+   "part_id": "22-engine/04",
+   "status": "watch",
+   "priority": 1,
+   "note": "Considering."
+  },
+  {
+   "part_id": "22-gearbox/02",
+   "status": "watch",
+   "priority": 1,
+   "note": "Considering. Easy to do with the guibo."
+  },
+  {
+   "part_id": "33-bushings/07",
+   "status": "watch",
+   "priority": 1,
+   "note": "Considering."
+  },
+  {
+   "part_id": "33-bushings/09",
+   "status": "watch",
+   "priority": 1,
+   "note": "Considering."
+  },
+  {
+   "part_id": "51-regulator-fr/01",
+   "status": "todo",
+   "priority": 2,
+   "note": "Window not working. Check whether it is the motor or the regulator before ordering."
+  },
+  {
+   "part_id": "51-regulator-rr/02",
+   "status": "todo",
+   "priority": 2,
+   "note": "Window not working. Check whether it is the motor or the regulator before ordering."
+  },
+  {
+   "part_id": "51-regulator-fr/07",
+   "status": "watch",
+   "priority": 2,
+   "note": "The other suspect for the dead window: test for 12 V at the plug first."
+  },
+  {
+   "part_id": "51-regulator-rr/12",
+   "status": "watch",
+   "priority": 2,
+   "note": "The other suspect for the dead window: test for 12 V at the plug first."
+  },
+  {
+   "part_id": "custom/1",
+   "status": "ordered",
+   "priority": 2,
+   "note": ""
+  }
+ ],
+ "custom_parts": [
+  {
+   "id": "custom/1",
+   "zone": "shifter-linkage",
+   "name": "Short shifter",
+   "oem": null,
+   "qty": 1,
+   "side": null,
+   "notes": "Already bought. Fit with the shifter bushings and guibo."
+  }
+ ],
+ "pins": []
+}

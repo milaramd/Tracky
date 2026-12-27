@@ -1,0 +1,49 @@
+// The place around the car: one 360° picture, projected from the point where it was taken onto simple geometry of the place,
+// so walls and ground move correctly when the camera moves. The same picture lights the car and is what the paint reflects.
+import * as T from '../vendor/three.js';
+
+const VERT = `varying vec3 vDir; varying vec3 vPos; uniform vec3 eye;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.); vPos = w.xyz; vDir = w.xyz - eye; gl_Position = projectionMatrix * viewMatrix * w; }`;
+// azimuth 0 = where the car points (+z), growing to the right of someone looking that way (-x)
+const LOOKUP = `vec2 panoUv(vec3 d){ d = normalize(d); return vec2(atan(-d.x, d.z) / 6.283185307 + .5, asin(clamp(d.y, -1., 1.)) / 3.141592654 + .5); }`;
+const FRAG = `varying vec3 vDir; varying vec3 vPos; uniform sampler2D pano; uniform sampler2D shade; uniform float shadow; uniform float dim; ${LOOKUP}
+void main(){ vec2 uv = panoUv(vDir), g = vec2(fract(uv.x + .5) - .5, uv.y);   // two versions of u: the seam of one is smooth in the other
+  vec2 dx = dFdx(uv), dy = dFdy(uv), gx = dFdx(g), gy = dFdy(g); if (abs(gx.x) + abs(gy.x) < abs(dx.x) + abs(dy.x)) { dx = gx; dy = gy; }
+  vec3 c = textureGrad(pano, uv, dx, dy).rgb;
+  if (vPos.y < .02) { vec2 s = vec2(vPos.x / 3.4 + .5, .5 - vPos.z / 6.8); if (all(greaterThan(s, vec2(0.))) && all(lessThan(s, vec2(1.)))) c *= 1. - shadow * texture(shade, s).r; }
+  gl_FragColor = vec4(c * dim, 1.);
+  #include <colorspace_fragment>
+}`;
+// display picture -> light: undo the curve and give clipped highlights and the listed lamps their real strength back
+const ENV_FRAG = `varying vec2 vUv; uniform sampler2D pano; uniform float gain; uniform int n; uniform vec4 lampDir[12]; uniform vec4 lampCol[12];
+void main(){ vec3 c = texture2D(pano, vUv).rgb; float m = max(c.r, max(c.g, c.b)); c *= gain * (1. + 5. * smoothstep(.82, 1., m));
+  float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(-sin(a) * cos(e), sin(e), cos(a) * cos(e));
+  for (int i = 0; i < n; i++) { float k = dot(d, lampDir[i].xyz), r = lampDir[i].w; c += lampCol[i].rgb * smoothstep(cos(r * 1.6), cos(r * .7), k); }
+  gl_FragColor = vec4(c, 1.); }`;
+
+export class Places {
+  constructor(renderer, scene) { this.r = renderer; this.scene = scene; this.pm = new T.PMREMGenerator(renderer); this.load = new T.GLTFLoader(); this.tex = new T.TextureLoader(); }
+
+  /** info: contents of place.json, base: folder url */
+  async open(info, base, shade) {
+    const [pano, gltf] = await Promise.all([this.tex.loadAsync(base + 'pano.webp'), this.load.loadAsync(base + 'place.glb')]);
+    pano.colorSpace = T.SRGBColorSpace; pano.wrapS = T.RepeatWrapping; pano.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy()); pano.generateMipmaps = true; pano.minFilter = T.LinearMipmapLinearFilter;
+    const mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: T.FrontSide, toneMapped: false,
+      uniforms: { pano: { value: pano }, shade: { value: shade }, eye: { value: new T.Vector3(...info.eye) }, shadow: { value: info.shadow ?? .8 }, dim: { value: 1 } } });
+    const group = new T.Group(); group.name = 'place'; gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(o => { if (!o.isMesh) return; const m = new T.Mesh(o.geometry, mat); m.applyMatrix4(o.matrixWorld); m.raycast = () => {}; m.renderOrder = -1; group.add(m); });
+    const sky = new T.Mesh(new T.SphereGeometry(info.far ?? 45, 48, 32), mat.clone()); sky.material.side = T.BackSide; sky.material.uniforms.pano.value = pano; sky.material.depthWrite = false; sky.position.set(...info.eye); sky.renderOrder = -2; sky.raycast = () => {}; group.add(sky);
+    const sun = new T.DirectionalLight(new T.Color(...(info.sun?.color ?? [1, 1, 1])), info.sun?.intensity ?? 0); sun.position.set(...(info.sun?.dir ?? [0, 1, 0])).multiplyScalar(10);
+    return { info, group, mats: [mat, sky.material], pano, sun, env: this.light(info, pano) };
+  }
+  light(info, pano) {
+    const L = info.lights ?? [], rt = new T.WebGLRenderTarget(2048, 1024, { type: T.HalfFloatType, magFilter: T.LinearFilter, minFilter: T.LinearFilter, depthBuffer: false });
+    const v4 = f => ({ value: Array.from({ length: 12 }, (_, i) => L[i] ? f(L[i]) : new T.Vector4()) });
+    const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ toneMapped: false, depthTest: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: ENV_FRAG,
+      uniforms: { pano: { value: pano }, gain: { value: info.gain ?? 1 }, n: { value: Math.min(12, L.length) },
+        lampDir: v4(l => new T.Vector4(...new T.Vector3(...l.dir).normalize().toArray(), l.size * Math.PI / 180)), lampCol: v4(l => new T.Vector4(...l.color.map(c => c * l.power), 0)) } }));
+    q.frustumCulled = false; const was = this.r.getRenderTarget(), s = new T.Scene(); s.add(q); this.r.setRenderTarget(rt); this.r.render(s, new T.Camera()); this.r.setRenderTarget(was);
+    rt.texture.mapping = T.EquirectangularReflectionMapping; const env = this.pm.fromEquirectangular(rt.texture); rt.dispose(); q.geometry.dispose(); q.material.dispose(); return env;
+  }
+  close(p) { p.group.removeFromParent(); p.sun.removeFromParent(); p.group.traverse(o => o.geometry?.dispose()); p.mats.forEach(m => m.dispose()); p.pano.dispose(); p.env.dispose(); }
+}

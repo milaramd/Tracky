@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E46 320i parts</title>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#dfe3e6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17191c">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="stage" aria-label="3D model of the car">
+  <canvas id="gl" aria-label="Turn the car by dragging, tap a part to open it"></canvas>
+  <div id="labels"></div>
+  <div id="loading"><p>Loading the car</p><progress id="progress" max="1" value="0"></progress></div>
+  <nav id="layers" aria-label="Part of the car"></nav>
+  <div id="toggles">
+    <button type="button" id="t-ghost" aria-pressed="false">See through body</button>
+    <button type="button" id="t-wheels" aria-pressed="false">Wheels off</button>
+    <button type="button" id="t-shield" aria-pressed="false">Splash guards</button>
+    <button type="button" id="t-status" aria-pressed="true">Status colours</button>
+  </div>
+  <div id="views" aria-label="Camera"></div>
+  <div id="pinbar" hidden><span>Tap the exact spot on the car</span><button type="button" id="pincancel">Cancel</button></div>
+</main>
+<aside id="side" aria-label="Parts">
+  <button type="button" id="grip" aria-label="Resize panel"></button>
+  <form id="searchform" role="search"><input id="q" type="search" placeholder="Part name or number" aria-label="Search parts" autocomplete="off"></form>
+  <nav id="tabs" aria-label="Views"></nav>
+  <div id="panel"></div>
+</aside>
+<div id="tip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<noscript>This app needs JavaScript.</noscript>
+<script type="module" src="/app/main.js"></script>
+</body>
+</html>

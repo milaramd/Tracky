@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#445}canvas{display:block}</style><canvas id="c"></canvas><script type="module">
+import * as T from '/vendor/three.js'; import { Places } from '/app/places.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; const s = new T.Scene(), cam = new T.PerspectiveCamera(32, W / H, .05, 200), P = new Places(r, s), base = `/places/${q.get('id')}/`;
+const x = document.createElement('canvas'); x.width = x.height = 128; const c = x.getContext('2d'), g = c.createRadialGradient(64, 64, 20, 64, 64, 62); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+const p = await P.open(await (await fetch(base + 'place.json')).json(), base, new T.CanvasTexture(x)); s.add(p.group, p.sun); s.environment = p.env.texture;
+if (q.get('car') !== '0') { const b = await new T.GLTFLoader().loadAsync('/models/body.glb'); b.scene.traverse(o => { if (o.isMesh && o.material.name === 'paint') { o.material = new T.MeshPhysicalMaterial({ color: 0x050507, metalness: 0, roughness: .35, clearcoat: 1, clearcoatRoughness: .02 }); } }); s.add(b.scene); }
+window.shot = (pos, at, fov = 32) => { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...pos); cam.lookAt(...at); r.render(s, cam); }; shot([4.3, 1.9, 5.3], [0, .62, 0]); window.ready = true;
+</script>
