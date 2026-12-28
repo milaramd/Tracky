@@ -46,11 +46,11 @@ def proxy(v, f, force=False):
         if force or s > 1e-6: keep.append(tuple(q))
         elif force is None and s < 0: keep.append(tuple(q)[::-1])
     if keep: PROXY.append((v, keep))
-def quad(o, u, v, m, tw=None, th=None, off=(0, 0), px=True, name='q'):
+def quad(o, u, v, m, tw=None, th=None, off=(0, 0), px='auto', name='q'):
     """o: top-left corner seen from the front, u: vector to the right, v: vector down. tw, th: size of the texture in metres (None: stretched once over the face); off in metres."""
     o, u, v = [np.array(a, float) for a in (o, u, v)]; lu, lv = np.linalg.norm(u), np.linalg.norm(v); tw = tw or lu; th = th or lv; a, b = off[0] / tw, off[1] / th
     V = [o + v, o + u + v, o + u, o]; uv = [(a, 1 - b - lv / th), (a + lu / tw, 1 - b - lv / th), (a + lu / tw, 1 - b), (a, 1 - b)]
-    if px: proxy(V, [(0, 1, 2, 3)], force=px == 'force')
+    if px: proxy(V, [(0, 1, 2, 3)], force=None if px == 'auto' else px == 'force')
     return mesh(name, V, [(0, 1, 2, 3)], m, uv)
 def box(a, b, m, px=False, faces='xXyYzZ', tw=None, th=None, off=(0, 0), bevel=0, name='box', force=''):
     """a, b: opposite corners. m: material or dict face->material. px: also in the proxy; force: faces kept in the proxy although they look away from the car"""
@@ -141,14 +141,14 @@ def bush(c, prof, n, leaf, seed=0, lump=.10, px=True, name='leaf', flat=(1, 1), 
         q = np.linspace(0, 2 * np.pi, 13)[:-1]; v = [(c[0] + p[0] * math.cos(b) * flat[0], c[1] + p[1], c[2] + p[0] * math.sin(b) * flat[1]) for p in prof for b in q]; proxy(v, [(i * 12 + (j + 1) % 12, i * 12 + j, (i + 1) * 12 + j, (i + 1) * 12 + (j + 1) % 12) for i in range(len(prof) - 1) for j in range(12)])
 def lamp(x, z, h, m, arm=(1.6, 0), head=None):
     lathe((x, 0, z), [(.11, 0), (.10, .5), (.075, .55), (.05, h)], m, 14); tube([(x, h - .05, z), (x + arm[0] * .3, h + .15, z + arm[1] * .3), (x + arm[0], h + .22, z + arm[1])], .03, m, bend=.3); box((x + arm[0] - .3, h + .17, z + arm[1] - .12), (x + arm[0] + .3, h + .27, z + arm[1] + .12), head or m)
-def curtain(xz, y0, y1, reach=2.2, side=1, inset=.012):
+def curtain(xz, y0, y1, reach=2.2, side=1, inset=.012, start=1):
     """Proxy only: a face from an upright edge straight away from the eye. It hides the area that the eye cannot see behind a pillar
     (which would show the pillar a second time) and shows the pillar's edge colour stretched: the pillar looks deeper. side: +1/-1 = which way is outside"""
-    p = np.array([xz[0], xz[1]], float); r = np.linalg.norm(p); t = np.array([-p[1], p[0]]) / r * side; p = p - t * inset; q = p * reach; h = lambda y: EYE[1] + (y - EYE[1]) * reach
-    v = [(p[0], y0, p[1]), (p[0], y1, p[1]), (q[0], max(h(y1), y1) if y1 > EYE[1] else y1, q[1]), (q[0], y0, q[1])]; a = np.array(v, float); n = np.cross(a[1] - a[0], a[2] - a[0]); f = (0, 1, 2, 3) if n @ np.array([t[0], 0, t[1]]) > 0 else (3, 2, 1, 0); PROXY.append((a, [f]))
-def curtains(x0, x1, z0, z1, y0, y1, reach=2.2):
+    p = np.array([xz[0], xz[1]], float); r = np.linalg.norm(p); t = np.array([-p[1], p[0]]) / r * side; p = p - t * inset; q = p * reach; h = lambda y: EYE[1] + (y - EYE[1]) * reach; y1_ = EYE[1] + (y1 - EYE[1]) * start; p = p * start
+    v = [(p[0], y0, p[1]), (p[0], y1_, p[1]), (q[0], max(h(y1), y1) if y1 > EYE[1] else y1, q[1]), (q[0], y0, q[1])]; a = np.array(v, float); n = np.cross(a[1] - a[0], a[2] - a[0]); f = (0, 1, 2, 3) if n @ np.array([t[0], 0, t[1]]) > 0 else (3, 2, 1, 0); PROXY.append((a, [f]))
+def curtains(x0, x1, z0, z1, y0, y1, reach=2.2, start=1):
     """both visible outer edges of a box pillar"""
-    c = [(x, z) for x in (x0, x1) for z in (z0, z1)]; m = np.array([(x0 + x1) / 2, (z0 + z1) / 2]); a = [math.atan2(m[0] * z - m[1] * x, m[0] * x + m[1] * z) for x, z in c]; curtain(c[int(np.argmax(a))], y0, y1, reach, 1); curtain(c[int(np.argmin(a))], y0, y1, reach, -1)
+    c = [(x, z) for x in (x0, x1) for z in (z0, z1)]; m = np.array([(x0 + x1) / 2, (z0 + z1) / 2]); a = [math.atan2(m[0] * z - m[1] * x, m[0] * x + m[1] * z) for x, z in c]; curtain(c[int(np.argmax(a))], y0, y1, reach, 1, start=start); curtain(c[int(np.argmin(a))], y0, y1, reach, -1, start=start)
 class outline:
     """with outline(...): every proxy made inside gets faces along its outline as seen from the eye, running straight away from the eye. They cover what the eye cannot see
     behind the object (the app would show the object there a second time). mrad > 0: with the colour just outside the outline (sky, wall behind), < 0: with the object's own edge colour"""

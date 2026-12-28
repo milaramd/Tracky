@@ -17,11 +17,19 @@ if __name__ == '__main__':
     for k in range(3): v = sky[:, k]; ok = ~np.isnan(v); sky[:, k] = np.interp(np.arange(h), np.flatnonzero(ok), v[ok])
     f = np.where((a > .05)[..., None], (i - (1 - a[..., None]) * sky[:, None]) / np.maximum(a[..., None], .25), i); f = np.clip(f, 0, 255)
     top = np.interp(X, [.24, .42], [.305, .42]); a[(X > .255) & (Z < top)] = 0; a[(X > .30) & (Z > .5)] = 0; a[(X < -.44) & (Z < np.interp(X, [-.95, -.58, -.535, -.44], [.55, .18, .135, .13]) + .014)] = 0      # conveyors and the fence on the left become real geometry
-    a[(X < -.63) & (X > -.695) & (Z > .37)] *= (a[(X < -.63) & (X > -.695) & (Z > .37)] > .8); f = f + .5 * (f - cv2.GaussianBlur(f, (0, 0), 1.6)); save('plant', np.dstack([np.clip(f, 0, 255), a * 255]).astype(np.uint8))
+    a[(X < -.63) & (X > -.695) & (Z > .37)] *= (a[(X < -.63) & (X > -.695) & (Z > .37)] > .8);
+    cut = np.interp(X[0], [-.95, -.58, -.535, -.44], [.55, .18, .135, .13]) + .016      # what the fence hid: the tower and the hill go on downwards
+    for q in np.flatnonzero(X[0] < -.44):
+        r0 = int(np.searchsorted(-Z[:, q], -cut[q])); y = np.arange(r0, h); 
+        if r0 < h: k = (y - r0) % 160; k = np.where(k < 80, k, 159 - k); f[y, q] = f[np.maximum(r0 - 3 - k, 0), q] * np.interp(y - r0, [0, 300], [.97, .6])[:, None]; a[y, q] = 1
+    qs = np.flatnonzero(X[0] < -.744); wl = int(np.searchsorted(X[0], -.738)); wd = int(np.searchsorted(X[0], -.700)) - wl; rc = int(np.searchsorted(-Z[:, wl + wd - 1], -cut[wl + wd - 1])) - 4      # plain wall below the machinery instead of its mirror image
+    for q in qs:
+        r0 = int(np.searchsorted(-Z[:, q], -cut[q])); t = (q - qs[0]) % (2 * wd); t = t if t < wd else 2 * wd - 1 - t; n_ = h - r0; src = np.clip(rc - np.abs((np.arange(n_) % 220) - 110), 0, h - 1); f[r0:, q] = f[src, wl + t] * np.interp(np.arange(n_), [0, 14, 400], [.45, .84, .6])[:, None]
+    a[Z < .132] = 0; f = f + .5 * (f - cv2.GaussianBlur(f, (0, 0), 1.6)); save('plant', np.dstack([np.clip(f, 0, 255), a * 255]).astype(np.uint8))
     # ---- walls
     R = lambda q, w_, h_: cv2.warpPerspective(b, cv2.getPerspectiveTransform(np.float32(q), np.float32([[0, 0], [w_, 0], [w_, h_], [0, h_]])), (w_, h_), flags=cv2.INTER_CUBIC)
     save('wall', crisp(R([(333, 1024), (711, 1038), (717, 1149), (333, 1163)], 1020, 312), 2, .6, 4)); save('wall2', crisp(R([(719, 1089), (985, 1096), (985, 1147), (719, 1149)], 840, 156), 2, .6, 4))
-    fe = quad([(-.715, .305), (-.60, .19), (-.60, .0), (-.715, -.022)], 330, 200); save('fence', crisp(quilt([fe[4:-4]], 3000, (120, 280), 40, False), 2, .6, 4)); lo = R([(40, 1212), (192, 1131), (192, 1196), (40, 1362)], 420, 90); save('low', crisp(quilt([lo], 3000, (150, 330), 60, False), 2, .6, 4))
+    fe = quad([(-.715, .305), (-.60, .19), (-.60, .0), (-.715, -.022)], 330, 200); save('fence', crisp(quilt([fe[4:-4]], 3000, (120, 280), 40, False), 2, .6, 4)); lo = R([(722, 1092), (850, 1094), (850, 1148), (722, 1150)], 330, 110); lo2 = R([(488, 1097), (556, 1097), (556, 1146), (488, 1147)], 180, 110); save('low', crisp(quilt([lo, lo2], 3000, (90, 170), 50, False), 2, .6, 4))
     yw = R([(480, 1062), (711, 1064), (715, 1146), (480, 1151)], 620, 230); pl = yw[:92]; save('yellow', crisp(quilt([pl[:, 60:600]], 4000, (120, 320), 50), 2, .6, 4))
     cv_ = quad([(.44, .378), (.85, .515), (.85, .345), (.44, .243)], 760, 150); save('conv', crisp(quilt([cv_[6:-6]], 3000, (180, 420), 50, False), 2, .6, 4))
     gs = quad([(.05, .245), (.205, .275), (.205, .17), (.05, .20)], 300, 90); save('green', crisp(quilt([gs], 1200, (100, 220), 40), 2, .5, 4))

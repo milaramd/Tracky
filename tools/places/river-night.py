@@ -17,17 +17,17 @@ def put(azc, elc, wd, k=1., flip=False):
     global sky
     da = (np.degrees(az) - azc + 180) % 360 - 180; u = (.5 - da / wd * np.cos(np.radians(elc))) * c.shape[1]; v = (.5 * c.shape[0] - (el - elc) / wd * c.shape[1]); u = c.shape[1] - 1 - u if flip else u
     A_ = cv2.remap(al, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderValue=0)[..., None]; C_ = cv2.remap(col, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderValue=(0, 0, 0)); sky = sky * (1 - A_) + C_ * k
-put(101, 14.5, 31, 1.08); put(-38, 21, 22, .5, True); put(205, 30, 17, .4)
+put(101, 14, 33, 1.08)
 world(sky, None); import gc; del sky, D, el, e, zz, hx, hy, q, hi, bank, big, puff, lit, bc, m, az, cityw, cyx, edge; gc.collect()
 
-SDF, EXT, GP = slab((4.7, 4.5), 1.9, .5); gm = ground(SDF, EXT, (.006, .006, .008), conc=(.135, .14, .145), puddle=.24, ripple=.0022, mirror=(.93, .93, .96)); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm); P = []
+SDF, EXT, GP = slab((4.7, 4.5), 1.9, .5); gm = ground(SDF, EXT, (.006, .006, .008), conc=(.165, .17, .175), puddle=.24, ripple=.0022, mirror=(.93, .93, .96)); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm); P = []
 def pw(*a, **k): o = wall(*a, **k); P.append((o, True)); return o
 NT = (.24, .125, .065)                        # turns the blue-hour textures into sodium-lit night
 def nite(n, tex, k=1., d=.55): return photo(n, tex, k, d, NT, sat=.75)
 main, block, side, rome, conc = (nite(n, n) for n in ('main', 'block', 'side', 'rome', 'conc')); cop = plain('coping', (.17, .15, .13), .85, var=.3, scale=2); steel = plain('steel', (.13, .085, .065), .6, var=.25, scale=.5, emit=.05, ecol=(.35, .2, .13)); rail = plain('railm', (.12, .11, .1), .5); wire = plain('wire', (.02, .018, .018), .6); bark = plain('bark', (.03, .025, .02), .9); dry = plain('dry', (.2, .15, .09), .9); dk = plain('dk', (.012, .016, .01), .9); dk2 = plain('dk2', (.025, .028, .014), .9); soil = plain('soil', (.03, .026, .02), .95, var=.4, scale=1)
 # ---- far bank (motif of the photo with the cloud): sloped lining with pieces, low wall, dark growth
 FB = curve([(15.5, 19), (13.5, 24.5), (6, 28.5), (-8, 30.5), (-30, 32.5), (-60, 38), (-110, 56), (-170, 85)], .8)[::-1]      # left to right
-FB = curve(FB[::-1], .8); slope = photo('slope', 'n_slope', 1.25, .5); SL = [(0, Z), (5.6, 2.1)]; f = FB[::1]; P.append((band('far', f, [(0, Z), (-5.6, 2.1)], slope, 70, .1), True)); P.append((band('farw', f, [(-5.6, 2.05), (-5.6, 3.1)], conc, 100, .2), True)); mesh('soil', [(*(p), 0) for p in ()] or [(-200, 120, 3), (-60, 44, 3.05), (0, 36, 3.05), (22, 31, 3.05), (200, 36, 3), (200, 200, 3)], [(0, 1, 2, 3, 4, 5)], soil)
+FB = curve(FB[::-1], .8); slope = photo('slope', 'n_slope', 1.5, .6); SL = [(0, Z), (5.6, 2.1)]; f = FB[::1]; P.append((band('far', f, [(0, Z), (-5.6, 2.1)], slope, 70, .1), True)); P.append((band('farw', f, [(-5.6, 2.05), (-5.6, 3.1)], conc, 100, .2), True)); mesh('soil', [(*(p), 0) for p in ()] or [(-200, 120, 3), (-60, 44, 3.05), (0, 36, 3.05), (22, 31, 3.05), (200, 36, 3), (200, 200, 3)], [(0, 1, 2, 3, 4, 5)], soil)
 def on_slope(x0, x1, m, h0=.02, h1=1.):
     """painted piece lying on the sloped lining of the far bank"""
     yb = lambda x: np.interp(x, FB[::-1, 0], FB[::-1, 1]) - .06; f = lambda x, h: (x, yb(x) + 5.6 * h, .03 + 2.12 * h); mesh('piece', [f(x0, h0), f(x1, h0), f(x1, h1), f(x0, h1)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -97,7 +97,7 @@ W_ = []
 for a, b in ((T6, T1), (T1, T8), (T7, T9), (T9, T5), (T5, T8), (T7, T10), (T10, T6)): W_ += list(zip(a, b))
 wires(W_, wire, .032, .03)
 # ---- render and finish
-camera(); go = mesh('gproxy', [(x, y, 0) for x, y in GP], [tuple(range(len(GP)))]); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go); kit.render(WK + 'r', W, SPP, exr=True)
+P.append((ring([(-170, 91), (-110, 62), (-60, 43.9), (-30, 38.3), (-8, 36.3), (6, 34.3), (14, 29), (16, 18.6), (21, -10.6), (22.6, -16), (18, -20.6), (13.6, -18.9), (12.6, -18.3), (10.2, -18.35), (-2.3, -17.55), (-2.6, -19.15), (-17.3, -19.75), (-40, -22.1), (-80, -32.1), (-130, -52.1)]), True)); camera(); go = mesh('gproxy', [(x, y, 0) for x, y in GP], [tuple(range(len(GP)))]); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go); kit.render(WK + 'r', W, SPP, exr=True)
 i = read_exr(WK + 'r.exr'); fl = lambda p, c_, sz, k, st=0: flare(i, np.array(p) - [0, 0, 1.5], c_, sz, k, st)
 for p in FL[:5]: fl(p, (1, .97, .75), .7, .9, .22)
 fl(FL[5], (1, .6, .25), .8, .9, .15); fl(RD, (1, .05, .03), .5, .7)
@@ -107,5 +107,5 @@ for x in (-32, -26, -20, -13): fl((x, 82, 6.4), (1, .92, .78), 1.4, .5)
 for p in BL: fl(p, (1, .55, .2), .35, .6)
 grain = np.random.default_rng(1).normal(0, 1.5, i.shape[:2])[..., None]; cv2.imwrite(WK + 'pano.png', np.clip(srgb(i) + grain, 0, 255).astype(np.uint8)[..., ::-1])
 L = lambda p, sz, c_, k: dict(dir=to_app(np.array(p) - [0, 0, 1.5]), size=sz, color=c_, power=k)
-kit.finish(ID, WK + 'pano.png', dict(id=ID, name='River, night', eye=[0, 1.5, 0], far=140, gain=1.25, shadow=.9, sun=dict(dir=to_app(LP[0]), color=[1, .62, .32], intensity=.6),
-    lights=[L(p, 1.6, [1, .58, .25], 45) for p in LP] + [L(p, 1.1, [1, .97, .8], 40) for p in FL[:5]] + [L((-23, 82, 6.4), 3.2, [1, .93, .8], 22), L(FL[5], 1.1, [1, .6, .3], 25)], view=dict(pos=[4.1, .9, 5.0], target=[0, .62, 0]), start='light'))
+kit.finish(ID, WK + 'pano.png', dict(id=ID, name='River, night', eye=[0, 1.5, 0], far=140, gain=1.6, shadow=.9, sun=dict(dir=to_app(LP[0]), color=[1, .62, .32], intensity=.9),
+    lights=[L(p, 1.6, [1, .58, .25], 45) for p in LP] + [L(p, 1.1, [1, .97, .8], 40) for p in FL[:5]] + [L((-23, 82, 6.4), 3.2, [1, .93, .8], 22), L(FL[5], 1.1, [1, .6, .3], 25)], view=dict(pos=[3.6, .5, 4.7], target=[0, .62, 0]), start='light'))

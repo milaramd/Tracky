@@ -16,8 +16,9 @@ def sky(A, E, features=True):
     bg = cv2.GaussianBlur(cv2.medianBlur((ph[:1056] * 255).astype(np.uint8), 91).astype(np.float32) / 255, (0, 0), 12); ra = np.clip(ph[:1056] / np.maximum(bg, .02), .1, 1.6); m = np.zeros(ra.shape[:2], np.float32)
     for x0, y0, x1, y1 in [(38, 978, 185, 1012), (480, 966, 615, 994), (702, 918, 740, 944), (726, 984, 912, 1014), (925, 984, 1000, 1016), (832, 914, 912, 936), (1005, 885, 1040, 899), (1152, 878, 1189, 906)]: m[y0:y1, x0:x1] = 1
     m = cv2.GaussianBlur(m, (0, 0), 3) * smooth(0, 6, np.arange(1056)[::-1])[:, None] * smooth(2, 14, np.arange(1189))[None] * (1 - smooth(1170, 1184, np.arange(1189)))[None]; ra = np.clip(1 + (ra - 1) * m[..., None], 0, 1)
+    rb = ra.copy(); rb[910:950, 695:750] = 1
     for yaw, f, flip, cut in [(YAW, F, 0, 0), (190, 2300, 1, 0), (163, 1500, 0, 0), (128, 2000, 1, 0), (96, 1500, 0, 0)]:
-        i = ra[:, ::-1] if flip else ra; v, x, y = project(i, A, E, yaw, f, CX, HY - 2, cv2.BORDER_CONSTANT); ok = (x > 6) & (x < 1180) & (y > 2) & (y < 1053); o = np.where(ok[..., None], o * np.clip(v, 0, 1), o)
+        i = ra if yaw == YAW else rb; i = i[:, ::-1] if flip else i; v, x, y = project(i, A, E, yaw, f, CX, HY - 2, cv2.BORDER_CONSTANT); ok = (x > 6) & (x < 1180) & (y > 2) & (y < 1053); o = np.where(ok[..., None], o * np.clip(v, 0, 1), o)
     for x0, y0, x1, y1 in [(187, 512, 212, 548), (488, 683, 505, 699)]:       # moon and evening star
         c = np.zeros_like(ph); q = ph[y0:y1, x0:x1]; c[y0:y1, x0:x1] = np.clip(q - np.median(q.reshape(-1, 3), 0) - .03, 0, 1) * 1.5; v, x, y = project(c, A, E, YAW, F, CX, HY, cv2.BORDER_CONSTANT); o = o + np.clip(v, 0, 1)
     r = np.random.default_rng(4); return o
@@ -153,6 +154,8 @@ for _ in range(60):
 O = O + (cv2.GaussianBlur(pt, (0, 0), .7 * W / 4096 + .25) * 3 * pk ** .5 + cv2.GaussianBlur(pt, (0, 0), 4 * W / 4096) * 5 * pk)
 al = np.clip(R[..., 3:], 0, 1); C = srgb(R[..., :3] / np.maximum(al, 1e-3)); C = C * (1 - .45 * smooth(233, 238, A) * (1 - smooth(243, 262, A)) * (E > -4.5))[..., None]; O = O * (1 - al) + C * al; full = O.copy()
 v, mm = lay(cv, soft); g = G * smooth(0, .6, G); fgk = 1 - g; O = mix(O, v, mm * fgk); v, mm = lay(bcol, bmask); O = mix(O, v, mm * fgk)
+# the road's far end: low dark scrub where the hill model stops
+k_ = W / 4096; m_ = np.zeros((W // 2, W), np.float32); cv2.fillPoly(m_, [np.round(np.array([(3119, 1013), (3128, 1015), (3137, 1014.5), (3146, 1017), (3160, 1019), (3170, 1022.5), (3180, 1026), (3189, 1031), (3193, 1035), (3119, 1035.5)]) * k_ * 16).astype(np.int32)], 1., cv2.LINE_AA, 4); m_[:, int(3152.5 * k_):int(3156.5 * k_)] = 0; O = mix(O, np.array([.066, .056, .054], np.float32) * (1 + .22 * np.random.default_rng(6).standard_normal((W // 2, W, 1)).astype(np.float32)), m_)
 # lamp halos
 for x, y, z in np.load(D + 'lamps.npy'):
     r3 = math.sqrt(x * x + y * y + (z - EYE) ** 2); a = deg(math.atan2(-x, -y)) % 360; e = deg(math.asin((z - .02 - EYE) / r3)); dd = np.hypot(diff(A, a) * math.cos(rad(e)), E - e); O = O + np.array([1, .62, .28]) * (.55 * np.exp(-(dd / (7 / r3 + .12)) ** 2) + .16 * np.exp(-dd / (22 / r3 + .3)))[..., None]
@@ -160,15 +163,23 @@ O = polish(np.clip(O, 0, 1), .3, .006); save(D + f'pano_{W}.png', O); contact(O,
 
 # ---------- simple geometry for the projection
 import bpy, kit; kit.reset(); xs = np.unique(np.r_[-130, np.linspace(-90, 48, 47)]); ys = np.unique(np.r_[-16, -8, 0, 8.2, np.linspace(9, 17, 9)]); far = 140
-g = terrain('g', xs, ys, road_z, smooth_=False); g2 = terrain('g2', np.linspace(15, 60, 24), np.linspace(17, 60, 24), lambda X, Y: road_z(X, Y), smooth_=False); X = np.unique(np.r_[np.linspace(-132, -40, 24), np.linspace(-40, 62, 70)]); Y = np.unique(np.r_[np.linspace(-120, -30, 22), np.linspace(-30, 60, 62)])
+sec_ = lambda c: (lambda a: (a > 212) & (a < 262))(deg(np.arctan2(-c[:, 0], -c[:, 1])) % 360); xs = np.unique(np.r_[xs, np.linspace(6, 26, 21)]); ys = np.unique(np.r_[ys, np.linspace(17, 24, 8)])
+g = terrain('g', xs, ys, road_z, smooth_=False, keep=lambda c: ((c[:, 1] < 17) & ~sec_(c)) | (sec_(c) & (np.hypot(c[:, 0], c[:, 1]) < 26.5)))
+aa = np.linspace(211.5, 240, 16); n = len(aa); q = np.array([bdir(a)[:2] * 25.5 for a in aa]); g2 = mesh('bend', np.r_[np.c_[q, road_z(q[:, 0], q[:, 1]) - .05], np.c_[q, 0 * aa + 1.42]], [[i, i + 1, i + n + 1, i + n] for i in range(n - 1)])      # the bend with its traffic stands upright, so the cars keep their shape
+X = np.unique(np.r_[np.linspace(-132, -40, 24), np.linspace(-40, 62, 70)]); Y = np.unique(np.r_[np.linspace(-120, -30, 22), np.linspace(-30, 60, 62)])
 h = terrain('h', X, Y, lambda X, Y: hill(X, Y) + .6 * smooth(2, 5, foot_dist(X, Y)), smooth_=False, keep=lambda c: (foot_dist(c[:, 0], c[:, 1]) > -1.2) & inland(c[:, 0], c[:, 1]) & (np.hypot(c[:, 0], c[:, 1]) < 128))
-yb = lambda x: 16.45 + np.maximum(-x - 60, 0) * .13; bx = np.linspace(12, -120, 34); v = np.r_[np.c_[bx, yb(bx), 0 * bx - 1.0], np.c_[bx, yb(bx), 0 * bx - .1]]; n = len(bx); b = mesh('b', v, [[i + 1, i, i + n, i + n + 1] for i in range(n - 1)])
+yb = lambda x: 16.45 + np.maximum(-x - 60, 0) * .13; bx = np.r_[np.linspace(11, -4, 16), np.linspace(-5, -120, 30)]; v = np.r_[np.c_[bx, yb(bx), 0 * bx - 1.0], np.c_[bx, yb(bx), -.1 + .38 * smooth(-5, -3, bx)]]; n = len(bx); b = mesh('b', v, [[i + 1, i, i + n, i + n + 1] for i in range(n - 1)])
 o_ = lambda px, t: bdir(YAW + deg(math.atan((px - CX) / F)))[:2] * t; q0, q1 = o_(-290, 7.9), o_(385, 8.7); c = mesh('blk', [(*q1, 0), (*q0, 0), (*q0, .88), (*o_(-150, 8.05), .9), (*o_(225, 8.5), .88)], [[1, 0, 4, 3], [1, 3, 2, 1]][:1]); c2 = mesh('blk2', [(*q0, 0), (*o_(-150, 8.05), .9), (*q0, .15)], [[0, 1, 2]])
-objs = [g, g2, h, b, c]; os.makedirs(kit.ROOT + 'static/places/garraf', exist_ok=True)
+cu = []
+for x, y in ((9.6, -8.2), (-12.2, -9.4)):      # the two lamp posts: a narrow curtain each, so that they stand straight in front of the hill
+    d = np.array([x, y]) / math.hypot(x, y); n = np.array([-d[1], d[0]]); p, q = np.array([x, y]) - n * 2., np.array([x, y]) + n * 2.; cu.append(mesh('cu', [(*p, 0), (*q, 0), (*q, 8.2), (*p, 8.2)], [[0, 1, 2, 3]]))
+objs = [g, g2, h, b] + cu;      # the painted block lies on ground and barrier: a surface of its own would show it twice from above
+os.makedirs(kit.ROOT + 'static/places/garraf', exist_ok=True)
 for o in objs:      # faces towards the car
     me = o.data; import bmesh; bm_ = bmesh.new(); bm_.from_mesh(me); bmesh.ops.triangulate(bm_, faces=bm_.faces[:]); fl = [f for f in bm_.faces if f.normal.dot(__import__('mathutils').Vector((0, 0, EYE)) - f.calc_center_median()) < 0]; o.name != 'h' and bmesh.ops.reverse_faces(bm_, faces=fl); bm_.to_mesh(me); bm_.free()
 print('tris', sum(len(o.data.polygons) for o in objs)); kit.export_proxy(objs, kit.ROOT + 'static/places/garraf/place.glb')
 L = np.load(D + 'lamps.npy'); la = lambda p: (deg(math.atan2(-p[0], -p[1])) % 360, deg(math.atan2(p[2] - EYE, math.hypot(p[0], p[1]))))
 info = dict(id='garraf', name='Garraf coast road', eye=[0, 1.5, 0], far=far, gain=1.5, shadow=.85, sun=dict(dir=adir(*la(L[0])), color=[1, .62, .3], intensity=.9),
     lights=[dict(dir=adir(*la(L[0])), size=2.2, color=[1, .66, .34], power=60)] + [dict(dir=adir(*la(p)), size=.9, color=[1, .66, .34], power=25) for p in L[1:4]] + [dict(dir=adir(a, 3.5), size=9, color=[1, .52, .2], power=p) for a, p in ((222, 1.2), (200, 1.6), (178, 1.5), (156, 1.1), (134, .7))],
-    view=dict(pos=[-4.5, 1.25, 5.0], target=[0, .62, 0]), start='dark'); kit.finish('garraf', D + f'pano_{W}.png', info)
+    view=dict(pos=[-3.3, 1.35, 6.0], target=[0, .62, 0]), start='dark'); kit.finish('garraf', D + f'pano_{W}.png', info)
+high_quality('garraf', O)

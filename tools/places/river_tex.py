@@ -41,6 +41,8 @@ main = rect(b1, [(442, 1096), (940, 1091), (940, 1307), (438, 1292)], 12.5, 5.2)
 H, W = main.shape[:2]; yy, xx = np.mgrid[:H, :W]; line = 275 + (xx - 442) * (30 - 275) / (750 - 442) - 9; m = (yy > line) & (xx > 436)      # take the stairs and the bank off the wall
 cc = cv2.resize(conc[:, 1000:1000 + W], (W, H)).astype(np.float32); ref = main[60:150, 535:600].reshape(-1, 3).mean(0); cc = ref * (cc.mean(2, keepdims=True) / cc.mean()) ** .6; f = main.astype(np.float32)
 pink = np.median(main[110:200, 497:508].reshape(-1, 3), 0); fill = np.where((xx < 511)[..., None], pink * (cc.mean(2, keepdims=True) / cc.mean()) ** .5, cc); fill = np.where(((xx >= 509) & (xx < 514))[..., None], np.float32([28, 20, 18]), fill)
+for q in range(436, 511):      # letters go on downwards as they are just above the stairs
+    y0 = int(line[0, q]) - 5; y0 = max(y0, 176); v = f[y0 - 3:y0 + 1, q].mean(0); fill[y0:, q] = v * (cc[y0:, q].mean(1, keepdims=True) / cc.mean()) ** .3
 k = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2)[..., None]; main = np.clip(f * (1 - k) + fill * k, 0, 255).astype(np.uint8); main[-10:] = (main[-10:] * np.linspace(1, .45, 10)[:, None, None]).astype(np.uint8)
 save('main', crisp(main)); save('block', crisp(rect(b1, [(355, 1094), (442, 1097), (439, 1291), (355, 1289)], 2.4, 5.2))); save('side', crisp(rect(b1, [(322, 1092), (355, 1094), (355, 1289), (322, 1287)], 1.5, 5.2)))
 rome1 = rect(b1, [(0, 1197), (326, 1206), (326, 1287), (0, 1290)], 8.6, 2.2); x0 = rome2.shape[1] - rome1.shape[1]; g = rome1.reshape(-1, 3).mean(0) / rome2[:, x0:].reshape(-1, 3).mean(0)

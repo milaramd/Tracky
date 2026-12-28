@@ -216,15 +216,20 @@ def world(img, path):
     t = bpy.context.scene.world.node_tree; t.nodes.clear(); e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = im; e.interpolation = 'Cubic'; b = t.nodes.new('ShaderNodeBackground'); o = t.nodes.new('ShaderNodeOutputWorld'); t.links.new(e.outputs[0], b.inputs[0]); t.links.new(b.outputs[0], o.inputs[0])
 
 # ---------- output
+_merged = {}
 def read_exr(path):
+    if path in _merged: return _merged[path]
     im = bpy.data.images.load(path); im.colorspace_settings.name = 'Non-Color'; w, h = im.size; a = np.empty(w * h * im.channels, np.float32); im.pixels.foreach_get(a); return a.reshape(h, w, -1)[::-1, :, :3].copy()      # linear RGB, top row first
 def camera(): o = kit.pano_cam(); o.rotation_euler.z += A; return o
 def proxy(objs, path, extra=()):
     """walls and banks as given + their mirror images below the water (that is where reflections really are), turned into the car's frame"""
     R = Matrix.Rotation(-A, 4, 'Z'); keep = []
-    for o, mir in objs:
+    for o, mir, *up in objs:
         for s in (1, -1) if mir else (1,):
             m = o.data.copy(); m.transform(o.matrix_world); m.materials.clear()
+            if up: zt = max(v.co.z for v in m.vertices)      # taller stand-in: what shows just above a wall stays attached to it instead of being doubled on the sky behind
+            for v in m.vertices if up else ():
+                if v.co.z > zt - .3: v.co.z += up[0]
             if s < 0: m.transform(Matrix.Diagonal((1, 1, -1, 1)))
             m.transform(R); b = bmesh.new(); b.from_mesh(m); eye = Vector((0, 0, 1.5)); bmesh.ops.recalc_face_normals
             for f in b.faces:
@@ -233,6 +238,9 @@ def proxy(objs, path, extra=()):
             b.to_mesh(m); b.free(); q = bpy.data.objects.new('proxy', m); bpy.context.scene.collection.objects.link(q); keep.append(q)
     kit.export_proxy(keep, path); print('proxy triangles', sum(len(p.vertices) - 2 for q in keep for p in q.data.polygons))
     for q in keep: bpy.data.objects.remove(q)
+def ring(pts, z0=1.5, z1=26.):
+    """tall stand-in just behind the walls: everything above them (pylons, trees, sky) moves with their upper edge, so nothing appears twice when the camera moves"""
+    p = np.array(pts, float); n = len(p); o = mesh('ring', [(*q, z) for q in p for z in (z0, z1)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)]); o.hide_render = True; return o
 def pano_xy(d, w):
     """picture position (pixel) of a direction in the scene frame"""
     v = to_app(d); n = math.sqrt(sum(c * c for c in v)); return (math.atan2(-v[0], v[2]) / 2 / math.pi + .5) * w, (.5 - math.asin(v[1] / n) / math.pi) * w / 2
@@ -246,3 +254,14 @@ def flare(img, d, col, size, k, star=0.):
 if os.environ.get('DRY'):      # build only, to find mistakes without waiting for the render lock
     def _dry(*a, **k): print('built', len(bpy.data.objects), 'objects', sum(len(m.polygons) for m in bpy.data.meshes), 'faces'); sys.exit()
     kit.render = _dry
+if os.environ.get('REGION'):      # REGION=x0,x1,y0,y1 (pixels, top left origin): render only this part and put it into the last full render
+    _full = kit.render
+    def _part(path, w=1024, spp=24, exr=True, **k):
+        x0, x1, y0, y1 = (int(v) for v in os.environ['REGION'].split(',')); r = bpy.context.scene.render; h = w // 2; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / w, x1 / w, 1 - y1 / h, 1 - y0 / h
+        old = np.load(path + '_final.npy').astype(np.float32) if os.path.exists(path + '_final.npy') else read_exr(path + '_final.exr'); assert old.shape[1] == w      # r_final.exr = copy of the full render
+        if not os.environ.get('MERGE'): _full(path + '_part', w, spp, exr=True)      # MERGE=1: part is rendered already
+        new = read_exr(path + '_part.exr'); m = np.zeros((h, w), np.float32); m[y0 + 3:y1 - 3, x0 + 3:x1 - 3] = 1; m = cv2.GaussianBlur(m, (0, 0), 1.2)[..., None]; out = (old * (1 - m) + new * m).astype(np.float32)
+        _merged[path + '.exr'] = out; np.save(path + '_final.npy', out.astype(np.float16))
+    kit.render = _part
+if os.environ.get('KEEP'):      # no rendering: only new geometry, finishing and place.json from the last render
+    kit.render = lambda *a, **k: None

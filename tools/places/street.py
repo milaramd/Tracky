@@ -82,7 +82,7 @@ def build():
     for z in (-58, -31, 9, 41): h = R.uniform(5, 7); bush((26, .1, z), [(.4, 1.8), (1.7, 2.4), (1.9, h * .6), (1.2, h * .9), (.02, h)], 6000, .11, int(z) + 700, .15, px=False); lathe((26, 0, z), [(.12, 0), (.1, 2.2)], mat('trunk', (.08, .06, .045), rough=.9), 10)
 def finish(exr):
     from grade import read, grade, grain, out
-    y = grain(grade(read(exr), 1.42, (1.02, 1, .965), .50, 1.10, 1.08, 0, .02), .010); out(W0 + 'final.png', y)
+    y = grain(grade(read(exr), 1.46, (1.025, 1, 1.0), .50, 1.10, 1.08, 0, .02), .010); out(W0 + 'final.png', y)
     kit.finish('street', W0 + 'final.png', dict(id='street', name='Industrial street', eye=[0, 1.5, 0], far=42, gain=.9, shadow=.82, sun=dict(dir=list(SUN), color=[1, .98, .95], intensity=.5), lights=[dict(dir=list(SUN), size=26, color=[1, .98, .95], power=3)], view=dict(pos=[2.7, 1.45, 6.0], target=[0, .62, 0]), start='light'))
 if __name__ == '__main__':
     a = [k for k in sys.argv[1:] if not k.startswith('--')]; w = int(a[0]) if a else 1024; spp = int(a[1]) if len(a) > 1 else 24

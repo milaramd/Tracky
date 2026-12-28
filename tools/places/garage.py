@@ -30,7 +30,7 @@ def build():
                 quad((a if sg < 0 else b, 2.85, zw), (-sg * (b - a), 0, 0), (0, -1.70, 0), co, 6, .85, (R.uniform(0, 6), 0)); quad((a if sg < 0 else b, 1.15, zw), (-sg * (b - a), 0, 0), (0, -1.15, 0), low, 6, .85, (R.uniform(0, 6), 0)); box((a, 1.1, zw), (b, 1.2, zw - sg * .004), yel, faces=f)
     row(-1, PZ, -4.25, WZ, [(-2.3, 2.26), (2.26, 6.9), (6.9, 14)], 'rubble'); row(1, 7.4, 7.65, 12.4, [(-12, -2.3), (-2.3, 2.28), (2.28, 14)], 'paint')
     def pillar(x0, x1, z0, z1, k, sg, front=None, force='', H=H, off=0):
-        box((x0, 0, z0), (x1, H, z1), {('Z' if sg < 0 else 'z'): front or (pa if k % 2 == 0 else pb)[k % 3], ('z' if sg < 0 else 'Z'): sd[k % 3], 'x': sd[k % 3], 'X': sd[(k + 1) % 3]}, True, faces='xXzZ', force=force, th=3.3, off=(0, off)); box((x0 - .02, 0, z0 - .02), (x1 + .02, .03, z1 + .02), co); curtains(x0, x1, z0, z1, 0, H, 1.3 if abs(x0) < 3 and sg < 0 else 1.5)
+        box((x0, 0, z0), (x1, H, z1), {('Z' if sg < 0 else 'z'): front or (pa if k % 2 == 0 else pb)[k % 3], ('z' if sg < 0 else 'Z'): sd[k % 3], 'x': sd[k % 3], 'X': sd[(k + 1) % 3]}, True, faces='xXzZ', force=force, th=3.3, off=(0, off)); box((x0 - .02, 0, z0 - .02), (x1 + .02, .03, z1 + .02), co); curtains(x0, x1, z0, z1, 0, H, 1.6 if abs(x0) < 3 and sg < 0 else 1.5, 1.045 if abs(x0) < 3 and sg < 0 else 1)
     pillar(2.1, 2.42, -5, PZ, 0, -1, ph); pillar(-2.5, -2.1, -4.65, PZ, 0, -1, off=3.3 - BL, H=BL)
     for k, x in enumerate((6.72, 11.25)): pillar(x, x + .34, -5, PZ, k + 1, -1, **(dict(off=3.3 - BL, H=BL) if k == 0 else {}))
     pillar(-7.2, -6.86, -5, PZ, 3, -1, off=3.3 - BL, H=BL)
@@ -112,13 +112,17 @@ def lights():
     return out
 def finish(exr, L):
     from grade import read, grade, grain, out
-    y = grain(grade(read(exr), 1.75, (1, 1, 1.02), .60, 1.08, 1.04, .02, .035), .012); out(W0 + 'final.png', y)
+    import numpy as np
+    x = read(exr); r, m = x[..., 2], np.maximum(x[..., 1], x[..., 0]); pink = np.clip((r / np.maximum(m, 1e-5) - 1.15) / 1.2, 0, 1) * np.clip((x[..., 0] / np.maximum(x[..., 1], 1e-5) - .80) / .25, 0, 1)      # only the red light, not the orange floor
+    x[..., :2] *= (1 - .55 * pink)[..., None]; y = grain(grade(x, 1.8, (.985, 1, 1.05), .60, 1.10, 1.04, .02, .035), .012); out(W0 + 'final.png', y)
     P = [dict(dir=[round(float(v), 3) for v in p], size=6 if e > 1 else 1, color=list(c), power=18 if e > 1 else 0) for p, c, e in L if e > 1]
     P += [dict(dir=[14, .3, 2], size=8, color=[.35, .58, 1], power=10), dict(dir=[-.75, -.8, -7.2], size=7, color=[1, .03, .05], power=7), dict(dir=[.75, -.8, -7.2], size=7, color=[1, .03, .05], power=7)]
-    kit.finish('garage', W0 + 'final.png', dict(id='garage', name='Garage', eye=[0, 1.5, 0], far=60, gain=1.1, shadow=.9, sun=dict(dir=[1.2, 2.2, 4.5], color=[1, .84, .64], intensity=.7), lights=P[:12], view=dict(pos=[4.1, 1.35, 5.4], target=[0, .62, 0]), start='dark'))
+    kit.finish('garage', W0 + 'final.png', dict(id='garage', name='Garage', eye=[0, 1.5, 0], far=60, gain=1.1, shadow=.9, sun=dict(dir=[1.2, 2.2, 4.5], color=[1, .84, .64], intensity=.7), lights=P[:12], view=dict(pos=[2.5, 1.3, 6.3], target=[0, .62, 0]), start='dark'))
 if __name__ == '__main__':
     w = int(sys.argv[1]) if len(sys.argv) > 1 else 1024; spp = int(sys.argv[2]) if len(sys.argv) > 2 else 24
     build(); L = lights()
     if '--grade' in sys.argv: finish(W0 + f'raw{w}.exr', L); sys.exit()
-    kit.pano_cam(); bk.export('garage'); kit.render(W0 + f'raw{w}', w, spp, exr=True)
+    kit.pano_cam(); bk.export('garage')
+    if '--export' in sys.argv: sys.exit()
+    kit.render(W0 + f'raw{w}', w, spp, exr=True)
     finish(W0 + f'raw{w}.exr', L)

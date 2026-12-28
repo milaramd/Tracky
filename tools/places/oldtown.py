@@ -109,7 +109,7 @@ def house(u, v, ang, w, h, col, seed, lit=.25, ground=None, floors=None):
 
 # left, first house in the photo: yellow plaster with street name and tag, standing back at the little square
 YEL = (212, 198, 156); f = Front(-9.2, LV + .2, 0, 9.4, 10.5, plaster(YEL)); g = np.random.default_rng(1)
-f.door(1.3, 1.1, 2.5, shut); f.window(3.6, 3.9, 1., 2.2, bal=True, blinds=.5, sur=False); f.window(.9, 4.2, .9, 1.5, blinds=1.); f.window(6.3, 1.9, .8, 1.5, blinds=1., sur=False); f.window(6.6, 4.4, .9, 1.4, lit=1, blinds=.3); f.window(3.6, 7.2, 1., 1.6, lit=0); f.window(6.6, 7.2, .9, 1.4, blinds=.7); f.window(.9, 7.2, .9, 1.4); f.build(); f.top(); f.pipe(4.9); f.cable(3.5)
+f.door(1.3, 1.1, 2.5, shut); f.window(3.6, 3.9, 1., 2.2, bal=True, blinds=.5, sur=False); f.window(.9, 4.2, .9, 1.5, blinds=1.); f.window(6.3, 1.9, .8, 1.5, blinds=1., sur=False); f.window(6.6, 4.4, .9, 1.4, lit=1, blinds=.3); f.window(3.6, 7.2, 1., 1.6, lit=0); f.window(6.6, 7.2, .9, 1.4, blinds=.7); f.window(.9, 7.2, .9, 1.4); f.build(); f.top(); f.pipe(4.9); f.cable(3.75)
 from PIL import Image, ImageDraw, ImageFont
 def decal(f, img, x0, x1, z0, z1, y=-.012, alpha=None, rough=.4):
     m = M('dec', rough, .4); t = m.node('ShaderNodeTexImage', image=image(np.dstack([img, alpha]) if alpha is not None else img, f'd{len(bpy.data.images)}')); m.go(m.tc.outputs['UV'], t.inputs[0]); m.color(t.outputs[0]); alpha is not None and m.go(t.outputs[1], m.b.inputs['Alpha']); mesh('decal', [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 1, 2, 3)], m.m, uv=[(0, 0), (1, 0), (1, 1), (0, 1)], root=f.o)
@@ -201,7 +201,8 @@ def proxy():
     for o in P: m = o.matrix_world.copy(); o.parent = None; o.matrix_world = m
     kit.export_proxy(P, kit.ROOT + 'static/places/oldtown/place.glb'); print('proxy triangles', sum(len(p.vertices) - 2 for o in P for p in o.data.polygons)); [bpy.data.objects.remove(o) for o in P]
 def finish():
-    x = read_exr(W + f'r{width}.exr'); x = bloom(x, .10, (3, 14, 70), 30); d = curve(x, 2.1, .0015, .60, 9.); d = grade(d, .98, 1.16, .34, (1.0, 1., .98)); b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); save(W + 'pano.png', np.clip(d + (d - b) * .45, 0, 1), .010)
+    x = read_exr(W + f'r{width}.exr'); f = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1); y = cv2.GaussianBlur(x, (0, 0), 1.2) # night sky darker than the haze of the lamps
+    k = f(y[..., 2] / (y[..., 0] + 1e-5), .68, .84) * f(-y.max(-1), -.09, -.05) * f(dirs(width)[..., 2], .02, .06); x = x * (1 - .72 * k[..., None]); x = bloom(x, .10, (3, 14, 70), 30); d = curve(x, 2.25, .0085, .60, 9.); d = grade(d, .84, 1.10, .32, (1.0, 1., 1.0)); b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); save(W + 'pano.png', np.clip(d + (d - b) * .45, 0, 1), .010)
     L = []; eye = np.array([0, 0, 1.5])
     for (p, r, col, k) in sorted(LAMPS, key=lambda l: np.hypot(l[0][0], l[0][1])): D = world(*p) - eye; n = np.linalg.norm(D); n < 48 and L.append(dict(dir=kit.app_dir(D / n), size=round(max(1.1, 2 * math.degrees(r / n)), 2), color=list(col), power=round(k * min(1.4, 9 / n + .35), 1)))
     D = world(3, .2, 6.2); kit.finish('oldtown', W + 'pano.png', dict(id='oldtown', name='Old town, night', eye=[0, 1.5, 0], far=80, gain=1.25, shadow=.9, sun=dict(dir=kit.app_dir(D / np.linalg.norm(D)), color=[.98, 1, .84], intensity=.9), lights=L[:12], view=dict(pos=[4.7, 1.15, 5.0], target=[0, .62, 0]), start='light'))

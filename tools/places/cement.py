@@ -21,8 +21,8 @@ def asphalt():
 mesh('road', [(-300, -300, 0), (300, -300, 0), (300, 300, 0), (-300, 300, 0)], [(0, 1, 2, 3)], asphalt())
 def pw(*a, **k): o = wall(*a, **k); P.append((o, False)); return o
 kerb = plain('kerb', (.34, .34, .33), .9, var=.3, scale=3); pave = plain('pave', (.27, .27, .26), .95, var=.42, scale=1.6); cap = plain('cap', (.3, .28, .23), .9, var=.35, scale=2); steel = plain('steel', (.10, .10, .105), .6, var=.3, scale=.6); galv = plain('galv', (.33, .35, .37), .45, var=.1); dark = plain('dark', (.012, .012, .013), .9); mint = plain('mint', (.42, .52, .42), .8, var=.12, scale=1); bark = plain('bark', (.05, .04, .03), .9)
-fence, low, yel, conv, green, scrub, silo, silob, silog = (photo(n, n, 1, .12) for n in ('fence', 'low', 'yellow', 'conv', 'green', 'scrub', 'silo', 'silob', 'silog'))
-LX = -10.; Y0, Y1 = -46, 24
+low, yel, conv, green, scrub, silo, silob, silog = (photo(n, n, 1, .12) for n in ('low', 'yellow', 'conv', 'green', 'scrub', 'silo', 'silob', 'silog'))
+fence = plain('fence', (.165, .185, .215), .55, var=.3, scale=1.1, ribs=.21); LX = -10.; Y0, Y1 = -46, 24
 box('walk', ((LX - 7.75) / 2, (Y0 + Y1) / 2, .07), (LX * -1 - 7.75, Y1 - Y0, .14), pave); 
 for i in range(70): box('kerb', (-7.68, Y0 + .5 + i, .075), (.16, .985, .16 + g.normal(0, .004)), kerb)
 for i in range(24): box('slot', ((LX - 7.75) / 2, Y0 + 1 + i * 2.9 + g.normal(0, .1), .141), (2.2, .025, .004), dark)
@@ -30,8 +30,8 @@ def fenced(a, b, z=1.25, h=2.6, u=0.):
     a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); d = (b - a) / L; n = np.array([-d[1], d[0]]); P.append((wall('low', a, b, 0, z, low, u, u + L / 50, 0, .98), False)); P.append((wall('fence', a + n * .14, b + n * .14, z, z + h, fence, u, u + L / 48), False)); c = (a + b) / 2 + n * .14; box('cap', (*c, z + .03), (L, .42, .07), cap, math.atan2(d[1], d[0])); box('capf', (*c, z + h + .03), (L, .09, .05), steel, math.atan2(d[1], d[0]))
 fenced((LX, Y0), (LX, Y1)); wall('steps', (LX + .28, Y0), (LX + .28, Y1), 0, .3, kerb); box('ledge', (LX + .16, (Y0 + Y1) / 2, .15), (.3, Y1 - Y0, .3), cap)
 # ---- the works, straight from the photo; graffiti wall in front of it
-X0, X1, Z0, Z1 = -.94, .42, .06, 1.32; KB, VB = 30., 75.; zz = lambda z: 1.5 + VB * .098 + (z - .127) * KB; wall('plant', (X0 * KB, VB), (X1 * KB, VB), zz(Z0), zz(Z1), photo('plant', 'plant', 1.0, 0, alpha=True)); BX = X0 * KB
-pw('wall', (-8.6, 31), (8.4, 31), 0, 4.55, photo('wall', 'wall', 1., .15)); pw('wall2', (8.4, 31), (24, 33.5), 0, 2.7, photo('wall2', 'wall2', 1., .15)); pw('wall3', (24, 33.5), (70, 47), 0, 2.7, yel, .1, .6); box('capw', (-.1, 31.15, 4.58), (17, .3, .08), steel)
+X0, X1, Z0, Z1 = -.94, .42, .06, 1.32; KB, VB = 32., 75.; zz = lambda z: 1.5 + VB * .074 + (z - .127) * KB; wall('plant', (X0 * KB, VB), (X1 * KB, VB), zz(Z0), zz(Z1), photo('plant', 'plant', 1.0, 0, alpha=True)); BX = X0 * KB
+pw('wall', (-8.6, 31), (8.4, 31), 0, 3.95, photo('wall', 'wall', 1., .15)); pw('wall2', (8.4, 31), (24, 33.5), 0, 2.7, photo('wall2', 'wall2', 1., .15)); pw('wall3', (24, 33.5), (70, 47), 0, 2.7, yel, .1, .6); box('capw', (-.1, 31.15, 3.98), (17, .3, .08), steel)
 fenced((LX, Y1), (-9.7, 28.4), u=.3); pw('kiosk', (-11.4, 28.4), (-8.6, 28.6), 0, 4.3, mint); box('kioskr', (-10, 29.6, 4.4), (3.2, 2.7, .2), mint, .07); wall('kioskd', (-9.6, 28.5), (-8.7, 28.57), .1, 2.2, plain('door', (.2, .26, .22), .6))
 soil = plain('soil', (.035, .028, .02), .95, var=.5, scale=1.5); mesh('terr', [(-8.6, 31.1, 1.9), (8.4, 31.1, 1.9), (8.4, 31.2, 2.66), (24, 33.7, 2.66), (70, 47.2, 2.66), (150, 140, 3), (-150, 140, 3), (-8.6, 60, 2)], [(0, 1, 2, 3, 4, 5, 6, 7)], soil)
 br = [plain('b%d' % i, c, .9) for i, c in enumerate([(.02, .028, .016), (.035, .04, .02), (.05, .034, .02), (.028, .022, .016), (.075, .055, .032)])]; pick = lambda p: br[g.choice(5, p=p)]
@@ -60,7 +60,7 @@ def bridge(a, b, h=3., w=2.6, u=0., legs=(), wins=()):
             for i0, i1 in ((0, 1), (2, 3), (0, 2), (1, 3)): S += [(at(i0, f0), at(i1, f1), .05), (at(i1, f0), at(i0, f1), .05), (at(i0, f1), at(i1, f1), .05)]
         struts('leg', S, steel)
 ux = lambda x: x * KB
-bridge((ux(.262), VB - 1.2, zz(.205)), (44, 41, 15.5), 3.8, 3, .1, (.45, .85), ()); bridge((44, 41, 15.5), (66, 26, 21), 3.8, 3, .7, (.8,)); bridge((ux(.262), VB, zz(.165)), (72, 66, 10.2), 2.6, 3, .4, (.35, .7), (.3, .62)); bridge((40, -33, 9.5), (-44, -40, 13.5), 3., 3, .25, (.30, .82), (.55, .2))
+bridge((ux(.262), VB - 1.2, zz(.205)), (44, 41, 15.5), 3.8, 3, .1, (.45, .85), ()); bridge((44, 41, 15.5), (66, 26, 21), 3.8, 3, .7, (.8,)); bridge((ux(.262), VB, zz(.165)), (72, 66, 10.2), 2.6, 3, .4, (.35, .7), (.3, .62)); bridge((58, -31, 8.5), (-46, -41, 13.5), 3., 3, .25, (.22, .42, .84), (.6, .3))
 # ---- behind the car: silos and halls of the same works (photo textures, invented place)
 def cyl(x, y, r, z0, z1, m, rot=0, n=48, top=True):
     a = np.linspace(0, 2 * np.pi, n + 1) + rot; V = [(x + r * math.cos(t), y + r * math.sin(t), z) for t in a for z in (z0, z1)]; F = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]; U = [c for i in range(n) for c in ((i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1))]; o = mesh('cyl', V, F, m, U, True)
@@ -71,24 +71,24 @@ def hall(x, y, L, Wd, h, m=green, rot=0, k=26.):
     for i in range(4): a, b = q[i], q[(i + 1) % 4]; l = L if i % 2 == 0 else Wd; wall('hall', a, b, 0, h, m, t, t + l / k); t += l / k
     mesh('hr', [(*p, h) for p in q] + [(*R(-L / 2, 0), h + Wd * .14), (*R(L / 2, 0), h + Wd * .14)], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)], steel)
 cyl(-34, -74, 7, 7, 33, silo, .9); cyl(-34, -74, 7.3, 0, 7.4, cap, 0, 48, False); cyl(-14, -82, 4.2, 6, 24, silob, 2.1); cyl(-14, -82, 4.6, 0, 6.2, cap, 0, 40, False); cyl(-23.5, -80, 2.9, 5, 20, silog, .4); cyl(-23.5, -80, 3.2, 0, 5.2, cap, 0, 40, False); bridge((-31, -73, 26), (-14, -82, 24.6), 2.2, 2, .5); box('head', (-34, -74, 35.5), (6, 5, 5), galv, .3); box('head2', (-14, -82, 26), (3.4, 3.4, 4), mint, .2)
-hall(3, -78, 24, 18, 11, green, .06); hall(32, -62, 26, 16, 8, yel, -.18, 60); hall(-48, -18, 18, 40, 9, green, .04); hall(-44, 38, 20, 24, 12, yel, .1, 60); hall(58, -8, 20, 34, 10, green, -.1); hall(-52, -50, 22, 16, 13, fence, .1, 48); cyl(-41, 8, 3.6, 0, 15, silob, 1.2); cyl(-41, 16, 3.6, 0, 15, silob, 3.0); cyl(49, 14, 4.2, 0, 17, silog, 2.7); struts('stk', [((-60, -8, 0), (-60, -8, 38), (1.3, .9)), ((72, -30, 0), (72, -30, 30), (1., .7))], cap)
+hall(3, -78, 24, 18, 11, green, .06); hall(32, -62, 26, 16, 8, yel, -.18, 60); hall(-48, -18, 18, 40, 9, green, .04); hall(-44, 38, 20, 24, 12, yel, .1, 60); hall(58, -8, 20, 34, 10, green, -.1); hall(-54, -44, 20, 20, 19, yel, .1, 48); hall(65, -32, 16, 18, 14, green, .05); cyl(-41, 8, 3.6, 0, 15, silob, 1.2); cyl(-41, 16, 3.6, 0, 15, silob, 3.0); cyl(49, 14, 4.2, 0, 17, silog, 2.7); struts('stk', [((-60, -8, 0), (-60, -8, 38), (1.3, .9)), ((72, -30, 0), (72, -30, 30), (1., .7))], cap)
 fenced((-10, -52), (14, -54), u=.6); fenced((14, -54), (40, -46), u=.1); wall('gate', (-14.5, -47.5), (-10, -52), 0, 3, plain('gate', (.1, .13, .14), .6, ribs=.25))
 # hills with trees
 n = 420; a = np.radians(np.linspace(88, 330, n)); hh = 20 + 118 * np.clip(fbm(np.linspace(0, 7, n)[None].astype(np.float32), np.zeros((1, n), np.float32), 33, 8, .48)[0] - .22, 0, 1); hm, t, o = nodes('hill'); c_ = N(t, 'NewGeometry').outputs['Position']; f1 = noise(t, c_, .06, 8, .75); e_ = N(t, 'Emission'); ln(t, mix(t, ramp(t, f1, .38, .66), tuple(lin([22, 29, 25])), tuple(lin([66, 74, 66]))), e_.inputs[0]); ln(t, e_.outputs[0], o.inputs[0])
 mesh('hill', [(520 * math.cos(x), 520 * math.sin(x), 0) for x in a] + [(600 * math.cos(x), 600 * math.sin(x), z) for x, z in zip(a, hh)], [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], hm)
-# ---- lamps: the pair at the kiosk is off as in the photo, three along the road behind are already burning
+# ---- lamps: the pair at the kiosk is part of the photo cut-out (off); three along the road behind are already burning
 def post(x, y, h, lit, dx, z=.14):
     p = np.array([x, y, z]); t_ = p + [0, 0, h]; S = [(p, t_, (.085, .05))]; c0 = t_ - [0, 0, .5]; 
     for i in range(6): f0, f1 = i / 6, (i + 1) / 6; S.append((c0 + [dx * f0, 0, 1.0 * math.sin(f0 * 1.5)], c0 + [dx * f1, 0, 1.0 * math.sin(f1 * 1.5)], .03))
     struts('post', S, galv); e = c0 + np.array([dx * 1.13, 0, .98]); box('hd', e, (.62, .24, .12), galv); 
     if lit: mesh('lens', [e + [i * .24, j * .09, -.065] for i, j in ((-1, -1), (-1, 1), (1, 1), (1, -1))], [(0, 1, 2, 3)], glow('lens', (1, .6, .26), 160)); light(e - [0, 0, .25], (1, .60, .28), 520, .12)
     return e
-post(-8.7, 26.6, 7.4, False, 2.2); post(-9.2, 27.2, 8.3, False, -2.0); LP = [post(-9.3, -13, 7., True, 2.), post(-9.3, -38, 7., True, 2.), post(11.2, 4, 7., True, -2.2, .4)]
+LP = [post(-9.3, -13, 7., True, 2.), post(-9.3, -38, 7., True, 2.), post(11.2, 4, 7., True, -2.2, .4)]
 WL = np.array([-20, -68.5, 6.]); bpy.ops.mesh.primitive_uv_sphere_add(radius=.28, location=WL); bpy.context.object.data.materials.append(glow('wl', (1, .62, .25), 60)); light(WL + [0, 1, 0], (1, .6, .26), 1500, .3); RD = np.array([ux(.115), VB - .3, zz(.135)]); OR = np.array([ux(-.86), VB - .3, zz(.48)]); light((21, 30.5, 2.2), (1, .55, .22), 90, .2)
 # ---- render and finish
-camera(); go = mesh('gp', [(-55, -55, 0), (55, -55, 0), (55, 55, 0), (-55, 55, 0)], [(0, 1, 2, 3)]); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go); kit.render(WK + 'r', W, SPP, exr=True)
+P = [(o, m_, {'wall': 18, 'wall2': 19.3, 'wall3': 19.3, 'kiosk': 17.7, 'fence': .7}.get(o.name.split('.')[0], 0)) for o, m_ in P]; P.append((wall('left', (-75, 50), (-11.4, 28.4), 0, 22, None), False)); P[-1][0].hide_render = True; camera(); go = mesh('gp', [(-55, -55, 0), (55, -55, 0), (55, 55, 0), (-55, 55, 0)], [(0, 1, 2, 3)]); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go); kit.render(WK + 'r', W, SPP, exr=True)
 i = read_exr(WK + 'r.exr')
 for p in LP: flare(i, p - [0, 0, 1.55], (1, .56, .2), .7, .9, .1)
 flare(i, WL - [0, 0, 1.5], (1, .58, .22), .6, .8, .08); flare(i, RD - [0, 0, 1.5], (1, .12, .05), .35, .7); flare(i, OR - [0, 0, 1.5], (1, .6, .15), .5, .6)
 cv2.imwrite(WK + 'pano.png', np.clip(srgb(i) + np.random.default_rng(1).normal(0, 1.2, i.shape[:2])[..., None], 0, 255).astype(np.uint8)[..., ::-1]); L = lambda p, sz, c_, k: dict(dir=to_app(np.array(p) - [0, 0, 1.5]), size=sz, color=c_, power=k)
-kit.finish(ID, WK + 'pano.png', dict(id=ID, name='Cement works', eye=[0, 1.5, 0], far=110, gain=1.0, shadow=.8, sun=dict(dir=to_app((-.75, .45, .55)), color=[1, .9, .8], intensity=.35), lights=[L(LP[0], 2., [1, .62, .3], 50), L(LP[1], 1.4, [1, .62, .3], 40), L(LP[2], 2.2, [1, .62, .3], 50), L(WL, 1.3, [1, .6, .28], 30), L(OR, 1.2, [1, .6, .2], 25)], view=dict(pos=[4.2, .85, 5.2], target=[0, .62, 0]), start='dark'))
+kit.finish(ID, WK + 'pano.png', dict(id=ID, name='Cement works', eye=[0, 1.5, 0], far=110, gain=1.12, shadow=.8, sun=dict(dir=to_app((-.75, .45, .55)), color=[1, .9, .8], intensity=.8), lights=[L(LP[0], 2., [1, .62, .3], 50), L(LP[1], 1.4, [1, .62, .3], 40), L(LP[2], 2.2, [1, .62, .3], 50), L(WL, 1.3, [1, .6, .28], 30), L(OR, 1.2, [1, .6, .2], 25)], view=dict(pos=[3.7, .55, 4.8], target=[0, .62, 0]), start='dark'))

@@ -179,8 +179,11 @@ def curve(x, exposure=1., toe=.0, shoulder=.8, white=6.):
     t = np.clip((s - shoulder) / (w - shoulder), 0, 1); k = (w - shoulder) / (1 - shoulder); return np.where(s < shoulder, s, shoulder + (1 - shoulder) * (1 - (1 - t) ** k)).astype(np.float32)
 def grade(d, sat=1., contrast=1., pivot=.4, tint=(1, 1, 1), lift=0.):
     d = d * np.asarray(tint, np.float32); y = d @ np.array([.3, .59, .11], np.float32); d = y[..., None] + (d - y[..., None]) * sat; d = pivot + (d - pivot) * contrast + lift; return np.clip(d, 0, 1)
+def seam(d, w=.045):
+    """the denoiser does not know that left and right edge touch: even out the step between them"""
+    n = int(d.shape[1] * w); q = cv2.GaussianBlur(np.clip(d[:, :6].mean(1) - d[:, -6:].mean(1), -.05, .05)[:, None], (0, 0), max(2, n / 40)); q = q.reshape(-1, 1, 3); f = (.5 * (1 - np.arange(n) / n) ** 2)[None, :, None].astype(np.float32); d = d.copy(); d[:, :n] -= q * f; d[:, -n:] += q * f[:, ::-1]; return d
 def save(path, d, grain=.008, seed=1):
-    g = np.random.default_rng(seed).normal(0, grain, d.shape[:2]).astype(np.float32); cv2.imwrite(path, (np.clip(d + g[..., None], 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8))
+    d = seam(d); g = np.random.default_rng(seed).normal(0, grain, d.shape[:2]).astype(np.float32); cv2.imwrite(path, (np.clip(d + g[..., None], 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8))
 # ---------------------------------------------------------------- proxy
 def tri_out(name, V, F, root): return mesh(name, V, F, None, root=root)
 def pbox(name, x0, x1, y0, y1, z0, z1, root, faces='xXyYzZ'):

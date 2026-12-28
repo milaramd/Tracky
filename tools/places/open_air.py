@@ -245,3 +245,11 @@ def contact(img, path, cols=4, w=560, h=350, fov=75, el=-3):
     save(path, np.vstack([np.hstack(out[j:j + cols]) for j in range(0, 8, cols)]) / 255.)
 def polish(img, sharp=.25, grain=.006, seed=3):
     b = cv2.GaussianBlur(img, (0, 0), 1.); o = img + sharp * (img - b); g = np.random.default_rng(seed).standard_normal(img.shape[:2]).astype(np.float32)[..., None]; return np.clip(o + g * grain * (.4 + 1.2 * np.sqrt(np.clip(o.mean(-1, keepdims=True), 0, 1))), 0, 1)
+def high_quality(pid, img):
+    """smooth skies need more than the usual 86; only for the final size"""
+    if img.shape[1] != 4096: return
+    p = f'/home/claude/e46/static/places/{pid}/pano.webp'; b = np.clip(img[..., ::-1] * 255 + .5, 0, 255).astype(np.uint8)
+    for q in (96, 94, 92, 90, 88, 86):
+        cv2.imwrite(p, b, [cv2.IMWRITE_WEBP_QUALITY, q])
+        if os.path.getsize(p) < 2.4e6: break
+    print('pano.webp', q, os.path.getsize(p))
