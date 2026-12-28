@@ -241,6 +241,11 @@ def proxy(objs, path, extra=()):
 def ring(pts, z0=1.5, z1=26.):
     """tall stand-in just behind the walls: everything above them (pylons, trees, sky) moves with their upper edge, so nothing appears twice when the camera moves"""
     p = np.array(pts, float); n = len(p); o = mesh('ring', [(*q, z) for q in p for z in (z0, z1)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)]); o.hide_render = True; return o
+def skirt(gp, rmax=60.):
+    """water around the slab: starts flat at its edge, then falls a little less steeply than the rays from the eye, so a camera outside or high above sees water there and not the slab a second time"""
+    p = np.array(gp, float); r = np.linalg.norm(p, axis=1); T = np.r_[1., 1.05, np.geomspace(1.12, 9, 14)]; V = []; n = len(p)
+    for t in T: q = p * np.minimum(t, rmax / r)[:, None]; tt = np.linalg.norm(q, axis=1) / r; z = np.where(tt <= 1.051, 0, 1.5 - 1.5 * (tt / 1.05) ** .9); V += [(*a, b) for a, b in zip(q, z)]
+    o = mesh('skirt', V, [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(T) - 1) for i in range(n)]); o.hide_render = True; return o
 def pano_xy(d, w):
     """picture position (pixel) of a direction in the scene frame"""
     v = to_app(d); n = math.sqrt(sum(c * c for c in v)); return (math.atan2(-v[0], v[2]) / 2 / math.pi + .5) * w, (.5 - math.asin(v[1] / n) / math.pi) * w / 2

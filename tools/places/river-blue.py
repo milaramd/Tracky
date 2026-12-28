@@ -94,11 +94,11 @@ for a, b in ((T4, T1), (T1, T10), (T4, T7), (T5, T4), (T6, T1), (T5, T8), (T6, T
 W_ += list(zip(T2, T3)); W_ += [(p, np.array(p) + [130, -26, 6]) for p in T2]; wires(W_, wire, .032, .03)
 # ---- done
 if 'nopan' not in sys.argv:
-    P.append((ring([(-150, 70), (-60, 46.1), (-28, 37.1), (-7, 31.3), (-5, 28.6), (-2.5, 27.1), (10, 25.1), (14, 26), (20, 22), (27, 14), (30.6, 4), (31, -6), (27, -16), (18, -21.5), (4, -22.6), (-5, -19.5), (-6.2, -16.8), (-40, -17.6), (-60, -19.2), (-100, -30.2), (-160, -60.2)]), True)); camera(); go = mesh('gproxy', [(x, y, 0) for x, y in GP], [tuple(range(len(GP)))]); os.makedirs(kit.ROOT + f'static/places/{ID}', exist_ok=True); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go)
+    P.append((ring([(-150, 70), (-60, 46.1), (-28, 37.1), (-7, 31.3), (-5, 28.6), (-2.5, 27.1), (10, 25.1), (14, 26), (20, 22), (27, 14), (30.6, 4), (31, -6), (27, -16), (18, -21.5), (4, -22.6), (-5, -19.5), (-6.2, -16.8), (-40, -17.6), (-60, -19.2), (-100, -30.2), (-160, -60.2)]), True)); camera(); go = mesh('gproxy', [(x, y, 0) for x, y in GP], [tuple(range(len(GP)))]); os.makedirs(kit.ROOT + f'static/places/{ID}', exist_ok=True); P.append((skirt(GP), False)); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go)
     import gc; del sky, D, el, e, zz, x, y, q, c1, c2, cl, cover, warm, cc, g1, g2, dg, az, up; gc.collect(); kit.render(WK + 'r', W, SPP, exr=True)
 i = read_exr(WK + 'r.exr'); w = i.shape[1]
 for f in FL: flare(i, f - [0, 0, 1.5], (1, .62, .25), 1., 1.4, .12)
 for f in LP: flare(i, f - [0, 0, 1.5], (1, .5, .16), .8, .9, .06)
 o = np.clip(srgb(i) + np.random.default_rng(1).normal(0, 1.1, i.shape[:2])[..., None], 0, 255).astype(np.uint8)[..., ::-1]; cv2.imwrite(WK + 'pano.png', o)
 kit.finish(ID, WK + 'pano.png', dict(id=ID, name='River, blue hour', eye=[0, 1.5, 0], far=130, gain=1.05, shadow=.85, sun=dict(dir=to_app(FL[0]), color=[1, .72, .42], intensity=.5),
-    lights=[dict(dir=to_app(f - [0, 0, 1.5]), size=1.6, color=[1, .7, .38], power=60) for f in FL] + [dict(dir=to_app(f - [0, 0, 1.5]), size=1.4, color=[1, .58, .24], power=40) for f in LP], view=dict(pos=[5.4, 1.35, 3.9], target=[0, .62, 0]), start='light'))
+    lights=[dict(dir=to_app(f - [0, 0, 1.5]), size=1.6, color=[1, .7, .38], power=60) for f in FL] + [dict(dir=to_app(f - [0, 0, 1.5]), size=1.4, color=[1, .58, .24], power=40) for f in LP], view=dict(pos=[4.0, .95, 4.9], target=[0, .62, 0]), start='light'))

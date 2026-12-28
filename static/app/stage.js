@@ -112,7 +112,8 @@ export class Stage extends EventTarget {
   /** From below, the ground would be in the way: there the car always hangs in the studio. */
   settle() {
     const p = this.place && this.cam.position.y > this.ground.position.y + .04 && this.layer !== 'under' ? this.place : null; if (this.where === (p ?? 'studio')) return;
-    this.where = p ?? 'studio'; const work = p && this.layer !== 'body';   // under the bonnet and in the cabin: the place stays, but with a work light if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
+    this.where = p ?? 'studio'; const work = p && this.layer !== 'body';
+    /* under the bonnet and in the cabin the place stays, but with a work light */ if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
     this.scene.environment = ((!work && p?.env) || this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p && !work ? 0 : 1.1; this.lamps.low.intensity = p ? .25 : 2.2;
     if (this.shadow) this.shadow.visible = !p && this.layer !== 'under';
   }

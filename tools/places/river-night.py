@@ -7,8 +7,11 @@ s = kit.reset(); Z = -.03; g = np.random.default_rng(2)
 SW = 3072; D, el, _ = dirs(SW); e = el[..., None]; key = lin([[60, 58, 62], [176, 152, 136], [150, 138, 134], [122, 118, 124], [92, 92, 104], [76, 79, 92], [58, 62, 74], [40, 43, 54]]); xs = [-90, 0, 4, 9, 16, 26, 45, 90]
 sky = np.stack([np.interp(el[:, 0], xs, key[:, i]) for i in range(3)], 1).astype(np.float32)[:, None] * np.ones((1, SW, 1), np.float32); az = np.arctan2(D[..., 1], D[..., 0]).astype(np.float32)
 cityw = (np.clip(np.cos(az - math.radians(120)), 0, 1) ** 2 + .8 * np.clip(np.cos(az - math.radians(190)), 0, 1) ** 4)[..., None]; sky *= (.62 + .38 * np.clip(cityw, 0, 1.1)) ; sky += lin([150, 108, 70]) * .45 * cityw * np.exp(-np.abs(e) / 3.5)
-cyx = az * 9; bank = fbm(cyx * .30, el * .16, 4, 8, .56); big = fbm(cyx * .11, el * .03, 9, 3); edge = 8.5 + 9 * (big - .42) + 9 * (bank - .5)      # upper edge of the low bank
-m = np.clip((edge - np.abs(el)) / 1.2, 0, 1); puff = fbm(cyx * .55 + 3 * bank, el * .34 + 2 * bank, 14, 8, .55); lit = np.clip(.5 + 2.4 * (puff - .5) + .06 * (edge - np.abs(el) < 1.8), .05, 1.2)[..., None]
+def cloudbank(az):
+    cyx = az * 9; bank = fbm(cyx * .30, el * .16, 4, 8, .56); big = fbm(cyx * .11, el * .03, 9, 3); edge = 8.5 + 9 * (big - .42) + 9 * (bank - .5)      # upper edge of the low bank
+    m = np.clip((edge - np.abs(el)) / 1.2, 0, 1); puff = fbm(cyx * .55 + 3 * bank, el * .34 + 2 * bank, 14, 8, .55); lit = np.clip(.5 + 2.4 * (puff - .5) + .06 * (edge - np.abs(el) < 1.8), .05, 1.2)[..., None]
+    return m.astype(np.float32), lit.astype(np.float32)
+m, lit = cloudbank(az); wr = np.clip((az - (np.pi - .33)) / .33, 0, 1); wr = wr * wr * (3 - 2 * wr); m2, lit2 = cloudbank(az - 2 * np.pi); m = m * (1 - wr) + m2 * wr; lit = lit * (1 - wr[..., None]) + lit2 * wr[..., None]; del m2, lit2, wr      # closes the circle without a seam
 bc = lin([102, 97, 102]) * (1 - np.clip(lit, 0, 1)) + lin([186, 170, 160]) * lit; bc *= .7 + .4 * np.clip(cityw, 0, 1); sky = sky * (1 - .8 * m[..., None]) + bc * .8 * m[..., None]
 zz = np.abs(D[..., 2]) + .1; hx, hy = D[..., 0] / zz, D[..., 1] / zz; q = fbm(hx * .4, hy * .4, 3, 4); hi = np.clip((fbm(hx * .7 + 2 * q, hy * 1.7 + 3 * q, 6, 7, .56) - .5) * 4, 0, 1) * np.clip((el - 9) / 10, 0, 1); sky = sky * (1 - .35 * hi[..., None]) + lin([120, 116, 122]) * .35 * hi[..., None]
 c = cv2.imread(TEX + 'cloud.png', -1); al = c[..., 3].astype(np.float32) / 255; col = (lin(c[..., 2::-1]) * al[..., None]).astype(np.float32)
@@ -18,7 +21,7 @@ def put(azc, elc, wd, k=1., flip=False):
     da = (np.degrees(az) - azc + 180) % 360 - 180; u = (.5 - da / wd * np.cos(np.radians(elc))) * c.shape[1]; v = (.5 * c.shape[0] - (el - elc) / wd * c.shape[1]); u = c.shape[1] - 1 - u if flip else u
     A_ = cv2.remap(al, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderValue=0)[..., None]; C_ = cv2.remap(col, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderValue=(0, 0, 0)); sky = sky * (1 - A_) + C_ * k
 put(101, 14, 33, 1.08)
-world(sky, None); import gc; del sky, D, el, e, zz, hx, hy, q, hi, bank, big, puff, lit, bc, m, az, cityw, cyx, edge; gc.collect()
+world(sky, None); import gc; del sky, D, el, e, zz, hx, hy, q, hi, lit, bc, m, az, cityw; gc.collect()
 
 SDF, EXT, GP = slab((4.7, 4.5), 1.9, .5); gm = ground(SDF, EXT, (.006, .006, .008), conc=(.165, .17, .175), puddle=.24, ripple=.0022, mirror=(.93, .93, .96)); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm); P = []
 def pw(*a, **k): o = wall(*a, **k); P.append((o, True)); return o
@@ -97,7 +100,7 @@ W_ = []
 for a, b in ((T6, T1), (T1, T8), (T7, T9), (T9, T5), (T5, T8), (T7, T10), (T10, T6)): W_ += list(zip(a, b))
 wires(W_, wire, .032, .03)
 # ---- render and finish
-P.append((ring([(-170, 91), (-110, 62), (-60, 43.9), (-30, 38.3), (-8, 36.3), (6, 34.3), (14, 29), (16, 18.6), (21, -10.6), (22.6, -16), (18, -20.6), (13.6, -18.9), (12.6, -18.3), (10.2, -18.35), (-2.3, -17.55), (-2.6, -19.15), (-17.3, -19.75), (-40, -22.1), (-80, -32.1), (-130, -52.1)]), True)); camera(); go = mesh('gproxy', [(x, y, 0) for x, y in GP], [tuple(range(len(GP)))]); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go); kit.render(WK + 'r', W, SPP, exr=True)
+P.append((ring([(-170, 91), (-110, 62), (-60, 43.9), (-30, 38.3), (-8, 36.3), (6, 34.3), (14, 29), (16, 18.6), (21, -10.6), (22.6, -16), (18, -20.6), (13.6, -18.9), (12.6, -18.3), (10.2, -18.35), (-2.3, -17.55), (-2.6, -19.15), (-17.3, -19.75), (-40, -22.1), (-80, -32.1), (-130, -52.1)]), True)); camera(); go = mesh('gproxy', [(x, y, 0) for x, y in GP], [tuple(range(len(GP)))]); P.append((skirt(GP), False)); proxy([(go, False)] + P, kit.ROOT + f'static/places/{ID}/place.glb'); bpy.data.objects.remove(go); kit.render(WK + 'r', W, SPP, exr=True)
 i = read_exr(WK + 'r.exr'); fl = lambda p, c_, sz, k, st=0: flare(i, np.array(p) - [0, 0, 1.5], c_, sz, k, st)
 for p in FL[:5]: fl(p, (1, .97, .75), .7, .9, .22)
 fl(FL[5], (1, .6, .25), .8, .9, .15); fl(RD, (1, .05, .03), .5, .7)
