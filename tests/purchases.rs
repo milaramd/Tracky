@@ -6,8 +6,9 @@ use axum::http::{Method, Request, StatusCode, header};
 use common::{PART, TestApp};
 use serde_json::{Value, json};
 
-const IMPORT: &str = "/api/purchases/import";
-const DRY_RUN: &str = "/api/purchases/import?dry_run=1";
+const IMPORT: &str = "/api/purchases/import?mode=update";
+const DRY_RUN: &str = "/api/purchases/import?mode=update&dry_run=1";
+const ADD: &str = "/api/purchases/import";
 
 /// Struts share a number between both sides; the bolt is used in three places.
 fn garage() -> TestApp {
@@ -69,6 +70,9 @@ async fn crud() {
         "url",
         "unit_cents",
         "bought_on",
+        "category",
+        "choice",
+        "pick",
     ] {
         assert_eq!(oil.get(key), Some(&Value::Null), "{key}");
     }
@@ -414,8 +418,8 @@ async fn csv_dry_run_apply_and_import_again() {
     assert_eq!(actions(&preview), ["new", "new", "new", "new", "skip"]);
     assert_eq!(
         preview["summary"],
-        json!({"new": 4, "update": 0, "skip": 1, "to_buy_cents": 108_950,
-               "bought_cents": 9320, "unpriced": 1})
+        json!({"new": 4, "update": 0, "exists": 0, "skip": 1, "to_buy_cents": 108_950,
+               "optional_cents": 0, "bought_cents": 9320, "unpriced": 1})
     );
     let rows = &preview["rows"];
     assert_eq!(
@@ -620,7 +624,8 @@ async fn csv_round_trip() {
     for body in [
         json!({"part_id": "31-strut/2", "brand": "Sachs", "ref": "S,1", "shop": "Größe \"24\"",
                "url": "https://a.example/?a=1,2;3", "qty": 2, "unit_cents": 123_456,
-               "status": "bought", "bought_on": "2026-01-05", "note": "two\nlines"}),
+               "status": "bought", "bought_on": "2026-01-05", "note": "two\nlines",
+               "category": "Track, \"days\"", "optional": true, "choice": "Struts"}),
         json!({"part_id": "31-strut/1", "name": "Own name", "status": "bought", "bought_on": null}),
         json!({"name": "Envío", "kind": "shipping", "unit_cents": 5}),
         json!({"name": "Envío", "kind": "shipping", "unit_cents": 5}),
@@ -639,7 +644,7 @@ async fn csv_round_trip() {
     );
     let text = std::str::from_utf8(&export.body).unwrap();
     assert!(text.starts_with(
-        "\u{feff}id,part,part_id,oem,side,kind,brand,ref,shop,link,qty,unit_price,status,date,priority,note\r\n"
+        "\u{feff}id,part,part_id,oem,side,kind,brand,ref,shop,link,qty,unit_price,status,date,priority,category,optional,choice,note\r\n"
     ));
 
     let report = import(&app, text).await;
@@ -713,4 +718,290 @@ async fn a_failed_import_rolls_back() {
     .await
     .fails(StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(app.state().await, before);
+}
+
+/// Suspension parts with a zone, and a custom part that shares it.
+async fn shelf() -> (TestApp, String) {
+    let dir = tempfile::tempdir().unwrap();
+    let catalog = json!({"categories": [
+        {"mg": "31", "name": "Front axle", "diagrams": [{"zone": "strut-front", "parts": [
+            {"id": "31-strut/1", "name": "Strut", "oem": "31311091553"}]}]},
+        {"mg": "99", "name": "Odds", "diagrams": [{"zone": "roof", "parts": [
+            {"id": "99-odd/1", "name": "Odd"}]}]},
+    ]});
+    fs::write(dir.path().join("catalog.json"), catalog.to_string()).unwrap();
+    fs::write(dir.path().join("seed.json"), "{}").unwrap();
+    let app = TestApp::start(dir, None);
+    let custom = json!({"zone": "strut-front", "name": "Spacer"});
+    let custom = app.post("/api/custom-parts", custom).await.ok();
+    let id = custom["id"].as_str().unwrap().to_owned();
+    (app, id)
+}
+
+#[track_caller]
+fn column(rows: &[Value], key: &str) -> Vec<Value> {
+    rows.iter().map(|row| row[key].clone()).collect()
+}
+
+#[tokio::test]
+async fn only_adding_touches_nothing() {
+    let app = garage();
+    let csv = "part_id,brand,ref,shop,price,note,priority\n\
+        31-arm/1,Meyle,R1,Shop,10.00,mine,1\n";
+    import(&app, csv).await;
+    app.put("/api/parts/31-arm/1", json!({"status": "ok"}))
+        .await
+        .ok();
+    let before = app.state().await;
+
+    // The same row with other cells, as a dry run and for real.
+    let changed = "part_id,brand,ref,shop,price,note,priority,category,optional,status\n\
+        31-arm/1,meyle,r1,SHOP,99.00,theirs,3,Upgrades,yes,bought\n";
+    for uri in ["/api/purchases/import?dry_run=1", ADD] {
+        let report = send(&app, uri, changed).await.ok();
+        assert_eq!(actions(&report), ["exists"]);
+        assert_eq!(report["summary"]["exists"], 1);
+        assert_eq!(report["summary"]["skip"], 0);
+        assert_eq!(report["summary"]["bought_cents"], 0);
+        assert_eq!(report["rows"][0]["purchase"], before["purchases"][0]);
+        assert_eq!(app.state().await, before);
+    }
+
+    // Another brand under the same number is another product, a new row twice is two.
+    let csv = "part_id,oem,brand,ref,shop,priority\n\
+        31-arm/1,,Febi,R1,Shop,3\n\
+        ,31126758513,Lemf\u{f6}rder,,,\n\
+        31-arm/1,,,R1,Shop,\n\
+        31-arm/1,,,R1,Shop,\n\
+        a/1,,,,,2\n";
+    let report = send(&app, ADD, csv).await.ok();
+    assert_eq!(actions(&report), ["new", "new", "exists", "new", "new"]);
+    let state = app.state().await;
+    assert_eq!(state["parts"]["31-arm/1"]["priority"], 1, "kept");
+    assert_eq!(state["parts"]["a/1"]["priority"], 2);
+    let stored = purchases(&app).await;
+    assert_eq!(stored.len(), 5);
+    assert!(stored.contains(&before["purchases"][0]));
+    let again = send(&app, ADD, csv).await.ok();
+    assert_eq!(actions(&again), ["exists"; 5]);
+    assert_eq!(app.state().await, state);
+
+    // Its own export is all there. Unreadable rows are still reported as such.
+    let export = app.get("/api/purchases.csv").await;
+    let report = send(&app, ADD, export.body.to_vec()).await.ok();
+    assert_eq!(actions(&report), ["exists"; 5]);
+    let report = send(&app, ADD, "part_id,brand,ref,shop,qty\na/1,,,,none\n").await;
+    assert_eq!(actions(&report.ok()), ["skip"]);
+    assert_eq!(app.state().await, state);
+    send(&app, "/api/purchases/import?mode=replace", "part\nOil")
+        .await
+        .fails(StatusCode::BAD_REQUEST);
+}
+
+/// The phone and the server number their purchases independently.
+#[tokio::test]
+async fn only_adding_does_not_trust_foreign_ids() {
+    let app = garage();
+    import(&app, "part,brand\nOil,Total\nHose,\n").await;
+    let stored = purchases(&app).await;
+    let id = |name: &str| stored.iter().find(|p| p["name"] == name).unwrap()["id"].clone();
+    let (oil, hose) = (id("Oil"), id("Hose"));
+    let csv = format!("id,part,brand\n{oil},Belt,\n{hose},Oil,Total\n{oil},Oil,Mobil\n77,Hose,\n");
+    let report = send(&app, ADD, csv).await.ok();
+    assert_eq!(actions(&report), ["new", "exists", "new", "exists"]);
+    assert_eq!(report["rows"][1]["purchase"]["id"], oil);
+    let after = purchases(&app).await;
+    assert_eq!(after.len(), 4);
+    assert!(stored.iter().all(|purchase| after.contains(purchase)));
+}
+
+#[tokio::test]
+async fn categories() {
+    let (app, custom) = shelf().await;
+    for body in [
+        json!({"part_id": "31-strut/1"}),
+        json!({"part_id": custom}),
+        json!({"part_id": "99-odd/1"}),
+        json!({"name": "Alignment", "kind": "labour"}),
+        json!({"name": "Subwoofer"}),
+        json!({"part_id": "31-strut/1", "category": " Upgrades "}),
+    ] {
+        app.post("/api/purchases", body).await.ok();
+    }
+    let mut stored = purchases(&app).await;
+    stored.reverse();
+    assert_eq!(
+        json!(column(&stored, "default_category")),
+        json!([
+            "Suspension",
+            "Suspension",
+            "Odds",
+            "Service",
+            null,
+            "Suspension"
+        ])
+    );
+    let own = json!([null, null, null, null, null, "Upgrades"]);
+    assert_eq!(json!(column(&stored, "category")), own);
+    let state = app.state().await;
+    assert_eq!(state["part_categories"]["31-strut/1"], "Suspension");
+
+    // The export names the default, and reading it back does not pin it.
+    let export = app.get("/api/purchases.csv").await.body.to_vec();
+    let text = String::from_utf8(export.clone()).unwrap();
+    assert!(text.contains(",Suspension,no,,"), "{text}");
+    send(&app, IMPORT, export).await.ok();
+    assert_eq!(app.state().await, state);
+
+    // A file from before categories leaves them alone, one with them can change them.
+    let uri = format!("/api/purchases/{}", stored[4]["id"]);
+    let body = json!({"category": "Audio", "optional": true, "choice": "Bass"});
+    app.patch(&uri, body).await.ok();
+    let sub = |report: Value| {
+        let row = &report["rows"][0];
+        assert_eq!(row["action"], "update");
+        let p = &row["purchase"];
+        json!([p["category"], p["optional"], p["choice"]])
+    };
+    let old = import(&app, "part,note\nSubwoofer,loud\n").await;
+    assert_eq!(sub(old), json!(["Audio", true, "Bass"]));
+    let blank = import(&app, "part,category,optional,choice\nSubwoofer,,,\n").await;
+    assert_eq!(sub(blank), json!(["Audio", true, "Bass"]));
+    let new = import(&app, "pieza,categor\u{ed}a,opcional\nSubwoofer,Sonido,no\n").await;
+    assert_eq!(sub(new), json!(["Sonido", false, "Bass"]));
+
+    let report = import(&app, "part,optional\nSubwoofer,perhaps\n").await;
+    assert_eq!(actions(&report), ["skip"]);
+    app.post(
+        "/api/purchases",
+        json!({"name": "x", "category": "y".repeat(61)}),
+    )
+    .await
+    .fails(StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn a_wish_does_not_put_its_part_on_the_work_list() {
+    let app = TestApp::new();
+    let wish = json!({"part_id": PART, "optional": true});
+    let wish = app.post("/api/purchases", wish).await.ok();
+    assert_eq!(app.part_status(PART).await, Value::Null);
+    let uri = format!("/api/purchases/{}", wish["id"]);
+    app.patch(&uri, json!({"optional": false})).await.ok();
+    assert_eq!(app.part_status(PART).await, "todo");
+    app.put("/api/parts/31-arm/1", json!({"status": "ok"}))
+        .await
+        .ok();
+    app.patch(&uri, json!({"optional": true})).await.ok();
+    assert_eq!(app.part_status(PART).await, "ok");
+    app.patch(&uri, json!({"status": "bought"})).await.ok();
+    assert_eq!(app.part_status(PART).await, "ordered");
+}
+
+#[tokio::test]
+async fn alternatives_count_once() {
+    let app = garage();
+    let csv = "part,choice,qty,price,optional,status\n\
+        Bar A,Strut bar,1,240,yes,\n\
+        Bar B,strut BAR,1,120,yes,\n\
+        Bar C,Strut bar,1,,yes,\n\
+        Pads A,Pads,2,30,,\n\
+        Pads B,Pads,1,50,,\n\
+        Rims A,Rims,1,,,\n\
+        Rims B,Rims,1,,,\n\
+        Oil,,1,10,,\n\
+        Sub,,1,5,yes,bought\n";
+    let report = send(&app, "/api/purchases/import?dry_run=1", csv)
+        .await
+        .ok();
+    let money = |report: &Value| {
+        let s = &report["summary"];
+        json!([
+            s["to_buy_cents"],
+            s["optional_cents"],
+            s["bought_cents"],
+            s["unpriced"]
+        ])
+    };
+    assert_eq!(money(&report), json!([6000, 12_000, 500, 1]));
+    let picks = |report: &Value| -> Vec<Value> {
+        let rows = report["rows"].as_array().unwrap();
+        rows.iter().map(|r| r["purchase"]["pick"].clone()).collect()
+    };
+    let expected = json!([
+        "other", "counted", "other", "other", "counted", "counted", "other", null, null
+    ]);
+    assert_eq!(json!(picks(&report)), expected);
+    send(&app, ADD, csv).await.ok();
+
+    // Once one is bought the others are off the bill, also for a file that has them.
+    let stored = purchases(&app).await;
+    let bar = stored.iter().find(|p| p["name"] == "Bar A").unwrap();
+    let uri = format!("/api/purchases/{}", bar["id"]);
+    let bought = app.patch(&uri, json!({"status": "bought"})).await.ok();
+    assert_eq!(bought["pick"], Value::Null);
+    let report = import(&app, &csv.replace("\nBar A,Strut bar,1,240,yes,\n", "\n")).await;
+    assert_eq!(money(&report), json!([6000, 0, 500, 1]));
+    assert_eq!(picks(&report)[..2], ["not_needed", "not_needed"]);
+
+    app.delete(&uri).await;
+    let stored = purchases(&app).await;
+    let bar = stored.iter().find(|p| p["name"] == "Bar B").unwrap();
+    assert_eq!(bar["pick"], "counted");
+}
+
+#[tokio::test]
+async fn version_3_database_gains_categories() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = rusqlite::Connection::open(dir.path().join("e46.db")).unwrap();
+    db.execute_batch(include_str!("common/v3.sql")).unwrap();
+    db.execute_batch(
+        "INSERT INTO purchases (part_id, name, kind, qty, unit_cents, status, bought_on, note, created_at) VALUES
+            ('34-rear/11', NULL, 'part', 1, 3099, 'to_buy', NULL, 'both discs', '2026-12-27T10:00:00Z'),
+            (NULL, 'Subwoofer', 'other', 1, NULL, 'bought', NULL, '', '2026-12-27T10:00:01Z');
+         INSERT INTO settings VALUES ('ebay', 'kept');",
+    )
+    .unwrap();
+    // The catalogue of the build, with its real main groups.
+    let mut app = TestApp::start(dir, None);
+    let stored = purchases(&app).await;
+    assert_eq!(stored[0]["default_category"], Value::Null);
+    assert_eq!(stored[1]["default_category"], "Brakes");
+    assert_eq!(stored[1]["note"], "both discs");
+    for purchase in &stored {
+        assert_eq!(purchase["category"], Value::Null);
+        assert_eq!(purchase["optional"], false);
+        assert_eq!(purchase["choice"], Value::Null);
+        assert_eq!(purchase["pick"], Value::Null);
+    }
+    let kept: String = db
+        .query_row("SELECT value FROM settings", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(kept, "kept");
+    app.restart(None);
+    assert_eq!(purchases(&app).await, stored);
+}
+
+#[tokio::test]
+async fn the_view_of_the_list_is_remembered() {
+    let mut app = TestApp::new();
+    let view = app.state().await["shopping_view"].clone();
+    let default = json!({"categories": [], "show": "all", "optional": true, "sort": "priority"});
+    assert_eq!(view, default);
+    let view =
+        json!({"categories": ["Brakes", ""], "show": "to_buy", "optional": false, "sort": "price"});
+    app.put("/api/settings/shopping", view.clone()).await.ok();
+    for bad in [json!({"sort": "size"}), json!({"categories": "Brakes"})] {
+        app.put("/api/settings/shopping", bad)
+            .await
+            .fails(StatusCode::BAD_REQUEST);
+    }
+    app.restart(None);
+    assert_eq!(app.state().await["shopping_view"], view);
+
+    // Written by a version that knew other ways to sort.
+    let db = rusqlite::Connection::open(app.dir.path().join("e46.db")).unwrap();
+    db.execute("UPDATE settings SET value = '{\"sort\":\"size\"}'", [])
+        .unwrap();
+    assert_eq!(app.state().await["shopping_view"], default);
 }

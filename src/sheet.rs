@@ -30,6 +30,9 @@ text_enum!(Column {
     Status = "status",
     Date = "date",
     Priority = "priority",
+    Category = "category",
+    Optional = "optional",
+    Choice = "choice",
     Note = "note",
 });
 
@@ -55,7 +58,7 @@ const HEADERS: Words<Column> = &[
     (Column::Oem, &["oem", "oemnumber", "oemno", "oemref", "partnumber", "partno", "bmwnumber", "numerooem",
         "referenciaoem", "refoem", "codigooem", "numerodepieza", "numeropieza"]),
     (Column::Side, &["side", "lado"]),
-    (Column::Kind, &["kind", "type", "category", "tipo", "categoria"]),
+    (Column::Kind, &["kind", "type", "tipo"]),
     (Column::Brand, &["brand", "make", "manufacturer", "marca", "fabricante"]),
     (Column::Ref, &["ref", "reference", "sku", "referencia", "codigo"]),
     (Column::Shop, &["shop", "store", "seller", "vendor", "supplier", "tienda", "vendedor", "proveedor"]),
@@ -66,6 +69,9 @@ const HEADERS: Words<Column> = &[
     (Column::Status, &["status", "state", "estado"]),
     (Column::Date, &["date", "boughton", "purchasedate", "fecha", "fechacompra", "fechadecompra"]),
     (Column::Priority, &["priority", "prioridad"]),
+    (Column::Category, &["category", "categoria"]),
+    (Column::Optional, &["optional", "nicetohave", "opcional"]),
+    (Column::Choice, &["choice", "pickone", "alternative", "eleccion", "alternativa"]),
     (Column::Note, &["note", "notes", "comment", "comments", "nota", "notas", "comentario", "comentarios",
         "observaciones"]),
 ];
@@ -102,6 +108,12 @@ const STATUSES: Words<RowStatus> = &[
         &["bought", "purchased", "ordered", "paid", "comprado", "comprada", "pedido", "pedida", "pagado", "pagada"]),
     (RowStatus { status: PurchaseStatus::Bought, fitted: true },
         &["fitted", "installed", "replaced", "montado", "montada", "instalado", "instalada", "cambiado", "cambiada"]),
+];
+
+#[rustfmt::skip]
+const YES_NO: Words<bool> = &[
+    (true, &["yes", "y", "true", "1", "x", "si", "s"]),
+    (false, &["no", "n", "false", "0"]),
 ];
 
 #[rustfmt::skip]
@@ -364,6 +376,10 @@ pub fn priority(text: &str) -> Result<u8, String> {
         .ok_or_else(|| format!("{text:?} is not one of none, low, medium, urgent or 0 to 3"))
 }
 
+pub fn yes_no(text: &str) -> Result<bool, String> {
+    lookup(YES_NO, text).ok_or_else(|| format!("{text:?} is not yes or no"))
+}
+
 pub fn id(text: &str) -> Result<i64, String> {
     number(text)
         .filter(|id| input::row_id(*id).is_ok())
@@ -573,6 +589,9 @@ mod tests {
         assert_eq!(priority("2"), Ok(2));
         assert!(priority("-1").is_err());
         assert!(priority("4").is_err());
+        assert_eq!(yes_no("Sí"), Ok(true));
+        assert_eq!(yes_no("NO"), Ok(false));
+        assert!(yes_no("maybe").is_err());
         assert_eq!(qty("999"), Ok(999));
         for text in ["0", "1000", "-1", "+1", "1.5", "two"] {
             assert!(qty(text).is_err(), "{text}");

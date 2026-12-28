@@ -148,6 +148,12 @@ const MIGRATIONS: &[&str] = &[
         value TEXT NOT NULL
     ) WITHOUT ROWID;
 ",
+    "
+    -- Without a category a purchase falls under that of its part, see catalog.rs.
+    ALTER TABLE purchases ADD COLUMN category TEXT;
+    ALTER TABLE purchases ADD COLUMN optional INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE purchases ADD COLUMN choice TEXT;
+",
 ];
 
 #[derive(Clone)]

@@ -39,8 +39,8 @@ use crate::{
 };
 
 const FORMAT: &str = "e46-backup";
-/// 2 added `purchases`.
-const VERSION: u32 = 2;
+/// 2 added `purchases`, 3 their category, optional and choice.
+const VERSION: u32 = 3;
 const MANIFEST: &str = "backup.json";
 
 const MAX_ARCHIVE: u64 = 8 * 1024 * 1024 * 1024;

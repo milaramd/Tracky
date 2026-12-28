@@ -14,11 +14,11 @@ export class Panel {
   render(keep = false) {
     if (!store.state) return;
     const top = this.root.scrollTop, focus = keep ? document.activeElement?.id : null;
-    const f = { zone: () => this.zone(this.view.zone), work: () => this.work(), shopping: () => shopping.view(this), catalog: () => this.catalogue(this.view.mg), diagram: () => this.diagramPage(this.view.id), damage: () => this.damage(), pin: () => this.pin(this.view.id), car: () => this.car(), search: () => this.search(this.view.q) }[this.view.name];
+    const f = { zone: () => this.zone(this.view.zone), work: () => this.work(), shopping: () => shopping.view(this), catalog: () => this.catalogue(this.view.mg), diagram: () => this.diagramPage(this.view.id), damage: () => this.damage(), pin: () => this.pin(this.view.id), car: () => this.car(), look: () => this.app.skin.view(), search: () => this.search(this.view.q) }[this.view.name];
     this.root.replaceChildren(...f().flat(9).filter(Boolean)); if (keep) { this.root.scrollTop = top; if (focus) document.getElementById(focus)?.focus({ preventScroll: true }); }
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === this.tab())));
   }
-  tab() { return { zone: '', pin: 'damage', diagram: 'catalog', search: '' }[this.view.name] ?? this.view.name; }
+  tab() { return { zone: '', pin: 'damage', diagram: 'catalog', search: '', look: '' }[this.view.name] ?? this.view.name; }
 
   // ---------- zone ----------
   rowsFor(zone) {

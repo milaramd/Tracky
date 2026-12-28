@@ -1,4 +1,7 @@
-use std::{collections::HashSet, path::Path};
+use std::{
+    collections::{HashMap, HashSet},
+    path::Path,
+};
 
 use anyhow::Context;
 use axum::{body::Bytes, extract::State, http::HeaderMap, response::Response};
@@ -14,6 +17,9 @@ pub struct Catalog {
     etag: Etag,
     parts: Vec<Part>,
     ids: HashSet<String>,
+    /// Shopping categories, by part id and by zone.
+    shopping: HashMap<String, String>,
+    shopping_zones: HashMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -23,11 +29,16 @@ struct Document {
 
 #[derive(Deserialize)]
 struct Category {
+    #[serde(default)]
+    mg: String,
+    #[serde(default)]
+    name: String,
     diagrams: Vec<Diagram>,
 }
 
 #[derive(Deserialize)]
 struct Diagram {
+    zone: Option<String>,
     parts: Vec<Part>,
 }
 
@@ -59,6 +70,22 @@ impl Catalog {
 
     fn parse(json: Vec<u8>) -> anyhow::Result<Self> {
         let document: Document = serde_json::from_slice(&json)?;
+        let mut shopping = HashMap::new();
+        let mut shopping_zones = HashMap::new();
+        for category in &document.categories {
+            let name = shopping_category(&category.mg).unwrap_or(&category.name);
+            if name.is_empty() {
+                continue;
+            }
+            for diagram in &category.diagrams {
+                if let Some(zone) = &diagram.zone {
+                    let known = shopping_zones.entry(zone.clone());
+                    known.or_insert_with(|| name.to_owned());
+                }
+                let ids = diagram.parts.iter().map(|part| part.id.clone());
+                shopping.extend(ids.map(|id| (id, name.to_owned())));
+            }
+        }
         let parts: Vec<Part> = document
             .categories
             .into_iter()
@@ -70,7 +97,17 @@ impl Catalog {
             json: json.into(),
             ids: parts.iter().map(|part| part.id.clone()).collect(),
             parts,
+            shopping,
+            shopping_zones,
         })
+    }
+
+    pub fn shopping_category(&self, part_id: &str) -> Option<&str> {
+        self.shopping.get(part_id).map(String::as_str)
+    }
+
+    pub fn shopping_category_of_zone(&self, zone: &str) -> Option<&str> {
+        self.shopping_zones.get(zone).map(String::as_str)
     }
 
     pub fn contains(&self, part_id: &str) -> bool {
@@ -85,6 +122,24 @@ impl Catalog {
     pub fn parts(&self) -> &[Part] {
         &self.parts
     }
+}
+
+/// Several main groups of the catalogue make one category of the shopping list.
+fn shopping_category(main_group: &str) -> Option<&'static str> {
+    Some(match main_group {
+        "00" => "Service",
+        "11" | "12" | "13" | "16" | "18" | "22" => "Engine",
+        "17" => "Cooling",
+        "21" | "23" | "25" | "26" => "Drivetrain",
+        "31" | "33" => "Suspension",
+        "32" => "Steering",
+        "34" | "35" => "Brakes",
+        "36" => "Wheels",
+        "41" | "51" => "Body",
+        "52" | "64" | "72" => "Interior",
+        "61" | "62" | "63" | "65" => "Electrics",
+        _ => return None,
+    })
 }
 
 pub async fn get(State(app): State<Shared>, headers: HeaderMap) -> Response {

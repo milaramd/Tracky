@@ -2,6 +2,7 @@ import { Stage, VIEWS, CORNERS } from './stage.js';
 import { Panel, statusByZone } from './panel.js';
 import { ZONES, LAYERS, DAMAGE, groupOf, sideOf, zoneName } from './zones.js';
 import { Sheet } from './sheet.js';
+import { Look } from './look.js';
 import * as api from './api.js';
 import { h, icon, toast, guard, dialog, field, select, today } from './ui.js';
 
@@ -18,7 +19,7 @@ class App {
       this.nodes = models.nodes;
       this.panel.show({ name: 'work' }); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
-      this.sync(true); $('loading').remove();
+      await this.skin.start(store.state.look); this.sync(true); $('loading').remove();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
     this.route(); addEventListener('hashchange', () => this.route());
   }
@@ -113,8 +114,9 @@ class App {
     let timer; $('q').addEventListener('input', e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => { if (q.length > 1) { this.panel.show({ name: 'search', q }); this.sheet('half'); } else if (this.panel.view.name === 'search') this.closeSearch(); }, 140); });
     $('searchform').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); });
     addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === '/') { e.preventDefault(); $('q').focus(); } else if (e.key === 'Escape') { if (s.pinMode) this.stopPin(); else if (s.selected) this.clear(); } else if (e.key === 'i' && s.selected) this.isolate(); });
-    this.bottom = new Sheet(s, $('side'), [$('grip'), $('tabs')]); $('grip').addEventListener('click', () => this.bottom.next());
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { s.cache?.clear(); s.apply(); });
+    this.bottom = new Sheet(s, $('side'), [$('grip'), $('tabs')]); $('grip').addEventListener('click', () => this.bottom.next()); s.home();
+    this.skin = new Look(s); $('t-look').addEventListener('click', () => { this.panel.show({ name: 'look' }); this.sheet('half'); });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.skin.theme());
   }
 }
 window.app = new App(); window.app.start();

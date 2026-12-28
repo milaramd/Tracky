@@ -24,7 +24,8 @@ use crate::{
     db::Db,
     ebay::{self, Ebay},
     error::{ApiError, ApiResult},
-    events, overview, parts, photos, pins, purchases, purchases_csv, security, seed,
+    events, look, overview, parts, photos, pins, purchases, purchases_csv, security, seed,
+    shopping_view,
 };
 
 const JSON_LIMIT: usize = 256 * 1024;
@@ -98,6 +99,8 @@ fn router(app: Shared) -> Router {
             "/api/settings/ebay",
             get(ebay::settings).put(ebay::configure),
         )
+        .route("/api/settings/shopping", put(shopping_view::save))
+        .route("/api/settings/look", put(look::save))
         .route("/api/custom-parts", post(custom_parts::create))
         .route(
             "/api/custom-parts/{*id}",

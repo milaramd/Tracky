@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.js';
 import { ZONES, MARKERS } from './zones.js';
 import { surface } from './grime.js';
+import { Places, studio } from './places.js';
 
 T.BufferGeometry.prototype.computeBoundsTree = T.computeBoundsTree;
 T.BufferGeometry.prototype.disposeBoundsTree = T.disposeBoundsTree;
@@ -34,16 +35,16 @@ export class Stage extends EventTarget {
   constructor(canvas, labels) {
     super();
     this.canvas = canvas; this.labels = labels;
+    this.inset = { right: 0, bottom: 0 }; this.behind = false;
     this.layer = 'body'; this.ghost = false; this.shields = false; this.wheelsOff = false; this.showStatus = true;
     this.isolate = false; this.selected = null; this.hovered = null; this.pinMode = false;
     this.meshes = []; this.zoneMeshes = new Map(); this.pins = new Map(); this.markers = []; this.status = new Map(); this.callouts = [];
     this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = T.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05;
     this.scene = new T.Scene();
-    const pm = new T.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(new T.RoomEnvironment(), .03).texture; pm.dispose();
-    this.scene.environmentIntensity = .75;
+    this.places = new Places(this.r); this.studio = this.places.fromShader(studio); this.scene.environment = this.studio.texture;
     const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(3, 6, 4);
-    const low = new T.DirectionalLight(0xffffff, 2.2); low.position.set(-1, -5, 1.5); this.scene.add(key, low);
+    const low = new T.DirectionalLight(0xffffff, 2.2); low.position.set(-1, -5, 1.5); this.scene.add(key, low); this.lamps = { key, low };
     this.cam = new T.PerspectiveCamera(32, 1, .05, 60);
     this.ctl = new T.OrbitControls(this.cam, canvas);
     Object.assign(this.ctl, { enableDamping: true, dampingFactor: .09, minDistance: .35, maxDistance: 11, zoomToCursor: true, rotateSpeed: .8 });
@@ -71,6 +72,7 @@ export class Stage extends EventTarget {
         m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1);
         m.geometry.computeBoundsTree();
         m.userData = { zone, detail, node: name, base: m.material, mat: m.material.name };
+        if (m.material.name === 'paint' && !m.material.isMeshPhysicalMaterial) m.material = this.lacquer ??= this.paint(m.material);
         if (!m.material.userData.surface) surface(m.material, mech);
         this.scene.add(m); this.meshes.push(m);
         if (!this.zoneMeshes.has(zone)) this.zoneMeshes.set(zone, []);
@@ -90,11 +92,25 @@ export class Stage extends EventTarget {
     }
     this.floorShadow(); this.apply(); this.ready = true;
   }
+  /** Colour under clear lacquer: the lacquer is what mirrors the surroundings. */
+  paint(base) { const m = new T.MeshPhysicalMaterial({ color: base.color, metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7 }); m.name = 'paint'; return m; }
   floorShadow() {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64);
-    g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(.6, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-    this.shadow = new T.Mesh(new T.PlaneGeometry(2.7, 5.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
+    this.shade = new T.TextureLoader().load('/models/shadow.webp', () => this.draw());
+    this.shadow = new T.Mesh(new T.PlaneGeometry(3.4, 6.8), new T.MeshBasicMaterial({ color: 0, alphaMap: this.shade, transparent: true, opacity: .8, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2; this.shadow.raycast = () => {}; this.scene.add(this.shadow);   // single sided: vanishes from below
+  }
+  /** Puts the car somewhere: a loaded place from places.js, or null for the studio. */
+  setPlace(p) {
+    if (this.place) { this.places.close(this.place); this.place = null; }
+    if (p) { this.place = p; this.scene.add(p.group, p.sun); }
+    this.where = null; this.settle(); this.draw();
+  }
+  /** From below, the ground would be in the way: there the car always hangs in the studio. */
+  settle() {
+    const p = this.place && this.cam.position.y > .04 && this.layer !== 'under' ? this.place : null; if (this.where === (p ?? 'studio')) return;
+    this.where = p ?? 'studio'; if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
+    this.scene.environment = (p?.env ?? this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p ? 0 : 1.1; this.lamps.low.intensity = p ? .25 : 2.2;
+    if (this.shadow) this.shadow.visible = !p && this.layer !== 'under';
   }
 
   // ---- what is shown ----
@@ -134,7 +150,7 @@ export class Stage extends EventTarget {
     }
     for (const s of this.markers) s.visible = (this.layer === 'interior' || s.userData.zone === this.selected) && !(this.isolate && s.userData.zone !== this.selected);
     for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
-    if (this.shadow) this.shadow.visible = this.layer !== 'under';
+    this.where = null; this.settle();
     this.placeCallouts(); this.draw();
   }
   setLayer(layer, fly = true) {
@@ -171,9 +187,9 @@ export class Stage extends EventTarget {
     this.placeCallouts(); this.draw();
   }
   placeCallouts() {
-    const w = this.w, h = this.h, v = new T.Vector3(), used = [];
+    const { w, h, W, H } = this, v = new T.Vector3(), used = [];
     for (const { el, p } of this.callouts) {
-      v.copy(p).project(this.cam); let x = (v.x * .5 + .5) * w, y = (-v.y * .5 + .5) * h;
+      v.copy(p).project(this.cam); let x = (v.x * .5 + .5) * W, y = (-v.y * .5 + .5) * H;
       const off = v.z > 1 || x < 0 || y < 0 || x > w || y > h; el.hidden = off; if (off) continue;
       for (let i = 0; i < 8 && used.some(u => Math.hypot(u[0] - x, u[1] - y) < 27); i++) { x += 14; y -= 20; }
       used.push([x, y]); el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
@@ -276,6 +292,8 @@ export class Stage extends EventTarget {
     this.fly([c.clone().addScaledVector(dir.normalize(), d).toArray(), c.toArray()]);
   }
   flyToPin(pin) { const p = new T.Vector3(...pin.pos), n = new T.Vector3(...pin.normal); this.fly([p.clone().addScaledVector(n, 1.3).add(new T.Vector3(.12, .12, .12)).toArray(), pin.pos]); }
+  /** Back to the opening view, the one a place was composed for. */
+  home(fly) { const v = this.where?.info?.view ?? this.place?.info.view, c = v ? [v.pos, v.target] : CAM.body; if (fly) this.fly(c); else { this.jump(c); this.draw(); } }
   jump([p, t]) { this.cam.position.set(...p); this.ctl.target.set(...t); this.fit(); this.ctl.update(); }
   fit() {   // presets assume a wide stage: step back on a narrow one
     if (this.shape >= 1.25) return;
@@ -295,20 +313,20 @@ export class Stage extends EventTarget {
     this.draw();
   }
   /** Width against height, but never taller than square: a taller view keeps the car's size and only adds room. */
-  get shape() { const b = this.canvas.parentElement; return Math.max(1, b.clientWidth / Math.max(1, b.clientHeight)); }
-  /** While the sheet moves, `stretch` keeps one large canvas and only the visible part is drawn: resizing it every frame would stutter. */
+  get shape() { const v = this.view(); return Math.max(1, v.w / v.h); }
+  /** The part of the window that no panel covers. The car is centred in it, the picture itself fills the window and goes on behind the glass. */
+  view() { const b = this.canvas.parentElement; return { w: Math.max(1, b.clientWidth - this.inset.right), h: Math.max(1, b.clientHeight - this.inset.bottom), W: b.clientWidth, H: b.clientHeight }; }
   resize(now = false) {
-    const b = this.canvas.parentElement.getBoundingClientRect(), w = Math.max(1, b.width), h = Math.max(1, b.height), full = Math.max(this.stretch ?? 0, h), key = `${w} ${h} ${full}`;
-    if (key === this.sized) return;
-    if (`${w} ${full}` !== this.buffer) { this.buffer = `${w} ${full}`; this.canvas.style.height = this.stretch ? `${full}px` : ''; this.r.setSize(w, full, false); }
-    this.sized = key; this.w = w; this.h = h; this.r.setViewport(0, full - h, w, h);
-    this.cam.aspect = w / h; this.cam.zoom = Math.min(1, w / h); this.cam.updateProjectionMatrix();
+    const { w, h, W, H } = this.view(), key = `${w} ${h} ${W} ${H} ${this.behind}`; if (key === this.sized || !W || !H) return;
+    if (`${W} ${H}` !== this.buffer) { this.buffer = `${W} ${H}`; this.r.setSize(W, H, false); }
+    this.sized = key; Object.assign(this, { w, h, W, H }); this.r.setScissorTest(!this.behind); if (!this.behind) this.r.setScissor(0, Math.max(0, H - h - 16), w, h + 16);   // solid panels: draw nothing under them
+    this.cam.aspect = w / h; this.cam.zoom = Math.min(1, w / h); this.cam.setViewOffset(w, h, 0, 0, W, H);
     if (now) this.frame(); else { this.placeCallouts(); this.draw(); }
   }
   draw() { if (this.queued) return; this.queued = true; requestAnimationFrame(() => this.frame()); }   // renders only when something changed
   frame() {
     this.queued = false;
     if (this.flight) { const k = Math.min(1, (performance.now() - this.flight.start) / this.flight.dur); this.flight.f(k); if (k === 1) this.flight = null; this.draw(); }
-    this.ctl.update(); this.placeCallouts(); this.r.render(this.scene, this.cam);
+    this.ctl.update(); this.settle(); this.placeCallouts(); this.r.render(this.scene, this.cam);
   }
 }

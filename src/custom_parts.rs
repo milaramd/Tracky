@@ -106,6 +106,15 @@ pub fn exists(conn: &Connection, part_id: &str) -> rusqlite::Result<bool> {
     }
 }
 
+pub fn zone(conn: &Connection, part_id: &str) -> rusqlite::Result<Option<String>> {
+    let Some(id) = parse_id(part_id) else {
+        return Ok(None);
+    };
+    conn.prepare_cached("SELECT zone FROM custom_parts WHERE id = ?")?
+        .query_row([id], |row| row.get(0))
+        .optional()
+}
+
 fn load(conn: &Connection, id: i64) -> ApiResult<CustomPart> {
     conn.query_row("SELECT * FROM custom_parts WHERE id = ?", [id], from_row)
         .optional()?

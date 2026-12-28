@@ -12,13 +12,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     app::Shared,
+    catalog::Catalog,
     db::now,
     error::{ApiError, ApiResult},
     events::{self, EventData, EventKind},
     input::{Query, Validate},
     part_index::{Hit, KnownPart, PartIndex},
     parts::{self, PartState, PartStatus},
-    purchases::{self, Purchase, PurchaseData, PurchaseStatus},
+    purchases::{self, Listed, Pick, Purchase, PurchaseData, PurchaseStatus, Totals},
     sheet::{self, Column, Record, RowStatus, Side, Table},
 };
 
@@ -34,8 +35,8 @@ pub async fn export(State(app): State<Shared>) -> ApiResult<Response> {
             let index = PartIndex::build(&tx, &shared.catalog, &states)?;
             let mut csv = String::from("\u{feff}");
             write_row(&mut csv, Column::ALL.iter().map(|c| c.as_str().to_owned()));
-            for purchase in purchases::all(&tx)? {
-                let part_id = purchase.data.part_id.as_deref();
+            for listed in purchases::listed(&tx, &shared.catalog)? {
+                let part_id = listed.purchase.data.part_id.as_deref();
                 let part = part_id.and_then(|id| index.by_id(id));
                 let priority = part_id
                     .and_then(|id| states.get(id))
@@ -43,7 +44,7 @@ pub async fn export(State(app): State<Shared>) -> ApiResult<Response> {
                 let cells = Column::ALL.iter();
                 write_row(
                     &mut csv,
-                    cells.map(|column| cell(*column, &purchase, part, priority)),
+                    cells.map(|column| cell(*column, &listed, part, priority)),
                 );
             }
             Ok(csv)
@@ -59,11 +60,11 @@ pub async fn export(State(app): State<Shared>) -> ApiResult<Response> {
     Ok((headers, csv).into_response())
 }
 
-fn cell(column: Column, purchase: &Purchase, part: Option<&KnownPart>, priority: u8) -> String {
-    let data = &purchase.data;
+fn cell(column: Column, listed: &Listed, part: Option<&KnownPart>, priority: u8) -> String {
+    let data = &listed.purchase.data;
     let text = |value: &Option<String>| value.clone().unwrap_or_default();
     match column {
-        Column::Id => purchase.id.to_string(),
+        Column::Id => listed.purchase.id.to_string(),
         Column::Part => match (&data.name, part) {
             (Some(name), _) => name.clone(),
             (None, Some(part)) => part.name.clone(),
@@ -86,6 +87,13 @@ fn cell(column: Column, purchase: &Purchase, part: Option<&KnownPart>, priority:
         Column::Date => data.bought_on.map(|d| d.to_string()).unwrap_or_default(),
         Column::Priority if priority == 0 => String::new(),
         Column::Priority => priority.to_string(),
+        Column::Category => text(
+            data.category
+                .as_ref()
+                .map_or(&listed.default_category, |_| &data.category),
+        ),
+        Column::Optional => if data.optional { "yes" } else { "no" }.to_owned(),
+        Column::Choice => text(&data.choice),
         Column::Note => data.note.clone(),
     }
 }
@@ -113,6 +121,17 @@ fn write_row(csv: &mut String, cells: impl Iterator<Item = String>) {
 #[derive(Deserialize)]
 pub struct Options {
     dry_run: Option<String>,
+    #[serde(default)]
+    mode: Mode,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Mode {
+    /// What is already there stays as it is.
+    #[default]
+    Add,
+    Update,
 }
 
 #[derive(Serialize)]
@@ -129,6 +148,9 @@ pub struct Report {
 enum Action {
     New,
     Update,
+    /// Already there and left alone.
+    Exists,
+    /// Not usable.
     Skip,
 }
 
@@ -159,6 +181,26 @@ struct Preview {
     #[serde(flatten)]
     data: PurchaseData,
     created_at: Option<String>,
+    default_category: Option<String>,
+    pick: Option<Pick>,
+}
+
+impl Preview {
+    fn new(data: PurchaseData) -> Self {
+        Self {
+            id: None,
+            data,
+            created_at: None,
+            default_category: None,
+            pick: None,
+        }
+    }
+
+    fn stored(&mut self, purchase: Purchase) {
+        self.id = Some(purchase.id);
+        self.data = purchase.data;
+        self.created_at = Some(purchase.created_at);
+    }
 }
 
 #[derive(Serialize)]
@@ -168,14 +210,24 @@ struct PartSummary {
     side: Option<Side>,
 }
 
+impl PartSummary {
+    fn of(part: &KnownPart) -> Self {
+        Self {
+            id: part.id.clone(),
+            name: part.name.clone(),
+            side: part.side,
+        }
+    }
+}
+
 #[derive(Default, Serialize)]
 struct Summary {
     new: usize,
     update: usize,
+    exists: usize,
     skip: usize,
-    to_buy_cents: i64,
-    bought_cents: i64,
-    unpriced: usize,
+    #[serde(flatten)]
+    totals: Totals,
 }
 
 impl Summary {
@@ -183,16 +235,11 @@ impl Summary {
         match row.action {
             Action::New => self.new += 1,
             Action::Update => self.update += 1,
-            Action::Skip => {
-                self.skip += 1;
-                return;
-            }
+            Action::Exists => self.exists += 1,
+            Action::Skip => self.skip += 1,
         }
-        let data = &row.purchase.data;
-        match (data.unit_cents, data.status) {
-            (None, _) => self.unpriced += 1,
-            (Some(cents), PurchaseStatus::ToBuy) => self.to_buy_cents += cents * data.qty,
-            (Some(cents), PurchaseStatus::Bought) => self.bought_cents += cents * data.qty,
+        if matches!(row.action, Action::New | Action::Update) {
+            self.totals.add(&row.purchase.data, row.purchase.pick);
         }
     }
 }
@@ -215,13 +262,25 @@ pub async fn import(
             let tx = conn.transaction()?;
             let states = parts::all(&tx)?;
             let index = PartIndex::build(&tx, &shared.catalog, &states)?;
-            let mut importer = Importer::new(&tx, &table, index, states)?;
+            let mut importer =
+                Importer::new(&tx, &shared.catalog, options.mode, &table, index, states)?;
             let mut rows = Vec::with_capacity(table.records.len());
-            let mut summary = Summary::default();
             for record in &table.records {
-                let row = importer.row(record)?;
-                summary.add(&row);
-                rows.push(row);
+                rows.push(importer.row(record)?);
+            }
+            // Which alternative counts is only known once all rows are in.
+            let listed: HashMap<i64, Listed> = purchases::listed(&tx, &shared.catalog)?
+                .into_iter()
+                .map(|listed| (listed.purchase.id, listed))
+                .collect();
+            let mut summary = Summary::default();
+            for row in &mut rows {
+                let id = row.purchase.id;
+                if let Some(listed) = id.and_then(|id| listed.get(&id)) {
+                    row.purchase.default_category = listed.default_category.clone();
+                    row.purchase.pick = listed.pick;
+                }
+                summary.add(row);
             }
             if !dry_run {
                 tx.commit()?;
@@ -254,6 +313,8 @@ fn key(subject: String, reference: Option<&str>, shop: Option<&str>) -> Key {
 
 struct Importer<'a> {
     conn: &'a Connection,
+    catalog: &'a Catalog,
+    mode: Mode,
     table: &'a Table,
     index: PartIndex,
     states: BTreeMap<String, PartState>,
@@ -270,6 +331,8 @@ struct Importer<'a> {
 impl<'a> Importer<'a> {
     fn new(
         conn: &'a Connection,
+        catalog: &'a Catalog,
+        mode: Mode,
         table: &'a Table,
         index: PartIndex,
         states: BTreeMap<String, PartState>,
@@ -290,21 +353,56 @@ impl<'a> Importer<'a> {
                 by_key.entry(key).or_default().push(*id);
             }
         }
-        let reserved = table
-            .records
-            .iter()
-            .filter_map(|record| sheet::id(table.cell(record, Column::Id)?).ok())
-            .collect();
-        Ok(Self {
+        let mut importer = Self {
             conn,
+            catalog,
+            mode,
             table,
             index,
             states,
             existing,
             by_key,
             taken: HashSet::new(),
-            reserved,
-        })
+            reserved: HashSet::new(),
+        };
+        let records = table.records.iter();
+        importer.reserved = records
+            .filter_map(|record| {
+                let id = sheet::id(table.cell(record, Column::Id)?).ok()?;
+                importer.is_meant(record, id).then_some(id)
+            })
+            .collect();
+        Ok(importer)
+    }
+
+    /// Whether the id of a row stands for the purchase that has it here. When only
+    /// adding, the list may come from another copy of the app, where ids differ.
+    fn is_meant(&self, record: &Record, id: i64) -> bool {
+        let Some(Purchase { data, .. }) = self.existing.get(&id) else {
+            return false;
+        };
+        if self.mode == Mode::Update {
+            return true;
+        }
+        let part_id = data.part_id.as_deref();
+        let part_name = part_id
+            .and_then(|id| self.index.by_id(id))
+            .map(|part| part.name.as_str());
+        let same = |column, ours: Option<&str>| {
+            let theirs = self.table.cell(record, column).map(str::to_lowercase);
+            theirs.is_none() || theirs == ours.map(str::to_lowercase)
+        };
+        same(Column::PartId, part_id)
+            && same(Column::Part, data.name.as_deref().or(part_name))
+            && self.same_brand(record, id)
+    }
+
+    fn same_brand(&self, record: &Record, id: i64) -> bool {
+        let theirs = self.table.cell(record, Column::Brand);
+        match (theirs, &self.existing[&id].data.brand) {
+            (Some(theirs), Some(ours)) => theirs.to_lowercase() == ours.to_lowercase(),
+            _ => true,
+        }
     }
 
     fn row(&mut self, record: &Record) -> ApiResult<RowReport> {
@@ -322,8 +420,9 @@ impl<'a> Importer<'a> {
         let status = parsed(cell(Column::Status), sheet::status, &mut problems);
         let date = parsed(cell(Column::Date), sheet::date, &mut problems);
         let priority = parsed(cell(Column::Priority), sheet::priority, &mut problems);
+        let optional = parsed(cell(Column::Optional), sheet::yes_no, &mut problems);
 
-        let by_id = id.filter(|id| self.existing.contains_key(id));
+        let by_id = id.filter(|id| self.is_meant(record, *id));
         if by_id.is_some_and(|id| !self.taken.insert(id)) {
             problems.push("another row has the same id".into());
         }
@@ -343,16 +442,22 @@ impl<'a> Importer<'a> {
         let matched = by_id.or_else(|| {
             let shop = cell(Column::Shop);
             let part_id = part.map(|part| part.id.as_str());
-            let by_part =
-                part_id.and_then(|id| self.unclaimed(&part_key(id, cell(Column::Ref), shop)));
+            let by_part = part_id
+                .and_then(|id| self.unclaimed(record, &part_key(id, cell(Column::Ref), shop)));
             by_part.or_else(|| {
-                let id = self.unclaimed(&name_key(label?, loose_reference, shop))?;
+                let id = self.unclaimed(record, &name_key(label?, loose_reference, shop))?;
                 let linked = self.existing[&id].data.part_id.as_deref();
                 (linked.is_none() || part_id.is_none() || linked == part_id).then_some(id)
             })
         });
         self.taken.extend(matched);
         let before = matched.map(|id| &self.existing[&id]);
+        if self.mode == Mode::Add
+            && problems.is_empty()
+            && let Some(before) = before
+        {
+            return self.left_alone(record, before, matched_by);
+        }
 
         let mut data = before.map(|b| b.data.clone()).unwrap_or_default();
         if let Some(part) = part {
@@ -377,6 +482,14 @@ impl<'a> Importer<'a> {
         data.qty = qty.unwrap_or(data.qty);
         data.unit_cents = unit_cents.or(data.unit_cents);
         data.note = owned(Column::Note).unwrap_or(data.note);
+        data.optional = optional.unwrap_or(data.optional);
+        data.choice = owned(Column::Choice).or(data.choice);
+        if let Some(category) = cell(Column::Category) {
+            // As with the name: the export fills in the default.
+            let default = purchases::default_category(self.conn, self.catalog, &data)?;
+            let same = default.is_some_and(|d| d.to_lowercase() == category.to_lowercase());
+            data.category = (!same).then(|| category.to_owned());
+        }
         if let Some(RowStatus { status, .. }) = status {
             if data.status == PurchaseStatus::Bought && status == PurchaseStatus::ToBuy {
                 warnings.push("was bought, goes back to the list of things to buy".into());
@@ -400,16 +513,8 @@ impl<'a> Importer<'a> {
             action: Action::Skip,
             problems,
             warnings,
-            purchase: Preview {
-                id: None,
-                data,
-                created_at: None,
-            },
-            part: part.map(|part| PartSummary {
-                id: part.id.clone(),
-                name: part.name.clone(),
-                side: part.side,
-            }),
+            purchase: Preview::new(data),
+            part: part.map(PartSummary::of),
             matched_by,
             part_status: None,
         };
@@ -450,8 +555,33 @@ impl<'a> Importer<'a> {
         if let Some(part_id) = &data.part_id {
             row.part_status = Some(parts::load(self.conn, part_id)?.status);
         }
-        row.purchase.id = Some(purchase.id);
-        row.purchase.created_at = Some(purchase.created_at);
+        row.purchase.stored(purchase);
+        Ok(row)
+    }
+
+    fn left_alone(
+        &self,
+        record: &Record,
+        purchase: &Purchase,
+        matched_by: Option<MatchedBy>,
+    ) -> ApiResult<RowReport> {
+        let part_id = purchase.data.part_id.as_deref();
+        let mut row = RowReport {
+            line: record.line,
+            action: Action::Exists,
+            problems: Vec::new(),
+            warnings: Vec::new(),
+            purchase: Preview::new(PurchaseData::default()),
+            part: part_id
+                .and_then(|id| self.index.by_id(id))
+                .map(PartSummary::of),
+            matched_by,
+            part_status: None,
+        };
+        if let Some(part_id) = part_id {
+            row.part_status = Some(parts::load(self.conn, part_id)?.status);
+        }
+        row.purchase.stored(purchase.clone());
         Ok(row)
     }
 
@@ -484,7 +614,7 @@ impl<'a> Importer<'a> {
             prefer(&mut hits, |hit| {
                 let id = part(hit).id.as_str();
                 let key = part_key(id, cell(Column::Ref), cell(Column::Shop));
-                link == Some(id) || (purchase.is_none() && self.unclaimed(&key).is_some())
+                link == Some(id) || (purchase.is_none() && self.unclaimed(record, &key).is_some())
             });
             prefer(&mut hits, |hit| {
                 self.states.get(&part(hit).id).is_some_and(|state| {
@@ -515,10 +645,13 @@ impl<'a> Importer<'a> {
         None
     }
 
-    fn unclaimed(&self, key: &Key) -> Option<i64> {
+    fn unclaimed(&self, record: &Record, key: &Key) -> Option<i64> {
         let ids = self.by_key.get(key)?.iter();
-        ids.copied()
-            .find(|id| !self.taken.contains(id) && !self.reserved.contains(id))
+        ids.copied().find(|id| {
+            !self.taken.contains(id)
+                && !self.reserved.contains(id)
+                && (self.mode == Mode::Update || self.same_brand(record, *id))
+        })
     }
 
     fn fit(
@@ -557,7 +690,8 @@ impl<'a> Importer<'a> {
 
     fn set_priority(&self, part_id: &str, priority: u8) -> rusqlite::Result<()> {
         let mut state = parts::load(self.conn, part_id)?;
-        if state.priority != priority {
+        let keep = self.mode == Mode::Add && state.priority != 0;
+        if state.priority != priority && !keep {
             state.priority = priority;
             state.updated_at = now();
             parts::store(self.conn, part_id, &state)?;

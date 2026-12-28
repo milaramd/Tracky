@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use axum::{Json, extract::State, http::StatusCode};
 use chrono::{Local, NaiveDate};
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
@@ -5,6 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     app::Shared,
+    catalog::Catalog,
+    custom_parts,
     db::{now, text_enum},
     error::{ApiError, ApiResult},
     input::{self, Body, Path, Validate},
@@ -22,6 +26,14 @@ text_enum!(PurchaseKind {
 text_enum!(PurchaseStatus {
     ToBuy = "to_buy",
     Bought = "bought",
+});
+
+// Of purchases with the same `choice` only one is needed. The cheapest counts for all of
+// them in the totals, until one is bought and the rest is not needed any more.
+text_enum!(Pick {
+    Counted = "counted",
+    Other = "other",
+    NotNeeded = "not_needed",
 });
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -42,6 +54,12 @@ pub struct PurchaseData {
     #[serde(deserialize_with = "input::blank_date")]
     pub bought_on: Option<NaiveDate>,
     pub note: String,
+    /// `None` leaves it to `default_category`.
+    pub category: Option<String>,
+    /// Nice to have: counted apart, and no reason to put its part on the work list.
+    pub optional: bool,
+    /// Purchases with the same text are alternatives.
+    pub choice: Option<String>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -50,6 +68,52 @@ pub struct Purchase {
     #[serde(flatten)]
     pub data: PurchaseData,
     pub created_at: String,
+}
+
+/// A purchase with what the catalogue and the other purchases say about it.
+#[derive(Clone, Serialize)]
+pub struct Listed {
+    #[serde(flatten)]
+    pub purchase: Purchase,
+    pub default_category: Option<String>,
+    /// `None` without alternatives and for what has been bought.
+    pub pick: Option<Pick>,
+}
+
+/// Money and how many prices are missing, with alternatives counted once.
+#[derive(Default, Serialize)]
+pub struct Totals {
+    to_buy_cents: i64,
+    optional_cents: i64,
+    bought_cents: i64,
+    unpriced: usize,
+}
+
+impl Totals {
+    pub fn add(&mut self, data: &PurchaseData, pick: Option<Pick>) {
+        if matches!(pick, Some(Pick::Other | Pick::NotNeeded)) {
+            return;
+        }
+        let Some(cents) = data.total() else {
+            self.unpriced += 1;
+            return;
+        };
+        match (data.status, data.optional) {
+            (PurchaseStatus::Bought, _) => self.bought_cents += cents,
+            (PurchaseStatus::ToBuy, true) => self.optional_cents += cents,
+            (PurchaseStatus::ToBuy, false) => self.to_buy_cents += cents,
+        }
+    }
+}
+
+impl PurchaseData {
+    fn total(&self) -> Option<i64> {
+        self.unit_cents.map(|cents| cents * self.qty)
+    }
+
+    fn wish(&self) -> bool {
+        self.optional && self.status == PurchaseStatus::ToBuy
+    }
 }
 
 impl Default for PurchaseData {
@@ -67,6 +131,9 @@ impl Default for PurchaseData {
             status: PurchaseStatus::ToBuy,
             bought_on: None,
             note: String::new(),
+            category: None,
+            optional: false,
+            choice: None,
         }
     }
 }
@@ -93,7 +160,9 @@ impl Validate for PurchaseData {
             self.bought_on = None;
         }
         input::optional_date("bought_on", self.bought_on)?;
-        input::text("note", &mut self.note, 4000)
+        input::text("note", &mut self.note, 4000)?;
+        input::optional_text("category", &mut self.category, 60)?;
+        input::optional_text("choice", &mut self.choice, 100)
     }
 }
 
@@ -121,6 +190,9 @@ fn from_row(row: &Row) -> rusqlite::Result<Purchase> {
             status: row.get("status")?,
             bought_on: row.get("bought_on")?,
             note: row.get("note")?,
+            category: row.get("category")?,
+            optional: row.get("optional")?,
+            choice: row.get("choice")?,
         },
         created_at: row.get("created_at")?,
     })
@@ -131,6 +203,94 @@ pub fn all(conn: &Connection) -> rusqlite::Result<Vec<Purchase>> {
     conn.prepare("SELECT * FROM purchases ORDER BY created_at DESC, id DESC")?
         .query_map([], from_row)?
         .collect()
+}
+
+pub fn listed(conn: &Connection, catalog: &Catalog) -> rusqlite::Result<Vec<Listed>> {
+    let purchases = all(conn)?;
+    let picks = picks(&purchases);
+    purchases
+        .into_iter()
+        .map(|purchase| {
+            Ok(Listed {
+                default_category: default_category(conn, catalog, &purchase.data)?,
+                pick: picks.get(&purchase.id).copied(),
+                purchase,
+            })
+        })
+        .collect()
+}
+
+fn listed_one(conn: &Connection, catalog: &Catalog, id: i64) -> ApiResult<Listed> {
+    let mut list = listed(conn, catalog)?.into_iter();
+    list.find(|listed| listed.purchase.id == id)
+        .ok_or_else(|| ApiError::not_found("no such purchase"))
+}
+
+pub fn default_category(
+    conn: &Connection,
+    catalog: &Catalog,
+    data: &PurchaseData,
+) -> rusqlite::Result<Option<String>> {
+    if let Some(part_id) = &data.part_id
+        && let Some(category) = part_category(conn, catalog, part_id)?
+    {
+        return Ok(Some(category));
+    }
+    let category = match data.kind {
+        PurchaseKind::Fluid | PurchaseKind::Labour => Some("Service"),
+        PurchaseKind::Shipping => Some("Shipping"),
+        PurchaseKind::Part | PurchaseKind::Other => None,
+    };
+    Ok(category.map(str::to_owned))
+}
+
+/// Custom parts belong with the catalogue parts of their zone.
+pub fn part_category(
+    conn: &Connection,
+    catalog: &Catalog,
+    part_id: &str,
+) -> rusqlite::Result<Option<String>> {
+    let category = match catalog.shopping_category(part_id) {
+        Some(category) => Some(category),
+        None => custom_parts::zone(conn, part_id)?
+            .and_then(|zone| catalog.shopping_category_of_zone(&zone)),
+    };
+    Ok(category.map(str::to_owned))
+}
+
+fn picks(purchases: &[Purchase]) -> HashMap<i64, Pick> {
+    let mut groups: HashMap<String, Vec<&Purchase>> = HashMap::new();
+    for purchase in purchases {
+        if let Some(choice) = &purchase.data.choice {
+            let group = groups.entry(choice.to_lowercase()).or_default();
+            group.push(purchase);
+        }
+    }
+    let mut picks = HashMap::new();
+    for group in groups.values() {
+        let (open, bought): (Vec<&Purchase>, Vec<_>) = group
+            .iter()
+            .copied()
+            .partition(|purchase| purchase.data.status == PurchaseStatus::ToBuy);
+        let cheapest = open
+            .iter()
+            .min_by_key(|purchase| {
+                let total = purchase.data.total();
+                (total.is_none(), total, purchase.id)
+            })
+            .map(|purchase| purchase.id);
+        for purchase in open {
+            let pick = if !bought.is_empty() {
+                Pick::NotNeeded
+            } else if cheapest == Some(purchase.id) {
+                Pick::Counted
+            } else {
+                Pick::Other
+            };
+            picks.insert(purchase.id, pick);
+        }
+    }
+    picks
 }
 
 fn load(conn: &Connection, id: i64) -> ApiResult<Purchase> {
@@ -148,10 +308,10 @@ fn write(
     conn.execute(
         "INSERT OR REPLACE INTO purchases
             (id, part_id, name, kind, brand, ref, shop, url, qty, unit_cents,
-             status, bought_on, note, created_at)
+             status, bought_on, note, category, optional, choice, created_at)
          VALUES
             (:id, :part_id, :name, :kind, :brand, :ref, :shop, :url, :qty, :unit_cents,
-             :status, :bought_on, :note, :created_at)",
+             :status, :bought_on, :note, :category, :optional, :choice, :created_at)",
         named_params! {
             ":id": id,
             ":part_id": data.part_id,
@@ -166,6 +326,9 @@ fn write(
             ":status": data.status,
             ":bought_on": data.bought_on,
             ":note": data.note,
+            ":category": data.category,
+            ":optional": data.optional,
+            ":choice": data.choice,
             ":created_at": created_at,
         },
     )?;
@@ -192,13 +355,17 @@ pub fn store(conn: &Connection, purchase: &Purchase) -> rusqlite::Result<()> {
 }
 
 /// Moves the linked part along when a purchase is new or changed status or part.
+/// A wish does so once it is bought or no longer optional.
 pub fn follow(
     conn: &Connection,
     before: Option<&PurchaseData>,
     after: &PurchaseData,
 ) -> rusqlite::Result<()> {
-    let unchanged = before.is_some_and(|b| b.status == after.status && b.part_id == after.part_id);
-    let Some(part_id) = after.part_id.as_deref().filter(|_| !unchanged) else {
+    let unchanged = before.is_some_and(|b| {
+        b.status == after.status && b.part_id == after.part_id && b.wish() == after.wish()
+    });
+    let moves = !unchanged && !after.wish();
+    let Some(part_id) = after.part_id.as_deref().filter(|_| moves) else {
         return Ok(());
     };
     use PartStatus::{None, Ok as Fine, Ordered, Todo, Watch};
@@ -220,14 +387,20 @@ pub fn unlink(conn: &Connection, part_id: &str, part_name: &str) -> rusqlite::Re
     .map(drop)
 }
 
-pub async fn list(State(app): State<Shared>) -> ApiResult<Json<Vec<Purchase>>> {
-    app.db.call(|conn| Ok(Json(all(conn)?))).await
+pub async fn list(State(app): State<Shared>) -> ApiResult<Json<Vec<Listed>>> {
+    let shared = app.clone();
+    app.db
+        .call(move |conn| {
+            let tx = conn.transaction()?;
+            Ok(Json(listed(&tx, &shared.catalog)?))
+        })
+        .await
 }
 
 pub async fn create(
     State(app): State<Shared>,
     Body(body): Body,
-) -> ApiResult<(StatusCode, Json<Purchase>)> {
+) -> ApiResult<(StatusCode, Json<Listed>)> {
     let dated = body.contains_key("bought_on");
     let mut data: PurchaseData = input::parse(body)?;
     if data.status == PurchaseStatus::Bought && !dated {
@@ -242,8 +415,9 @@ pub async fn create(
             }
             let purchase = insert(&tx, data)?;
             follow(&tx, None, &purchase.data)?;
+            let listed = listed_one(&tx, &shared.catalog, purchase.id)?;
             tx.commit()?;
-            Ok((StatusCode::CREATED, Json(purchase)))
+            Ok((StatusCode::CREATED, Json(listed)))
         })
         .await
 }
@@ -252,7 +426,7 @@ pub async fn update(
     State(app): State<Shared>,
     Path(id): Path<i64>,
     Body(patch): Body,
-) -> ApiResult<Json<Purchase>> {
+) -> ApiResult<Json<Listed>> {
     let dated = patch.contains_key("bought_on");
     let shared = app.clone();
     app.db
@@ -275,8 +449,9 @@ pub async fn update(
             };
             store(&tx, &purchase)?;
             follow(&tx, Some(&before.data), &purchase.data)?;
+            let listed = listed_one(&tx, &shared.catalog, id)?;
             tx.commit()?;
-            Ok(Json(purchase))
+            Ok(Json(listed))
         })
         .await
 }

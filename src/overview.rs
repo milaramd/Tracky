@@ -9,10 +9,12 @@ use crate::{
     custom_parts::{self, CustomPart},
     error::ApiResult,
     input::Object,
+    look::{self, Look},
     parts::{self, PartState, PartStatus},
     photos::{self, Photo},
     pins::{self, Pin, PinStatus},
-    purchases::{self, Purchase},
+    purchases::{self, Listed},
+    shopping_view::{self, ShoppingView},
 };
 
 /// Everything the frontend needs besides the catalogue and the event log.
@@ -23,7 +25,11 @@ pub struct Overview {
     custom_parts: Vec<CustomPart>,
     pins: Vec<Pin>,
     photos: Vec<Photo>,
-    purchases: Vec<Purchase>,
+    purchases: Vec<Listed>,
+    /// Shopping category of every part with a state.
+    part_categories: BTreeMap<String, String>,
+    shopping_view: ShoppingView,
+    look: Option<Look>,
     /// Parts per status, plus `parts`, `pins_open`, `photos` and `events` totals.
     counts: BTreeMap<&'static str, usize>,
     version: &'static str,
@@ -62,13 +68,23 @@ pub async fn get(State(app): State<Shared>) -> ApiResult<Json<Overview>> {
             counts.insert("photos", photos.len());
             counts.insert("events", events as usize);
 
+            let mut part_categories = BTreeMap::new();
+            for part_id in parts.keys() {
+                if let Some(category) = purchases::part_category(&tx, &shared.catalog, part_id)? {
+                    part_categories.insert(part_id.clone(), category);
+                }
+            }
+
             Ok(Json(Overview {
                 car: car::load(&tx)?,
                 parts,
                 custom_parts,
                 pins,
                 photos,
-                purchases: purchases::all(&tx)?,
+                purchases: purchases::listed(&tx, &shared.catalog)?,
+                part_categories,
+                shopping_view: shopping_view::load(&tx)?,
+                look: look::load(&tx)?,
                 counts,
                 version: env!("CARGO_PKG_VERSION"),
             }))

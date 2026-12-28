@@ -6,7 +6,7 @@ export class Sheet {
     this.stage = stage; this.body = document.body; this.side = side; this.body.dataset.sheet = 'half';
     this.phone = matchMedia('(max-width: 860px)'); this.calm = matchMedia('(prefers-reduced-motion: reduce)');
     for (const el of handles) this.bind(el);
-    this.phone.addEventListener('change', () => this.settle());
+    addEventListener('resize', () => { if (!this.moving) this.settle(); }); this.settle();
   }
   get stop() { return this.body.dataset.sheet; }
   /** Height of a stop in px, the same values as in style.css */
@@ -35,9 +35,11 @@ export class Sheet {
     };
     this.raf = requestAnimationFrame(step);
   }
-  start(h) { cancelAnimationFrame(this.raf); if (!this.moving) { this.moving = true; this.stage.stretch = innerHeight; } this.set(h); }
-  set(h) { this.h = h; this.body.style.setProperty('--sheet', `${h.toFixed(1)}px`); this.stage.resize(true); }
-  settle() { cancelAnimationFrame(this.raf); this.moving = false; this.body.style.removeProperty('--sheet'); this.stage.stretch = 0; this.stage.resize(true); }
+  start(h) { cancelAnimationFrame(this.raf); this.moving = true; this.set(h); }
+  set(h) { this.h = h; this.body.style.setProperty('--sheet', `${h.toFixed(1)}px`); this.stage.inset.bottom = h; this.stage.resize(true); }
+  settle() { cancelAnimationFrame(this.raf); this.moving = false; this.body.style.removeProperty('--sheet'); this.place(); this.stage.resize(true); }
+  /** Tells the 3D view which part of the window the panel covers. */
+  place() { const phone = this.phone.matches; this.stage.inset = phone ? { right: 0, bottom: this.height(this.stop) } : { right: this.side.offsetWidth, bottom: 0 }; }
 
   bind(el) {
     let g = null;

@@ -21,8 +21,15 @@ void main(){ vec3 c = texture2D(pano, vUv).rgb; float m = max(c.r, max(c.g, c.b)
   for (int i = 0; i < n; i++) { float k = dot(d, lampDir[i].xyz), r = lampDir[i].w; c += lampCol[i].rgb * smoothstep(cos(r * 1.6), cos(r * .7), k); }
   gl_FragColor = vec4(c, 1.); }`;
 
+// the photo studio when no place is chosen: one long soft light above, a strip along each side, a bright horizon at the ends
+export const studio = `varying vec2 vUv; float box(vec2 p, vec2 c, vec2 s, float f){ vec2 d = abs(p - c) - s; return smoothstep(f, 0., max(d.x, d.y)); }
+void main(){ float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(-sin(a) * cos(e), sin(e), cos(a) * cos(e));
+  vec3 c = mix(vec3(.16, .165, .175), vec3(.30, .31, .33), smoothstep(-.5, .5, d.y)); c += vec3(.35) * exp(-pow(d.y * 9., 2.));
+  if (d.y > .05) { vec2 p = d.xz / d.y; c += vec3(5.2, 5.3, 5.5) * box(p, vec2(0.), vec2(.42, 1.9), .10); c += vec3(3.4, 3.5, 3.8) * (box(p, vec2(2.7, 0.), vec2(.28, 3.2), .12) + box(p, vec2(-2.7, 0.), vec2(.28, 3.2), .12)); }
+  gl_FragColor = vec4(c, 1.); }`;
+
 export class Places {
-  constructor(renderer, scene) { this.r = renderer; this.scene = scene; this.pm = new T.PMREMGenerator(renderer); this.load = new T.GLTFLoader(); this.tex = new T.TextureLoader(); }
+  constructor(renderer) { this.r = renderer; this.pm = new T.PMREMGenerator(renderer); this.load = new T.GLTFLoader(); this.tex = new T.TextureLoader(); }
 
   /** info: contents of place.json, base: folder url */
   async open(info, base, shade) {
@@ -37,13 +44,16 @@ export class Places {
     return { info, group, mats: [mat, sky.material], pano, sun, env: this.light(info, pano) };
   }
   light(info, pano) {
-    const L = info.lights ?? [], rt = new T.WebGLRenderTarget(2048, 1024, { type: T.HalfFloatType, magFilter: T.LinearFilter, minFilter: T.LinearFilter, depthBuffer: false });
-    const v4 = f => ({ value: Array.from({ length: 12 }, (_, i) => L[i] ? f(L[i]) : new T.Vector4()) });
-    const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ toneMapped: false, depthTest: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: ENV_FRAG,
-      uniforms: { pano: { value: pano }, gain: { value: info.gain ?? 1 }, n: { value: Math.min(12, L.length) },
-        lampDir: v4(l => new T.Vector4(...new T.Vector3(...l.dir).normalize().toArray(), l.size * Math.PI / 180)), lampCol: v4(l => new T.Vector4(...l.color.map(c => c * l.power), 0)) } }));
-    q.frustumCulled = false; const was = this.r.getRenderTarget(), s = new T.Scene(); s.add(q); this.r.setRenderTarget(rt); this.r.render(s, new T.Camera()); this.r.setRenderTarget(was);
-    rt.texture.mapping = T.EquirectangularReflectionMapping; const env = this.pm.fromEquirectangular(rt.texture); rt.dispose(); q.geometry.dispose(); q.material.dispose(); return env;
+    const L = info.lights ?? [], v4 = f => ({ value: Array.from({ length: 12 }, (_, i) => L[i] ? f(L[i]) : new T.Vector4()) });
+    return this.fromShader(ENV_FRAG, { pano: { value: pano }, gain: { value: info.gain ?? 1 }, n: { value: Math.min(12, L.length) },
+      lampDir: v4(l => new T.Vector4(...new T.Vector3(...l.dir).normalize().toArray(), l.size * Math.PI / 180)), lampCol: v4(l => new T.Vector4(...l.color.map(c => c * l.power), 0)) });
+  }
+  /** Draws surroundings with a shader and prepares them for reflections, mirror sharp up to 512 px per side of the cube. */
+  fromShader(fragmentShader, uniforms = {}) {
+    const rt = new T.WebGLRenderTarget(2048, 1024, { type: T.HalfFloatType, magFilter: T.LinearFilter, minFilter: T.LinearFilter, depthBuffer: false });
+    const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ toneMapped: false, depthTest: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader, uniforms }));
+    q.frustumCulled = false; const was = this.r.getRenderTarget(), test = this.r.getScissorTest(), s = new T.Scene(); s.add(q); this.r.setScissorTest(false); this.r.setRenderTarget(rt); this.r.render(s, new T.Camera()); this.r.setRenderTarget(was);
+    rt.texture.mapping = T.EquirectangularReflectionMapping; const env = this.pm.fromEquirectangular(rt.texture); this.r.setScissorTest(test); rt.dispose(); q.geometry.dispose(); q.material.dispose(); return env;
   }
   close(p) { p.group.removeFromParent(); p.sun.removeFromParent(); p.group.traverse(o => o.geometry?.dispose()); p.mats.forEach(m => m.dispose()); p.pano.dispose(); p.env.dispose(); }
 }

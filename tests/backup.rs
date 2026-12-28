@@ -35,7 +35,8 @@ async fn filled() -> TestApp {
     .ok();
     app.post(
         "/api/purchases",
-        json!({"part_id": "31-arm/2", "status": "bought", "bought_on": null, "unit_cents": 4550}),
+        json!({"part_id": "31-arm/2", "status": "bought", "bought_on": null, "unit_cents": 4550,
+               "category": "Upgrades", "optional": true, "choice": "Arms"}),
     )
     .await
     .ok();
@@ -248,9 +249,28 @@ async fn old_backups_are_converted() {
         .fails(StatusCode::BAD_REQUEST);
 
     let mut newer = manifest();
-    newer["version"] = json!(3);
+    newer["version"] = json!(4);
     let archive = zip(&[("backup.json", newer.to_string().as_bytes())]);
     app.import(IMPORT, archive)
         .await
         .fails(StatusCode::BAD_REQUEST);
+}
+
+/// Version 2 had purchases, but nothing to sort them by.
+#[tokio::test]
+async fn backups_without_categories_are_read() {
+    let app = filled().await;
+    let mut old = manifest();
+    old["version"] = json!(2);
+    old["purchases"] = json!([{"id": 3, "part_id": PART, "name": null, "kind": "part", "qty": 2,
+        "unit_cents": 1000, "status": "to_buy", "note": "", "created_at": "2026-12-01T00:00:00Z"}]);
+    let archive = zip(&[("backup.json", old.to_string().as_bytes())]);
+    app.import(IMPORT, archive).await.ok();
+    let purchases = app.get("/api/purchases").await.ok();
+    assert_eq!(purchases.as_array().unwrap().len(), 1);
+    assert_eq!(purchases[0]["id"], 3);
+    assert_eq!(purchases[0]["category"], Value::Null);
+    assert_eq!(purchases[0]["default_category"], "Suspension");
+    assert_eq!(purchases[0]["optional"], false);
+    assert_eq!(purchases[0]["choice"], Value::Null);
 }
