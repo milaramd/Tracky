@@ -20,7 +20,7 @@ class App {
       this.nodes = models.nodes;
       this.panel.show({ name: 'work' }); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
-      await this.skin.start(store.state.look); this.sync(true); await this.tune.start(store.state.tune); this.press(); $('loading').remove();
+      await this.skin.start(store.state.look); this.sync(true); $('loading').remove(); await this.tune.start(store.state.tune); this.press();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
     this.route(); addEventListener('hashchange', () => this.route());
   }
