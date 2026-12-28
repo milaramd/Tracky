@@ -1,0 +1,31 @@
+{
+ "id": "wheel-m-double-18",
+ "slot": "wheels",
+ "family": "m-double",
+ "name": "M3-type twin spokes 18\"",
+ "inch": 18,
+ "width": 8,
+ "et": 47,
+ "tyre": "225/40 R18",
+ "colours": [
+  "graphite",
+  "silver",
+  "black"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Widths for the normal body, not the M3.",
+ "triangles": 14048,
+ "rear": {
+  "width": 8.5,
+  "et": 50,
+  "tyre": "255/35 R18",
+  "file": "wheel-m-double-18-rear",
+  "triangles": 14048
+ }
+}

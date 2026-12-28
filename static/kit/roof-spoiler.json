@@ -1,0 +1,8 @@
+{
+ "id": "roof-spoiler",
+ "slot": "roof",
+ "name": "Spoiler above the rear window",
+ "replaces": [],
+ "note": "Glued on",
+ "triangles": 3312
+}

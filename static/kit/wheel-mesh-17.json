@@ -1,0 +1,34 @@
+{
+ "id": "wheel-mesh-17",
+ "slot": "wheels",
+ "family": "mesh",
+ "name": "Cross-spoke, two-piece 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "gold",
+  "graphite",
+  "black",
+  "white",
+  "bronze"
+ ],
+ "lip": true,
+ "factory": false,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 14902,
+ "rear": {
+  "width": 9,
+  "et": 42,
+  "tyre": "255/40 R17",
+  "file": "wheel-mesh-17-rear",
+  "triangles": 14902
+ }
+}

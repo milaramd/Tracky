@@ -165,10 +165,10 @@ def barrel(M, z, ring, xb, r_from=None, lip='rim', inner='rim', step=None, n=96,
     """ring: (r, x) where the front face ends. xb: back of the disc there. dish: extra points between ring and edge for deep lips"""
     S, F, W, X = z.S, z.F, z.W, z.X
     pts = [ring] + (dish or [(S + 1.5, ring[1] + .35 * (X - ring[1]), 9)]) + [(F - 4.2, X - 1.0, 3.5), (F, X - 1.2, 2.6), (F + .1, W + 1, 0), (S + 4.5, W - .5, 0), (S + .3, W - 5)]
-    lathe(M, 'wheel__rim', lip, fillet(pts), n if lip == 'rim' else 80)
+    lathe(M, 'wheel__rim', lip, fillet(pts), n if lip == 'rim' else 64)
     out = np.array([(S + .3, W - 5), (S, W - 22), (S - 17, W - 32), (S - 17, W - 66), (S - 1, W - 82), (S, -W + 5), (S + 4.5, -W + .5), (F, -W - 1), (F, -X + 1.2), (F - 4, -X + 1)]); lathe(M, 'wheel__rim', inner, out, 36)   # under the tyre
     r0 = (r_from or z.rw) - 1.5; xr = xb + 4; well = S - 21.5; x1 = min(xr - 16, W - 30); far = min(x1 - 36, W - 72)
-    ins = [(F - 4, -X + 1), (S + 3, -X + 4, 5), (S - 6, -X + 14, 8), (S - 8.5, far - 14, 10), (well, far, 10), (well, x1, 10), (r0, xr, 4), (r0 + 6, xr + 3)]; lathe(M, 'wheel__rim', inner, fillet(ins, 2, .75), 64)
+    ins = [(F - 4, -X + 1), (S + 3, -X + 4, 5), (S - 6, -X + 14, 8), (S - 8.5, far - 14, 10), (well, far, 10), (well, x1, 10), (r0, xr, 4), (r0 + 6, xr + 3)]; lathe(M, 'wheel__rim', inner, fillet(ins, 2, .75), 56)
 def bolts(M, xs, a0=math.pi / 2, node='wheel__bolts', mat='steelbolt', lug=False):
     """five wheel bolts, 17 mm hexagon with a domed end and a cone seat"""
     for k in range(5):
@@ -181,13 +181,18 @@ def bolts(M, xs, a0=math.pi / 2, node='wheel__bolts', mat='steelbolt', lug=False
         dir_ = np.array([[*ang(a[0] + i * TAU / 12), 0] for i in range(12)]); i = np.arange(12); q1 = np.c_[c + 7. * dir_[:, :2], np.full(12, h)]; q2 = np.c_[c + 5.4 * dir_[:, :2], np.full(12, h)]; q3 = np.c_[c + 5. * dir_[:, :2], np.full(12, h - 1.4)]; n1 = unit(dir_ * .5 + [0, 0, .9]); up = np.tile([0, 0, 1.], (12, 1))
         M.add(node, mat, np.r_[ch, q1], np.r_[n1, n1], strip(i, i + 12)); M.add(node, mat, np.r_[q1, q2, q2, q3, [[*c, h - 1.4]]], np.r_[up, up, -dir_, up, up[:1]], np.r_[strip(i, i + 12), strip(i + 24, i + 36), np.c_[i + 36, np.roll(i, -1) + 36, np.full(12, 48)]])
 def seats(xs, r=13.6, a0=math.pi / 2): return [(disc(r, PCD * ang(a0 + k * TAU / 5)), xs, 1.6) for k in range(5)]
-def cap(M, x, r=34.2, kind='dome', ring='rim', centre='trim', bore_to=None):
-    if kind == 'dome': lathe(M, 'wheel__cap', ring, fillet([(r + .6, x - 9), (r + .4, x - .6, 1.6), (r - 3.6, x + 1.2, 1.4), (r - 4.4, x + .2, .5), (r - 4.6, x - .6)], 1, .9), 32); q = np.linspace(r - 4.4, .01, 4); lathe(M, 'wheel__cap', centre, np.c_[q, x + .2 + 1.6 * (1 - (q / (r - 4.4)) ** 2)], 32)
-    if kind == 'cup': lathe(M, 'wheel__cap', ring, fillet([(r + .4, x - 9), (r + .2, x + 8, 2.4), (r - 4, x + 10, 2), (r - 9, x + 6.5, 3), (.01, x + 6.8)], 1, .9), 32)
+def cap(M, x, r=34.2, kind='dome', ring='rim', centre='rim-dark', bore_to=None):
+    """centre cap without a logo. dome: clipped-in cap, bright ring, arched middle; cup: deep motorsport cap with a turned hollow; hex: central nut look"""
+    L = lambda m, q: lathe(M, 'wheel__cap', m, fillet(q, 1, .9), 28)
+    def arch(m, r1, x0, h, k=5): q = np.linspace(r1, .01, k); lathe(M, 'wheel__cap', m, np.c_[q, x0 + h * (1 - (q / r1) ** 2)], 28)
+    if kind == 'dome':
+        L(ring, [(r + .6, x - 9), (r + .4, x - .4, 1.6), (r - 3.4, x + 1.6, 1.4), (r - 4.6, x - .8)]); L('chrome', [(r - 4.6, x - .8), (r - 4.8, x + 2.2, .8), (r - 7.4, x + 2.6, .8), (r - 8, x + .9)]); arch(centre, r - 8, x + .9, 4.6)
+    if kind == 'cup':
+        L(ring, [(r + .4, x - 9), (r + .2, x + 8, 2.4), (r - 5, x + 11, 2.5), (r - 9, x + 9.5, 1.5), (r - 11, x + 5.5, 1)]); L('chrome', [(r - 11, x + 5.5), (r - 11.2, x + 7.2, .6), (r - 13, x + 7.2, .6), (r - 13.4, x + 6)]); arch(centre, r - 13.4, x + 6, 3.4, 4)
     if kind == 'hex':
         lathe(M, 'wheel__cap', ring, fillet([(r + 1, x - 9), (r + .6, x + 3, 2), (r - 3, x + 5, 1.5), (r - 5, x + 4)], 1, .9), 32); a = np.arange(6) * TAU / 6 + TAU / 12; i = np.arange(6); R1 = r - 5
         for k in range(6): d = ang(a[k] + TAU / 12); A, B = R1 * ang(a[k]), R1 * ang(a[k] + TAU / 6); M.add('wheel__cap', ring, [[*A, x + 3], [*B, x + 3], [*B, x + 12], [*A, x + 12]], [[*d, 0]] * 4, [(0, 1, 2), (0, 2, 3)]); M.add('wheel__cap', ring, [[*A, x + 12], [*B, x + 12], [*(B * .93), x + 14], [*(A * .93), x + 14]], [unit(np.array([*d, 1.]))] * 4, [(0, 1, 2), (0, 2, 3)])
-        H = np.c_[.93 * R1 * np.c_[np.cos(a), np.sin(a)], np.full(6, x + 14)]; q = R1 * .62; m = 36; b = np.arange(m) * TAU / m; I = np.c_[q * np.c_[np.cos(b), np.sin(b)], np.full(m, x + 14)]; V, T, _ = cdt(np.r_[H[:, :2], I[:, :2]], [np.arange(6), np.arange(6, 6 + m)], lambda c: np.hypot(*c.T) > q * .99); M.add('wheel__cap', ring, np.c_[V, np.full(len(V), x + 14)], [[0, 0, 1]] * len(V), T); lathe(M, 'wheel__cap', centre, [(q, x + 14), (q - .8, x + 12.4), (.01, x + 12.8)], 36)
+        H = np.c_[.93 * R1 * np.c_[np.cos(a), np.sin(a)], np.full(6, x + 14)]; q = R1 * .62; m = 36; b = np.arange(m) * TAU / m; I = np.c_[q * np.c_[np.cos(b), np.sin(b)], np.full(m, x + 14)]; V, T, _ = cdt(np.r_[H[:, :2], I[:, :2]], [np.arange(6), np.arange(6, 6 + m)], lambda c: np.hypot(*c.T) > q * .99); M.add('wheel__cap', ring, np.c_[V, np.full(len(V), x + 14)], [[0, 0, 1]] * len(V), T); lathe(M, 'wheel__cap', 'chrome', fillet([(q, x + 14), (q - .6, x + 12, .3), (q - 1.8, x + 13, .6), (q - 2.4, x + 12)], 1, .9), 36); arch(centre, q - 2.4, x + 12, 3, 4)
 def valve(M, r, x, a, tilt=.35):
     """rubber valve with cap, leaning outwards"""
     k = Mesh(); lathe(k, 'v', 'trim', fillet([(5.6, -6), (5.4, 2, 1), (3.9, 5, 1), (3.6, 22, .6), (2.9, 23)], 1, .9), 8); lathe(k, 'v', 'chrome', fillet([(3.3, 22), (3.9, 23, .4), (3.9, 31, 1.2), (.01, 31.4)], 1, .9), 8); c, s = math.cos(tilt), math.sin(tilt); d = ang(a); t = np.array([-d[1], d[0]]); R3 = np.array([[*(d * c), s], [*t, 0], [*(-d * s), c]])

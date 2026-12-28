@@ -1,0 +1,32 @@
+{
+ "id": "wheel-ten-18",
+ "slot": "wheels",
+ "family": "ten",
+ "name": "Thin ten-spoke 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "graphite",
+  "silver",
+  "black",
+  "bronze"
+ ],
+ "lip": false,
+ "factory": false,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 14320,
+ "rear": {
+  "width": 9,
+  "et": 42,
+  "tyre": "255/35 R18",
+  "file": "wheel-ten-18-rear",
+  "triangles": 14320
+ }
+}

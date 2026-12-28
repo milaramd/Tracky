@@ -1,0 +1,13 @@
+{
+ "id": "mirrors-m3",
+ "slot": "mirrors",
+ "name": "M3 style mirrors",
+ "replaces": [
+  "mirror-l__housing",
+  "mirror-l__glass",
+  "mirror-r__housing",
+  "mirror-r__glass"
+ ],
+ "note": "Two arms",
+ "triangles": 9208
+}

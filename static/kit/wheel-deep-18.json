@@ -1,0 +1,33 @@
+{
+ "id": "wheel-deep-18",
+ "slot": "wheels",
+ "family": "deep",
+ "name": "Deep-dish five-spoke 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "black",
+  "gold",
+  "graphite",
+  "white"
+ ],
+ "lip": true,
+ "factory": false,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Rear arches need rolling, and camber.",
+ "triangles": 13896,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-deep-18-rear",
+  "triangles": 13896
+ }
+}

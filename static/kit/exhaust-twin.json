@@ -1,0 +1,10 @@
+{
+ "id": "exhaust-twin",
+ "slot": "exhaust",
+ "name": "Twin sport tips",
+ "replaces": [
+  "exhaust-rear__tips"
+ ],
+ "note": "For the original or M-Tech style rear bumper",
+ "triangles": 1512
+}

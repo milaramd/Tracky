@@ -1,0 +1,9 @@
+{
+ "id": "front-lip-m3",
+ "slot": "lip",
+ "name": "Splitter, M3 style bumper",
+ "replaces": [],
+ "note": "Sits under the M3 style bumper",
+ "needs": "front-m3",
+ "triangles": 4085
+}

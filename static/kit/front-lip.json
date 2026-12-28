@@ -1,0 +1,9 @@
+{
+ "id": "front-lip",
+ "slot": "lip",
+ "name": "Splitter, original bumper",
+ "replaces": [],
+ "note": "Sits under the original bumper",
+ "needs": null,
+ "triangles": 4086
+}

@@ -1,0 +1,10 @@
+{
+ "id": "grille-black",
+ "slot": "grille",
+ "name": "Black kidneys",
+ "replaces": [
+  "grille"
+ ],
+ "note": "",
+ "triangles": 2524
+}

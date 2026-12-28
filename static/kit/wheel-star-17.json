@@ -1,0 +1,31 @@
+{
+ "id": "wheel-star-17",
+ "slot": "wheels",
+ "family": "star",
+ "name": "M-package star 17\"",
+ "inch": 17,
+ "width": 7.5,
+ "et": 41,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "graphite",
+  "black"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 14374,
+ "rear": {
+  "width": 8.5,
+  "et": 50,
+  "tyre": "245/40 R17",
+  "file": "wheel-star-17-rear",
+  "triangles": 14374
+ }
+}

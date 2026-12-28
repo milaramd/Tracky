@@ -1,0 +1,10 @@
+{
+ "id": "hood-vented",
+ "slot": "hood",
+ "name": "Bonnet with two vents",
+ "replaces": [
+  "hood__panel"
+ ],
+ "note": "",
+ "triangles": 16012
+}

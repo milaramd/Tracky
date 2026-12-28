@@ -1,0 +1,10 @@
+{
+ "id": "rear-facelift",
+ "slot": "rear",
+ "name": "Facelift style rear bumper",
+ "replaces": [
+  "bumper-rear"
+ ],
+ "note": "",
+ "triangles": 15315
+}

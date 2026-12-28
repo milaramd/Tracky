@@ -1,0 +1,12 @@
+{
+ "id": "front-facelift",
+ "slot": "front",
+ "name": "Facelift style front bumper",
+ "replaces": [
+  "bumper-front",
+  "fog-l",
+  "fog-r"
+ ],
+ "note": "The real one also needs facelift lamps, wings, bonnet and grille",
+ "triangles": 20698
+}

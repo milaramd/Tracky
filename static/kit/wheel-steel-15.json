@@ -1,0 +1,23 @@
+{
+ "id": "wheel-steel-15",
+ "slot": "wheels",
+ "family": "steel",
+ "name": "Steel wheel 15\"",
+ "inch": 15,
+ "width": 6.5,
+ "et": 42,
+ "tyre": "195/65 R15",
+ "colours": [
+  "black",
+  "silver"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "For winter tyres.",
+ "triangles": 14588
+}

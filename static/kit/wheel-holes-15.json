@@ -1,0 +1,24 @@
+{
+ "id": "wheel-holes-15",
+ "slot": "wheels",
+ "family": "holes",
+ "name": "Factory ten-hole 15\"",
+ "inch": 15,
+ "width": 6.5,
+ "et": 42,
+ "tyre": "195/65 R15",
+ "colours": [
+  "silver",
+  "graphite",
+  "black"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 12944
+}

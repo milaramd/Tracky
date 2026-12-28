@@ -1,0 +1,25 @@
+{
+ "id": "wheel-seven-16",
+ "slot": "wheels",
+ "family": "seven",
+ "name": "Factory seven-spoke 16\"",
+ "inch": 16,
+ "width": 7,
+ "et": 47,
+ "tyre": "205/55 R16",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "bronze"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 12408
+}

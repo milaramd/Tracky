@@ -38,7 +38,7 @@ class Plan:
     """symmetric plan curve through points (x>=0, y), arc length u from the centre, outward normal"""
     def __init__(s, pts, knots=9, ext=.06, w=None):
         p = np.array(pts, float); q = np.concatenate([p[::-1] * [-1, 1], p[1:] if p[0, 0] == 0 else p]); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; t -= t[-1] / 2; L = t[-1]
-        k = np.linspace(-L, L, knots)[1:-1]; k = np.sign(k) * L * (np.abs(k) / L) ** .72; T = np.r_[[-L] * 4, k, [L] * 4]; sp = make_lsq_spline(t, q, T, 3)
+        k = np.linspace(-L, L, knots)[1:-1] if np.isscalar(knots) else np.r_[-np.array(knots)[::-1], np.array(knots)]; k = np.sign(k) * L * (np.abs(k) / L) ** .72 if np.isscalar(knots) else k; T = np.r_[[-L] * 4, k, [L] * 4]; sp = make_lsq_spline(t, q, T, 3)
         v = np.linspace(-L, L, 1601); c = sp(v); c = (c + c[::-1] * [-1, 1]) / 2; d0 = unit(c[-1] - c[-8]); m = np.linspace(0, ext, 40)[1:, None]; c = np.concatenate([(c[-1] + d0 * m)[::-1] * [-1, 1], c, c[-1] + d0 * m])
         a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; a -= a[-1] / 2; s.L = a[-1]; s.f = CubicSpline(a, c); s.sign = -1 if c[len(c) // 2, 1] < 0 else 1; s.err = np.abs(np.linalg.norm(sp(t) - q, axis=1)).max()
     def __call__(s, u): return s.f(u)
@@ -97,6 +97,13 @@ def spaced(L0, L1, n, dens):
     """n cells between L0 and L1, cell size inversely proportional to dens(u) -> fine positions"""
     t = np.linspace(L0, L1, 4001); w = dens(t) * np.ones_like(t); a = np.r_[0, np.cumsum((w[1:] + w[:-1]) / 2)]; return np.interp(np.linspace(0, a[-1], n * D + 1), a, t)
 
+def uz(S, U, q, rows=None):
+    """(u, z) -> index space on a swept surface whose z falls with every row"""
+    q = np.asarray(q, float); i = np.interp(q[:, 0], U, S.i); a = np.full(len(q), float(rows[0]) if rows else 0.); b = np.full(len(q), float(rows[1]) if rows else float(S.nv))
+    for _ in range(40): m = (a + b) / 2; hi = S.f[2].ev(i, m) > q[:, 1]; a = np.where(hi, m, a); b = np.where(hi, b, m)
+    return np.stack([i, (a + b) / 2], 1)
+def u_of_x(plan, x): v = np.linspace(0, plan.L, 3000); X = plan(v)[:, 0]; k = np.argmax(X); return np.sign(x) * np.interp(np.abs(x), X[:k + 1], v[:k + 1])
+def u_of_y(plan, y): v = np.linspace(plan.L * .3, plan.L, 3000); Y = plan(v)[:, 1] * plan.sign; return np.interp(-np.asarray(y, float) * plan.sign, -Y, v)
 # ---------- meshes ----------
 class Part:
     """collects (V, N, F, UV) per (node, material)"""
@@ -109,7 +116,7 @@ class Part:
         s.add(node, mat, V, N, F); V = np.array(V, float).reshape(-1, 3) * [-1, 1, 1]; N = np.array(N, float).reshape(-1, 3) * [-1, 1, 1]
         z, d = node.split('__'); g = lambda t: t[:-1] + 'r' if t[-2:] in ('-l', 'fl', 'rl') else t; s.add(g(z) + '__' + g(d), mat, V, N, np.asarray(F, int).reshape(-1, 3)[:, ::-1])
     def tris(s): return sum(len(f) for L in s.m.values() for _, _, f, _ in L)
-    def write(s, id, slot, name, replaces, note=''):
+    def write(s, id, slot, name, replaces, note='', **more):
         J = {'asset': {'version': '2.0', 'generator': 'body_lib'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'materials': [], 'accessors': [], 'bufferViews': [], 'buffers': [{}]}; B = bytearray(); M = {}; nodes = {}
         base = {'paint': (.012, .012, .014, .25, .22), 'trim': (.012, .012, .013, 0, .55), 'gap': (.006, .006, .007, 0, .9), 'chrome': (.75, .76, .78, 1, .15), 'lens': (.85, .9, .95, 0, .05, .22), 'amber': (.85, .2, .008, 0, .15, .93), 'tail': (.55, .015, .012, 0, .12, .55), 'plate': (.75, .75, .73, 0, .5), 'mirror': (.6, .65, .7, 1, .05), 'steelbolt': (.22, .21, .2, .8, .45), 'glass': (.03, .04, .045, 0, .05, .42), 'carbon': (.018, .018, .02, .3, .3), 'lip': (.01, .01, .011, 0, .32), 'mesh': (.015, .015, .016, .2, .5), 'soot': (.012, .011, .01, .2, .85)}
         def acc(a, t, typ, tgt, mm=False):
@@ -133,7 +140,7 @@ class Part:
         while len(B) % 4: B.append(0)
         J['buffers'][0]['byteLength'] = len(B); j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); os.makedirs(KIT, exist_ok=True)
         open(KIT + id + '.glb.tmp', 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x004E4942) + bytes(B)); os.replace(KIT + id + '.glb.tmp', KIT + id + '.glb')
-        json.dump({'id': id, 'slot': slot, 'name': name, 'replaces': replaces, 'note': note, 'triangles': total}, open(KIT + id + '.json', 'w'), indent=1); print(f'{id}: {total} triangles, {len(J["nodes"])} nodes')
+        json.dump({'id': id, 'slot': slot, 'name': name, 'replaces': replaces, 'note': note, **more, 'triangles': total}, open(KIT + id + '.json', 'w'), indent=1); print(f'{id}: {total} triangles, {len(J["nodes"])} nodes')
 def trimmed(S, domain, loops, margin=.32):
     """Delaunay mesh of the domain (index space polygon, or None for all) minus the loops. Returns V, N, F, refined boundary curves"""
     if domain is None: domain = np.concatenate([np.stack([np.arange(S.nu + 1), np.zeros(S.nu + 1)], 1), np.stack([np.full(S.nv, S.nu), np.arange(1, S.nv + 1)], 1), np.stack([np.arange(S.nu - 1, -1, -1), np.full(S.nu, S.nv)], 1), np.stack([np.zeros(S.nv - 1), np.arange(S.nv - 1, 0, -1)], 1)]).astype(float)
@@ -163,7 +170,7 @@ def edge(S, q, r, depth, into, closed=True, back=None, steps=5, walls=(1.,), tap
     """rounded edge and return wall along curve q (index space). into: +1/-1 side of the hole. back: direction of the wall (3 or n,3), default against the normal.
     Returns grid (n, k, 3) and first normals"""
     P, N = S.at(q), S.nrm(q); t = unit(np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else unit(np.gradient(P, axis=0)); s = unit(np.cross(N, t)) * into; b = -N if back is None else unit(np.broadcast_to(np.asarray(back, float), P.shape)); a = np.linspace(0, np.pi / 2, steps + 1)
-    G = [P + s * r * np.sin(v) + b * r * (1 - np.cos(v)) for v in a]; e = G[-1]
+    G = [P + s * r * np.sin(v) + b * r * (1 - np.cos(v)) for v in a]; e = G[-1]; depth = np.asarray(depth, float)[:, None] if np.ndim(depth) else depth
     for w in walls: G.append(e + b * (depth - r) * w + s * taper * w)
     return np.stack(G, 1), N, s
 def put_edge(part, node, mat, G, N, closed=True, crease_wall=True):

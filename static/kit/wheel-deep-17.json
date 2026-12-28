@@ -1,0 +1,33 @@
+{
+ "id": "wheel-deep-17",
+ "slot": "wheels",
+ "family": "deep",
+ "name": "Deep-dish five-spoke 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "black",
+  "gold",
+  "graphite",
+  "white"
+ ],
+ "lip": true,
+ "factory": false,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 13750,
+ "rear": {
+  "width": 9,
+  "et": 42,
+  "tyre": "255/40 R17",
+  "file": "wheel-deep-17-rear",
+  "triangles": 13750
+ }
+}

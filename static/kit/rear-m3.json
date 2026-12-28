@@ -1,0 +1,11 @@
+{
+ "id": "rear-m3",
+ "slot": "rear",
+ "name": "M3 style rear bumper",
+ "replaces": [
+  "bumper-rear",
+  "exhaust-rear__tips"
+ ],
+ "note": "With four pipes; needs a matching rear silencer",
+ "triangles": 18562
+}

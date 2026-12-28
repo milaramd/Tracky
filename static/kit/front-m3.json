@@ -1,0 +1,12 @@
+{
+ "id": "front-m3",
+ "slot": "front",
+ "name": "M3 style front bumper",
+ "replaces": [
+  "bumper-front",
+  "fog-l",
+  "fog-r"
+ ],
+ "note": "No rubbing strip; needs its own fog lamps",
+ "triangles": 19784
+}

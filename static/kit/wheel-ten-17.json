@@ -1,0 +1,25 @@
+{
+ "id": "wheel-ten-17",
+ "slot": "wheels",
+ "family": "ten",
+ "name": "Thin ten-spoke 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "235/45 R17",
+ "colours": [
+  "graphite",
+  "silver",
+  "black",
+  "bronze"
+ ],
+ "lip": false,
+ "factory": false,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 13996
+}

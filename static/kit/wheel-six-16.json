@@ -1,0 +1,27 @@
+{
+ "id": "wheel-six-16",
+ "slot": "wheels",
+ "family": "six",
+ "name": "Motorsport six-spoke 16\"",
+ "inch": 16,
+ "width": 7,
+ "et": 47,
+ "tyre": "225/50 R16",
+ "colours": [
+  "bronze",
+  "white",
+  "black",
+  "graphite",
+  "gold",
+  "silver"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 13706
+}

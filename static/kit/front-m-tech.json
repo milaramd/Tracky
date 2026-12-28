@@ -1,0 +1,12 @@
+{
+ "id": "front-m-tech",
+ "slot": "front",
+ "name": "M-Tech style front bumper",
+ "replaces": [
+  "bumper-front",
+  "fog-l",
+  "fog-r"
+ ],
+ "note": "Round fog lamps; the originals do not fit",
+ "triangles": 20062
+}

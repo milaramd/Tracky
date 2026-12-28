@@ -1,0 +1,10 @@
+{
+ "id": "rear-m-tech",
+ "slot": "rear",
+ "name": "M-Tech style rear bumper",
+ "replaces": [
+  "bumper-rear"
+ ],
+ "note": "Black insert with a cut-out for the pipes on the left",
+ "triangles": 17307
+}

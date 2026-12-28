@@ -1,0 +1,31 @@
+{
+ "id": "wheel-parallel-18",
+ "slot": "wheels",
+ "family": "parallel",
+ "name": "Throwing star 18\"",
+ "inch": 18,
+ "width": 8,
+ "et": 47,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "graphite",
+  "black"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 13662,
+ "rear": {
+  "width": 8.5,
+  "et": 50,
+  "tyre": "255/35 R18",
+  "file": "wheel-parallel-18-rear",
+  "triangles": 13662
+ }
+}

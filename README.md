@@ -20,9 +20,19 @@ E46_BIND=0.0.0.0:8046 E46_PASSWORD=something-long E46_DATA=./data-dir ./bin/e46
 ## Shopping and costs
 
 The Shopping tab holds everything bought or still to buy, with prices and links; its totals are the only place money is counted.
-Import CSV shows a preview first. Columns (any order, English or Spanish headers): `part, part_id, oem, side, kind, brand, ref, shop, link, qty, unit_price, status, date, priority, note`.
+Import CSV shows a preview first. **Only add** leaves everything that is there alone, **Update and add** also changes matching rows. `optional` (yes/no) is for nice-to-have things, rows with the same `choice` are alternatives and only the cheapest counts. `old_ref` finds a row whose number was corrected. Columns (any order, English or Spanish headers): `part, part_id, oem, side, kind, brand, ref, shop, link, qty, unit_price, status, date, priority, note, category, optional, choice`.
 `status` is `to_buy`, `bought` or `fitted`. Rows are matched to the car by `part_id` or by part number. Download CSV gives the same format, so a list can be edited in a spreadsheet and imported again.
 "Find prices" uses the eBay API with your own developer keys (Car > Price search).
+
+
+## Tuning and places
+
+- `static/kit/<id>.glb` and `.json`: wheels and body parts to try on. Made by the scripts in `tools/kit/`; `python3 tools/kit/finish.py` then bakes the shading into them,
+  takes the preview pictures and writes `kit.json`. What a part replaces on the car is in its `replaces`. Approval and product data: `data/mods.json`.
+- `static/places/<id>/`: surroundings. `pano.webp` is a 360 degree picture, `place.glb` the simple geometry it is projected on, `place.json` the lights.
+  `tools/places/<id>.py` rebuilds one, `python3 tools/places/check.py <id> out.png` shows it with the car, `python3 tools/places/index.py` lists them for the app.
+- Shading (`_AO` in the models) comes from `tools/bake_ao.py`, the shadow on the ground from `tools/bake_shadow.py`; run both after `tools/build_models.py`.
+- To lower the car the app raises wheels and ground (`static/app/build.js`), so damage marks and part positions never move.
 
 ## Phone app
 

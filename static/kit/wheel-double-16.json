@@ -1,0 +1,26 @@
+{
+ "id": "wheel-double-16",
+ "slot": "wheels",
+ "family": "double",
+ "name": "Five double spokes 16\"",
+ "inch": 16,
+ "width": 7,
+ "et": 47,
+ "tyre": "205/55 R16",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white",
+  "bronze"
+ ],
+ "lip": false,
+ "factory": true,
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 13574
+}

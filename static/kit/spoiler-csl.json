@@ -1,0 +1,10 @@
+{
+ "id": "spoiler-csl",
+ "slot": "spoiler",
+ "name": "Boot lid with raised tail",
+ "replaces": [
+  "trunk__lid"
+ ],
+ "note": "A complete lid, painted in the car colour",
+ "triangles": 17084
+}
