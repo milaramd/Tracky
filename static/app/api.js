@@ -1,7 +1,8 @@
 // Thin client over the Rust API plus the in-memory store every view reads from.
 
-async function call(method, url, body) {
-  const opt = { method, headers: {} };
+export const headers = {};   // sent with every call
+export async function call(method, url, body) {
+  const opt = { method, headers: { ...headers } };
   if (body instanceof FormData || body instanceof Blob) opt.body = body;
   else if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers['content-type'] = 'application/json'; }
   let res;

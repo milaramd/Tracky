@@ -1,4 +1,5 @@
 use std::{
+    cell::Cell,
     fs::{self, File},
     io::{self, Write},
     path::{Path as FsPath, PathBuf},
@@ -29,7 +30,7 @@ use crate::{
 
 pub const PHOTOS_DIR: &str = "photos";
 pub const THUMBS_DIR: &str = "thumbs";
-const STAGING_PREFIX: &str = ".staging-";
+pub const STAGING_PREFIX: &str = ".staging-";
 
 pub const MAX_FILE: usize = 40 * 1024 * 1024;
 pub const MAX_REQUEST: usize = 512 * 1024 * 1024;
@@ -208,24 +209,37 @@ pub fn remove_files(data_dir: &FsPath, ids: &[String]) {
 /// that publishing is a rename; removed on drop.
 pub struct Staging {
     dir: TempDir,
+    /// Bytes that may still be added.
+    room: Cell<u64>,
 }
 
 impl Staging {
-    pub fn new(data_dir: &FsPath) -> io::Result<Self> {
+    pub fn new(data_dir: &FsPath, room: u64) -> io::Result<Self> {
         let dir = tempfile::Builder::new()
             .prefix(STAGING_PREFIX)
             .tempdir_in(data_dir)?;
         for sub in [PHOTOS_DIR, THUMBS_DIR] {
             fs::create_dir(dir.path().join(sub))?;
         }
-        Ok(Self { dir })
+        Ok(Self {
+            dir,
+            room: Cell::new(room),
+        })
     }
 
     pub fn path(&self) -> &FsPath {
         self.dir.path()
     }
 
-    pub fn add(&self, id: &str, processed: &Processed) -> io::Result<()> {
+    pub fn add(&self, id: &str, processed: &Processed) -> ApiResult<()> {
+        let size = (processed.full.len() + processed.thumb.len()) as u64;
+        let left = self.room.get().checked_sub(size).ok_or_else(|| {
+            ApiError::new(
+                StatusCode::INSUFFICIENT_STORAGE,
+                "there is not enough storage left for these photos",
+            )
+        })?;
+        self.room.set(left);
         for (dir, content) in [
             (PHOTOS_DIR, &processed.full),
             (THUMBS_DIR, &processed.thumb),
@@ -292,7 +306,7 @@ pub async fn upload(
     State(app): State<Shared>,
     mut multipart: Multipart,
 ) -> ApiResult<(StatusCode, Json<Vec<Photo>>)> {
-    let staging = Staging::new(&app.data_dir)?;
+    let staging = Staging::new(&app.data_dir, app.room(false)?)?;
     let mut fields = Object::new();
     let mut files = Vec::new();
 

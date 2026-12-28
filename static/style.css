@@ -89,3 +89,8 @@ body{--sheet:52dvh}body[data-sheet=peek]{--sheet:128px}body[data-sheet=full]{--s
 #searchform{padding:2px 14px 0}#views{bottom:22px}#pinbar{bottom:72px}body[data-sheet=full] #toggles,body[data-sheet=full] #views{display:none}}
 @media(max-width:380px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* accounts */
+body.enter{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;height:auto;min-height:100dvh;padding:24px 20px;overflow:auto;background:var(--plate)}
+#enter{width:100%;max-width:360px;display:grid;gap:14px;padding:22px 20px 14px;border-radius:10px;background:var(--page)}#enter [role=alert],.model-error{min-height:1.45em;color:var(--todo);overflow-wrap:anywhere}
+.cars,.link{display:grid;gap:12px}.people li{flex-wrap:wrap}.people li>div:first-child{flex:1 1 150px}.people .tools{display:flex;flex-wrap:wrap;gap:6px}.people .tools button{min-height:40px;padding:6px 10px;font-size:15px}.people span{overflow-wrap:anywhere}

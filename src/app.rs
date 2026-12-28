@@ -1,4 +1,4 @@
-use std::{fs, path::PathBuf, sync::Arc};
+use std::{fs, io, path::PathBuf, sync::Arc};
 
 use anyhow::Context;
 use axum::{
@@ -19,54 +19,94 @@ use crate::{
     auth::{self, Auth},
     backup, car,
     catalog::Catalog,
-    config::Config,
+    config::{Config, EbayConfig},
     custom_parts,
     db::Db,
     ebay::{self, Ebay},
     error::{ApiError, ApiResult},
-    events, overview, parts, photos, pins, purchases, purchases_csv, security, seed,
+    events, overview, parts, photos, pins, purchases, purchases_csv,
+    quota::{self, Quota},
+    security,
+    seed::{self, Seed},
 };
 
-const JSON_LIMIT: usize = 256 * 1024;
+pub const JSON_LIMIT: usize = 256 * 1024;
 
 pub struct App {
     pub db: Db,
-    pub catalog: Catalog,
+    pub catalog: Arc<Catalog>,
     pub auth: Option<Auth>,
     pub ebay: Ebay,
     pub data_dir: PathBuf,
     /// One decode at a time: a large photo needs a few hundred MB while in flight.
-    pub imaging: Semaphore,
+    pub imaging: Arc<Semaphore>,
+    pub quota: Option<Quota>,
 }
 
 pub type Shared = Arc<App>;
 
+impl App {
+    /// One car in its own folder, without a login.
+    pub fn open(
+        data_dir: PathBuf,
+        seed: &Seed,
+        catalog: Arc<Catalog>,
+        ebay: EbayConfig,
+    ) -> anyhow::Result<Self> {
+        for dir in [photos::PHOTOS_DIR, photos::THUMBS_DIR] {
+            let dir = data_dir.join(dir);
+            fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
+        }
+        Ok(Self {
+            db: Db::open(&data_dir.join("e46.db"), seed)?,
+            catalog,
+            auth: None,
+            ebay: Ebay::new(ebay),
+            data_dir,
+            imaging: Arc::new(Semaphore::new(1)),
+            quota: None,
+        })
+    }
+
+    /// Bytes left for new files. `replacing` when the photos of this car will go.
+    pub fn room(&self, replacing: bool) -> io::Result<u64> {
+        let Some(quota) = &self.quota else {
+            return Ok(u64::MAX);
+        };
+        let mut used = quota::size_of(&quota.dir)?;
+        if replacing {
+            for dir in [photos::PHOTOS_DIR, photos::THUMBS_DIR] {
+                used = used.saturating_sub(quota::size_of(&self.data_dir.join(dir))?);
+            }
+        }
+        Ok(quota.max.saturating_sub(used))
+    }
+}
+
+/// Local mode: one car, one owner.
 pub fn build(config: Config) -> anyhow::Result<Router> {
     let data_dir = config.data_dir;
-    for dir in [photos::PHOTOS_DIR, photos::THUMBS_DIR] {
-        let dir = data_dir.join(dir);
-        fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
-    }
+    fs::create_dir_all(&data_dir)
+        .with_context(|| format!("cannot create {}", data_dir.display()))?;
     photos::remove_stale_staging(&data_dir)?;
-
-    let app = Arc::new(App {
-        db: Db::open(&data_dir.join("e46.db"), &seed::load(&data_dir)?)?,
-        catalog: Catalog::load(&data_dir)?,
+    let seed = seed::load(&data_dir)?;
+    let catalog = Arc::new(Catalog::load(&data_dir)?);
+    let app = App {
         auth: config
             .password
             .map(|password| Auth::new(&password, config.secure_cookie)),
-        ebay: Ebay::new(config.ebay),
-        data_dir,
-        imaging: Semaphore::new(1),
-    });
-    Ok(router(app))
+        ..App::open(data_dir, &seed, catalog, config.ebay)?
+    };
+    Ok(router(Arc::new(app)))
 }
 
-fn router(app: Shared) -> Router {
-    let compress_when = DefaultPredicate::new()
+pub fn compress_when() -> impl Predicate {
+    DefaultPredicate::new()
         .and(NotForContentType::const_new("font/"))
-        .and(NotForContentType::const_new("application/zip"));
+        .and(NotForContentType::const_new("application/zip"))
+}
 
+pub fn router(app: Shared) -> Router {
     Router::new()
         .route("/healthz", get(healthz))
         .route("/login", get(auth::login_page))
@@ -126,7 +166,7 @@ fn router(app: Shared) -> Router {
         .layer(DefaultBodyLimit::max(JSON_LIMIT))
         .layer(from_fn_with_state(app.clone(), auth::require_session))
         .layer(from_fn(security::check_origin))
-        .layer(CompressionLayer::new().compress_when(compress_when))
+        .layer(CompressionLayer::new().compress_when(compress_when()))
         .layer(from_fn(security::set_headers))
         .with_state(app)
 }
@@ -138,7 +178,7 @@ async fn healthz(State(app): State<Shared>) -> ApiResult<Json<Value>> {
     Ok(Json(json!({ "ok": true })))
 }
 
-async fn method_not_allowed() -> ApiError {
+pub async fn method_not_allowed() -> ApiError {
     ApiError::new(
         axum::http::StatusCode::METHOD_NOT_ALLOWED,
         "method not allowed",

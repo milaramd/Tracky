@@ -40,7 +40,7 @@ pub async fn check_origin(req: Request, next: Next) -> Result<Response, ApiError
     let safe = matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
     if !safe
         && let Some(origin) = req.headers().get(header::ORIGIN)
-        && !same_origin(origin, host(&req))
+        && !matches_host(origin, host(&req))
     {
         return Err(ApiError::new(
             StatusCode::FORBIDDEN,
@@ -58,7 +58,29 @@ fn host(req: &Request) -> Option<&str> {
     }
 }
 
-fn same_origin(origin: &HeaderValue, host: Option<&str>) -> bool {
+/// `site` is an origin itself, like `https://car.example`.
+pub fn same_origin(origin: &HeaderValue, site: &str) -> bool {
+    let parts = |text: &str| {
+        let uri: Uri = text.parse().ok()?;
+        Some((uri.scheme_str()?.to_owned(), uri.authority()?.to_string()))
+    };
+    match parts(site) {
+        Some((scheme, host)) => {
+            matches_host(origin, Some(&host))
+                && origin
+                    .to_str()
+                    .is_ok_and(|origin| origin.starts_with(&format!("{scheme}://")))
+        }
+        None => false,
+    }
+}
+
+pub fn is_origin(text: &str) -> bool {
+    HeaderValue::from_str(text).is_ok_and(|value| same_origin(&value, text))
+        && text.matches('/').count() == 2
+}
+
+fn matches_host(origin: &HeaderValue, host: Option<&str>) -> bool {
     let parsed = || {
         let origin: Uri = origin.to_str().ok()?.parse().ok()?;
         let default_port = match origin.scheme_str()? {
@@ -82,7 +104,7 @@ mod tests {
     use super::*;
 
     fn check(origin: &'static str, host: &str) -> bool {
-        same_origin(&HeaderValue::from_static(origin), Some(host))
+        matches_host(&HeaderValue::from_static(origin), Some(host))
     }
 
     #[test]
@@ -93,6 +115,25 @@ mod tests {
         assert!(!check("https://car.example", "car.example:8443"));
         assert!(!check("https://evil.example", "car.example"));
         assert!(!check("null", "car.example"));
-        assert!(!same_origin(&HeaderValue::from_static("http://a"), None));
+        assert!(!matches_host(&HeaderValue::from_static("http://a"), None));
+    }
+
+    #[test]
+    fn configured_site() {
+        let same = |origin| same_origin(&HeaderValue::from_static(origin), "https://car.example");
+        assert!(same("https://car.example"));
+        assert!(same("https://car.example:443"));
+        assert!(!same("http://car.example"));
+        assert!(!same("https://car.example.evil"));
+        assert!(!same("null"));
+        assert!(is_origin("https://car.example"));
+        for bad in [
+            "car.example",
+            "https://car.example/app",
+            "ftp://car.example",
+            "",
+        ] {
+            assert!(!is_origin(bad), "{bad}");
+        }
     }
 }

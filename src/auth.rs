@@ -147,18 +147,18 @@ fn client_ip(headers: &HeaderMap, extensions: &Extensions) -> IpAddr {
     }
 }
 
-fn session_token(headers: &HeaderMap) -> Option<&str> {
+pub fn cookie<'a>(headers: &'a HeaderMap, wanted: &str) -> Option<&'a str> {
     headers
         .get_all(header::COOKIE)
         .iter()
         .filter_map(|value| value.to_str().ok())
         .flat_map(|value| value.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
-        .find_map(|(name, value)| (name == COOKIE).then_some(value))
+        .find_map(|(name, value)| (name == wanted).then_some(value))
 }
 
 async fn has_session(app: &Shared, auth: &Auth, headers: &HeaderMap) -> ApiResult<bool> {
-    let Some(token) = session_token(headers) else {
+    let Some(token) = cookie(headers, COOKIE) else {
         return Ok(false);
     };
     let hash = auth.token_hash(token);
@@ -171,6 +171,15 @@ async fn has_session(app: &Shared, auth: &Auth, headers: &HeaderMap) -> ApiResul
         .await
 }
 
+/// A person opening an address, rather than a script calling the API.
+pub fn wants_page(method: &Method, headers: &HeaderMap) -> bool {
+    method == Method::GET
+        && headers
+            .get(header::ACCEPT)
+            .and_then(|accept| accept.to_str().ok())
+            .is_some_and(|accept| accept.contains("text/html"))
+}
+
 pub async fn require_session(
     State(app): State<Shared>,
     req: Request,
@@ -181,13 +190,7 @@ pub async fn require_session(
         && !PUBLIC_PATHS.contains(&path)
         && !has_session(&app, auth, req.headers()).await?
     {
-        let wants_page = req.method() == Method::GET
-            && req
-                .headers()
-                .get(header::ACCEPT)
-                .and_then(|accept| accept.to_str().ok())
-                .is_some_and(|accept| accept.contains("text/html"));
-        return if wants_page {
+        return if wants_page(req.method(), req.headers()) {
             Ok(Redirect::to("/login").into_response())
         } else {
             Err(ApiError::new(StatusCode::UNAUTHORIZED, "login required"))

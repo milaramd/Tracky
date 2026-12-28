@@ -14,6 +14,7 @@ pub struct Config {
     pub ebay: EbayConfig,
 }
 
+#[derive(Clone)]
 pub struct EbayConfig {
     pub url: String,
     /// Client id and secret, used instead of the stored ones.
@@ -36,9 +37,7 @@ impl Config {
             bind: bind
                 .parse()
                 .with_context(|| format!("E46_BIND must be ip:port, got {bind:?}"))?,
-            data_dir: var("E46_DATA")?
-                .unwrap_or_else(|| DEFAULT_DATA.into())
-                .into(),
+            data_dir: data_dir()?,
             password: var("E46_PASSWORD")?,
             secure_cookie: flag("E46_SECURE_COOKIE")?,
             allow_open: flag("E46_ALLOW_OPEN")?,
@@ -66,8 +65,14 @@ impl Config {
     }
 }
 
+pub fn data_dir() -> anyhow::Result<PathBuf> {
+    Ok(var("E46_DATA")?
+        .unwrap_or_else(|| DEFAULT_DATA.into())
+        .into())
+}
+
 /// An empty variable counts as unset.
-fn var(name: &str) -> anyhow::Result<Option<String>> {
+pub fn var(name: &str) -> anyhow::Result<Option<String>> {
     match env::var(name) {
         Ok(value) => Ok(Some(value).filter(|v| !v.is_empty())),
         Err(env::VarError::NotPresent) => Ok(None),
@@ -75,7 +80,7 @@ fn var(name: &str) -> anyhow::Result<Option<String>> {
     }
 }
 
-fn flag(name: &str) -> anyhow::Result<bool> {
+pub fn flag(name: &str) -> anyhow::Result<bool> {
     match var(name)?.as_deref() {
         None | Some("0" | "false") => Ok(false),
         Some("1" | "true") => Ok(true),

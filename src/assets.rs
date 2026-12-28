@@ -31,7 +31,7 @@ impl Etag {
         Self(format!("W/\"{}\"", hex::encode(&hash[..16])))
     }
 
-    fn matches(&self, headers: &HeaderMap) -> bool {
+    pub fn matches(&self, headers: &HeaderMap) -> bool {
         let opaque = self.0.trim_start_matches("W/");
         headers
             .get_all(header::IF_NONE_MATCH)
@@ -53,6 +53,16 @@ pub fn data_file(data_dir: &Path, name: &str) -> anyhow::Result<Option<Vec<u8>>>
         }
         Err(err) => Err(err).with_context(|| format!("cannot read {}", path.display())),
     }
+}
+
+/// The embedded copy, whatever the data directory holds.
+pub fn builtin_data(name: &str) -> Option<Cow<'static, [u8]>> {
+    Data::get(name).map(|file| file.data)
+}
+
+/// A file of the frontend.
+pub fn builtin(path: &str) -> Option<Cow<'static, [u8]>> {
+    Static::get(path).map(|file| file.data)
 }
 
 /// Serves content the browser may keep but has to revalidate.

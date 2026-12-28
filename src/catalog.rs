@@ -57,7 +57,7 @@ impl Catalog {
         Self::parse(json).context("invalid catalog.json")
     }
 
-    fn parse(json: Vec<u8>) -> anyhow::Result<Self> {
+    pub fn parse(json: Vec<u8>) -> anyhow::Result<Self> {
         let document: Document = serde_json::from_slice(&json)?;
         let parts: Vec<Part> = document
             .categories
@@ -71,6 +71,11 @@ impl Catalog {
             ids: parts.iter().map(|part| part.id.clone()).collect(),
             parts,
         })
+    }
+
+    #[cfg(test)]
+    pub fn json(&self) -> &[u8] {
+        &self.json
     }
 
     pub fn contains(&self, part_id: &str) -> bool {

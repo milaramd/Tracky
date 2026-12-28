@@ -2,6 +2,7 @@
 import { h, icon, toast, guard, dialog, confirmBox, field, select, today, km, euro, cents, fmtRef, copy } from './ui.js';
 import * as api from './api.js';
 import * as shopping from './shopping.js';
+import * as account from './account.js';
 import { ZONES, LAYERS, STATUS, STATUS_RANK, DAMAGE, SEVERITY, groupOf, sideOf, zoneName } from './zones.js';
 
 const { store } = api;
@@ -209,8 +210,9 @@ export class Panel {
     const c = { ...store.catalog.car, ...store.state.car }, bar = (a, b, text) => h('div', { class: 'bar' }, h('p', {}, h('b', {}, a.toLocaleString('en-GB')), ` of ${b.toLocaleString('en-GB')} ${text}`), h('div', {}, h('i', { style: `width:${a / b * 100}%` })));
     const save = patch => guard(() => api.patchCar(patch))(), log = h('div', { class: 'log' });
     api.events().then(ev => log.replaceChildren(...(ev.length ? [h('ol', {}, ev.map(e => this.eventRow(e, () => this.render(true), api.lookup(e.part_id)?.part.name)))] : [h('p', { class: 'muted' }, 'Replacements and checks you log appear here.')])), () => {});
-    return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, c.name), h('p', { class: 'sub' }, `${c.body}, built ${c.built}`))),
-      h('dl', {}, [['Model', c.model], ['Type code', `${c.type_code}, ${c.market}`], ['Engine', c.engine], ['Gearbox', c.gearbox], ['Steering', c.steering], ['VIN serial', c.vin7]].map(([a, b]) => b && [h('dt', {}, a), h('dd', {}, b)])),
+    return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, account.carName() ?? c.name), h('p', { class: 'sub' }, [c.body, c.built && `built ${c.built}`].filter(Boolean).join(', ')))),
+      account.switcher(this),
+      h('dl', {}, [['Model', c.model], ['Type code', [c.type_code, c.market].filter(Boolean).join(', ')], ['Engine', c.engine], ['Gearbox', c.gearbox], ['Steering', c.steering], ['VIN serial', c.vin7]].map(([a, b]) => b && [h('dt', {}, a), h('dd', {}, b)])),
       c.production && h('section', {}, h('h2', {}, 'Where it sits in production'), bar(c.production.month_no, c.production.month_total, `${c.type_code} cars built in July 1999`), bar(c.production.total_no, c.production.total, `across all ${c.type_code} production`)),
       h('section', {}, h('div', { class: 'grid2' }, field('Odometer (km)', h('input', { id: 'car-km', inputMode: 'numeric', value: c.km ?? '', onchange: e => save({ km: parseInt(e.target.value.replace(/\D/g, ''), 10) || null }) })), field('Paint shown on the model', h('input', { id: 'car-paint', type: 'color', value: c.paint ?? '#0b0b0d', onchange: e => save({ paint: e.target.value }) }))),
         field('Number plate', h('input', { id: 'car-plate', value: c.plate ?? '', maxLength: 12, onchange: e => save({ plate: e.target.value.trim().toUpperCase() }) })),
@@ -221,6 +223,7 @@ export class Panel {
       shopping.priceSettings(),
       h('section', {}, h('h2', {}, 'Backup'), h('p', { class: 'muted' }, 'One zip with every status, history entry, mark and photo.'), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/api/export', download: '' }, 'Download backup'),
         h('label', { class: 'btn' }, 'Restore backup', h('input', { type: 'file', accept: '.zip', class: 'vh', onchange: guard(async e => { const f = e.target.files[0]; if (f && await confirmBox('Replace everything here with this backup?', 'Replace everything')) { await api.importBackup(f); toast('Backup restored'); } }) })))),
+      account.sections(),
       h('p', { class: 'muted', id: 'version' }, `App version ${store.state.version.replace(/\.0$/, '')}`)];
   }
 }
