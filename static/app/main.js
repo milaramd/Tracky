@@ -3,6 +3,7 @@ import { Panel, statusByZone } from './panel.js';
 import { ZONES, LAYERS, DAMAGE, groupOf, sideOf, zoneName } from './zones.js';
 import { Sheet } from './sheet.js';
 import { Look } from './look.js';
+import { Tune } from './tune.js';
 import * as api from './api.js';
 import { h, icon, toast, guard, dialog, field, select, today } from './ui.js';
 
@@ -19,7 +20,7 @@ class App {
       this.nodes = models.nodes;
       this.panel.show({ name: 'work' }); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
-      await this.skin.start(store.state.look); this.sync(true); this.press(); $('loading').remove();
+      await this.skin.start(store.state.look); this.sync(true); await this.tune.start(store.state.tune); this.press(); $('loading').remove();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
     this.route(); addEventListener('hashchange', () => this.route());
   }
@@ -28,7 +29,7 @@ class App {
   sync(first) {
     const car = store.state.car, key = JSON.stringify(store.state.pins), look = `${car.paint}|${car.smoked}|${car.plate}`;
     if (!this.stage.meshes.length) return;
-    if (first || look !== this.look) { this.look = look; this.stage.setPaint(car.paint ?? '#0b0b0d'); this.stage.setSmoked(!!car.smoked); document.fonts.load('600 188px "Barlow Condensed"').finally(() => this.stage.setPlate(store.state.car.plate)); }
+    if (first || look !== this.look) { this.look = look; this.stage.setPaint(car.paint ?? '#0b0b0d'); document.fonts.load('600 188px "Barlow Condensed"').finally(() => this.stage.setPlate(store.state.car.plate)); }
     if (first || key !== this.pinKey) { this.pinKey = key; this.stage.setPins(store.state.pins); }
     this.stage.setStatus(statusByZone(this.nodes)); this.callouts();
   }
@@ -124,6 +125,7 @@ class App {
     $('searchform').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); });
     addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === '/') { e.preventDefault(); $('q').focus(); } else if (e.key === 'Escape') { if (s.pinMode) this.stopPin(); else if (s.selected) this.clear(); } else if (e.key === 'i' && s.selected) this.isolate(); });
     this.bottom = new Sheet(s, $('side'), [$('grip'), $('tabs')]); $('grip').addEventListener('click', () => this.bottom.next()); s.home();
+    this.tune = new Tune(this); $('t-tune').addEventListener('click', () => { if (s.layer !== 'body') this.layer('body'); this.panel.show({ name: 'tune' }); this.sheet('half'); });
     this.skin = new Look(s); $('t-look').addEventListener('click', () => { this.panel.show({ name: 'look' }); this.sheet('half'); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.skin.theme());
   }

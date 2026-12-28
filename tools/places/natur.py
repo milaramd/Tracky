@@ -130,7 +130,7 @@ def leafcards(g, c, size, flat=.5, long=1.7):
 def pine(seed, H=14., r0=.17, bare=.45, crown=2.6, tufts=9000, needles=14, nl=.11, nw=.004, dead=26, lean=.03):
     """Aleppo pine: long bare trunk with dead side branches, loose crown. -> bark (V,F), needles (V,F,rnd)"""
     g = np.random.default_rng(seed); n = 26; P, _ = bend(g, np.zeros(3), unit(np.array([g.normal(0, lean), g.normal(0, lean), 1])), H, n, .035, .02); t = np.linspace(0, 1, n + 1); rr = r0 * (1 - .82 * t ** 1.1) + r0 * .55 * np.exp(-t * 28)
-    lines, tips = [(P, rr)], []; at = lambda f: np.array([np.interp(f, t, P[:, i]) for i in range(3)])
+    pine.trunk = (P, rr); lines, tips = [(P, rr)], []; at = lambda f: np.array([np.interp(f, t, P[:, i]) for i in range(3)])
     def side(f, L, r, up, leafy, lv=0, p=None, d=None):
         if p is None: a = g.random() * 2 * np.pi; p = at(f); d = unit(np.array([math.cos(a), math.sin(a), up]))
         m = max(4, int(L / .22)); Q, e = bend(g, p, d, L, m, .11, .015 if leafy else -.012); lines.append((Q, np.linspace(r, r * .25, m + 1)))
@@ -192,7 +192,11 @@ def grid(name, x0, x1, y0, y1, z, root, n=8, fz=None): return plane(name, x0, x1
 
 import time
 _t = [0]
-bpy.app.handlers.render_pre.append(lambda *a: _t.__setitem__(0, time.time())); bpy.app.handlers.render_complete.append(lambda *a: print('RENDER SECONDS', round(time.time() - _t[0]), flush=True))
+@bpy.app.handlers.persistent
+def _a(*a): _t[0] = time.time()
+@bpy.app.handlers.persistent
+def _b(*a): print('RENDER SECONDS', round(time.time() - _t[0]), flush=True)
+bpy.app.handlers.render_pre.append(_a); bpy.app.handlers.render_complete.append(_b)
 def lift(x, k=.5, p=.18):
     """open the shadows of a linear picture: brightness below p is raised, colour kept"""
     y = (x @ np.array([.3, .59, .11], np.float32))[..., None]; return x * (1 + k * np.exp(-y / p))

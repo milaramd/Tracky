@@ -15,6 +15,7 @@ use crate::{
     pins::{self, Pin, PinStatus},
     purchases::{self, Listed},
     shopping_view::{self, ShoppingView},
+    tune,
 };
 
 /// Everything the frontend needs besides the catalogue and the event log.
@@ -30,6 +31,7 @@ pub struct Overview {
     part_categories: BTreeMap<String, String>,
     shopping_view: ShoppingView,
     look: Option<Look>,
+    tune: Option<serde_json::Value>,
     /// Parts per status, plus `parts`, `pins_open`, `photos` and `events` totals.
     counts: BTreeMap<&'static str, usize>,
     version: &'static str,
@@ -85,6 +87,7 @@ pub async fn get(State(app): State<Shared>) -> ApiResult<Json<Overview>> {
                 part_categories,
                 shopping_view: shopping_view::load(&tx)?,
                 look: look::load(&tx)?,
+                tune: tune::load(&tx)?,
                 counts,
                 version: env!("CARGO_PKG_VERSION"),
             }))

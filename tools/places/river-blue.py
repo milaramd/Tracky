@@ -11,17 +11,17 @@ D, el, _ = dirs(2560); e = el[..., None]; t = np.interp(el[:, 0], [-90, 0, 5, 10
 az = np.arctan2(D[..., 1], D[..., 0]); dg = np.cos(az - math.radians(192))[..., None]; up = np.clip(D[..., 2:3], 0, 1); g1 = np.clip(dg * .5 + .5, 0, 1) ** 5 * np.exp(-(np.abs(e) / 7.5) ** 1.3); g2 = np.clip(dg * .5 + .5, 0, 1) ** 2.5 * np.exp(-(np.abs(e) / 20) ** 1.5)
 sky = sky * (1 - .55 * g2) + .55 * g2 * lin([206, 160, 176]); sky = sky * (1 - .85 * g1) + .85 * g1 * lin([255, 176, 122]); sky *= 1 - .22 * np.clip(-dg, 0, 1) * np.exp(-np.abs(e) / 25)
 zz = np.abs(D[..., 2]) + .11; x, y = D[..., 0] / zz, D[..., 1] / zz; q = fbm(x * .5, y * .5, 3, 4); c1 = fbm(x * .8 + q * 3, y * 2.6 + q * 4 + .3 * x, 5, 8, .55); c2 = fbm(x * 3 + q * 2, y * 6 + q * 3, 8, 6, .6); cl = np.clip((c1 - .5) * 5, 0, 1) * np.clip((c2 - .3) * 2.6, .25, 1); cover = np.clip((q - .44) * 5, 0, 1); cl = (cl * (.25 + .75 * cover) * np.clip((el - 1) / 9, 0, 1))[..., None]
-warm = np.clip(dg * .5 + .5, 0, 1) ** 2 * np.exp(-np.abs(e) / 28); cc = lin([178, 186, 214]) * (1 - warm) + lin([255, 186, 160]) * warm; sky = sky * (1 - .42 * cl) + cc * .42 * cl
+warm = np.clip(dg * .5 + .5, 0, 1) ** 2 * np.exp(-np.abs(e) / 28); cc = lin([178, 186, 214]) * (1 - warm) + lin([255, 186, 160]) * warm; sky = sky * (1 - .55 * cl) + cc * .55 * cl
 world(sky, WK + 'sky.exr')
 
 # ---- ground and water
-SDF, EXT, GP = slab(); gm = ground(SDF, EXT, ripple=.0012); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm)
+SDF, EXT, GP = slab((5.7, 5.2), 2.2, .5); gm = ground(SDF, EXT, ripple=.0012); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm)
 E_, D_ = .92, .0; P = []                      # P = proxy geometry (object, mirrored too?)
 def pw(*a, **k): o = wall(*a, **k); P.append((o, True)); return o
 main, block, side, rome, conc = (photo(n, n, .95, .25) for n in ('main', 'block', 'side', 'rome', 'conc')); cop = plain('coping', (.2, .22, .26), .8, var=.3, scale=2); steel = plain('steel', (.055, .06, .085), .55, var=.25, scale=.5); rail = plain('railm', (.12, .14, .18), .5); wire = plain('wire', (.02, .022, .035), .6); bark = plain('bark', (.045, .04, .042), .9); dry = plain('dry', (.17, .13, .085), .9)
 # graffiti wall with door block (photo), upper wall behind, lower wall with the big black letters (photo)
 pw('main', (-2.5, 27), (10, 25), Z, 5.2, main); pw('block', (-4.9, 26.6), (-2.5, 27), Z, 5.2, block); pw('side', (-6.2, 28.8), (-4.9, 26.6), Z, 5.2, side)
-band('cop', [(-6.3, 28.9), (-4.95, 26.5), (-2.5, 26.9), (10, 24.9), (22, 24)], [(0, 5.12), (-.08, 5.12), (-.08, 5.32), (.6, 5.32)], cop, 10, smooth=False)
+band('cop', [(-6.3, 28.9), (-4.95, 26.5), (-2.5, 26.9), (13.4, 24.4)], [(0, 5.12), (-.08, 5.12), (-.08, 5.32), (.6, 5.32)], cop, 10, smooth=False)
 pw('upper', (-28, 37), (-6, 31), 2, 5.2, photo('upper', 'upper', .92, .2)); wall('ledge', (-28, 37), (-6, 31), -.1, 2.02, plain('dark', (.02, .02, .02))); band('cop2', [(-60, 46), (-28, 36.9), (-6, 30.9)], [(0, 5.12), (-.1, 5.12), (-.1, 5.3), (.6, 5.3)], cop, 10, smooth=False); pw('upper2', (-60, 46), (-28, 37), Z, 5.2, conc, .3, .75)
 LO = [(-16.8, 23.4), (-6, 28.4)]; pw('rome', *LO, Z, 2.2, rome); band('cop3', [(-22.5, 22.9), (-16.8, 23.3), (-6, 28.3)], [(0, 2.16), (-.05, 2.16), (-.05, 2.3), (.45, 2.3)], cop, 10, smooth=False); mesh('fill', [(-16.8, 23.4, 2.2), (-6, 28.4, 2.2), (-6, 31, 2.1), (-28, 37, 2.1), (-60, 46, 2.1), (-60, 29, 2.2), (-22.4, 23, 2.2)], [(0, 1, 2, 3, 4, 5, 6)], plain('soil', (.05, .045, .035), .95, var=.4, scale=1.5))
 pw('nuest', (-22.4, 23), (-16.8, 23.4), Z, 2.2, photo('nuest', 'nuest', .92, .2)); far = curve([(-150, 60), (-100, 38), (-60, 29), (-40, 24.6), (-22.4, 23)], 4); P.append((band('left', far, [(0, Z), (0, 2.2)], conc, 100), True)); band('left', far, [(0, 2.16), (-.05, 2.16), (-.05, 2.3), (.45, 2.3)], cop, 10, smooth=False)
@@ -30,11 +30,13 @@ for x0, x1, n, k in ((-30, -25.8, 'n_ma', 3.2), (-35.6, -31.8, 'n_tk', 3.4), (-4
 B = curve([(6.2, 22.5), (9, 20.6), (14, 17), (20.5, 11), (24, 3), (24.6, -5), (21.5, -12), (14, -15.2), (4, -16.3), (-4, -16.7), (-7.4, -17.3)], .8)[::-1]      # walking left to right seen from the car = away on its left hand
 B = B[::-1]; bank = photo('bank', 'bank', .6, .6); bush = photo('bush', 'bush', .95, 1.2, alpha=True); bush2 = photo('bush2', 'bush', .7, .8, alpha=True)
 SL = [(0, Z), (1.4, .75), (3.2, 1.75), (5.2, 2.7), (7.5, 3.1), (16, 3.6)]; P.append((band('bank', B, SL, bank, 95, .02, v=[0, .27, .6, .97, .99, .995]), True))
-def hedge(line, off, z, h, mat, u, ul=70, amp=.45):
+def hedge(line, off, z, h, mat, u, ul=70, amp=.14):
     L = band('hedge', line, [(off, z), (off + .6, z + h)], mat, ul, u); n = len(line); f = fbm(np.linspace(0, n / 5, n)[None].astype(np.float32), np.full((1, n), off, np.float32), 9, 4)[0]
     for i in range(n): L.data.vertices[2 * i + 1].co.z += h * amp * 4 * (f[i] - .5)
     return L
-P.append((hedge(B, 5.6, 2.1, 4.6, bush, .1), True)); hedge(B, 8.5, 2.6, 5.4, bush2, .45, 80)
+hedge(B, 5.6, 2.1, 4.4, bush, .1); hedge(B, 8.5, 2.6, 4.9, bush2, .45, 80); hp = band('hp', B, [(5.6, 2.1), (6.2, 7.0)], None, 1); P.append((hp, True)); hp.hide_render = True
+g = np.random.default_rng(12); shr = [plain('shr%d' % i, c, .85) for i, c in enumerate([(.02, .032, .022), (.035, .042, .024), (.05, .04, .025)])]
+for i in range(34): j = g.integers(3, len(B) - 2); n_ = np.array([-(B[j + 1] - B[j - 1])[1], (B[j + 1] - B[j - 1])[0]]); n_ /= np.linalg.norm(n_); r = g.choice([1.2, 1.7, 2.4, 3.1], p=[.35, .3, .2, .15]); shrub((*(B[j] + n_ * g.uniform(8.6, 12)), 4.6 + g.uniform(-.4, 1.)), r, shr[g.integers(3)], 100 + i, int(1500 * r), (.08, .2), 1.3)
 S0, S1 = np.array([6., 22.3, 0]), np.array([12.6, 28.6, 5.2]); d = S1 - S0
 for off in ((-.35, .25), (.75, -.65)): o = np.array([*off, 0]); railing([(S0 + o)[:2], (S1 + o)[:2]], .15, rail, 1.05, .2, .028, 5.3)
 stp = plain('steps', (.12, .13, .15), .9, var=.3, scale=3)
@@ -65,7 +67,7 @@ dx = -(17.4 - 16.6) / 34
 for x0, w, n, k in ((-9.6, 3.9, 'n_tk', 3.3), (-15.6, 4.1, 'n_ma', 3.2), (-21.8, 4.5, 'n_al', 2.7), (-31, 8, 'n_low', 3.2)): y = lambda x: -16.6 + (x + 6) * -dx * -1 + .05; wall('g', (x0, -16.6 + (x0 + 6) * .0235 + .05), (x0 - w, -16.6 + (x0 - w + 6) * .0235 + .05), Z, 3.3, photo(n + 'b', n, k, .8, (.66, .95, 1.5)))
 for x in (-7.2, -13.6, -19.9, -26.6, -30.2): o = box('pier', (x, -16.6 + (x + 6) * .0235 + .22, 1.7), (1.3, .7, 3.5), plain('pierm', (.24, .25, .27), .9, var=.35, scale=1.2)); P.append((o, True))
 P.append((mesh('deck', [(-6, -16.7, 3.42), (-40, -17.5, 3.42), (-160, -60, 3.42), (-160, -160, 3.6), (40, -160, 3.6), (-6, -30, 3.6)], [(0, 1, 2, 3, 4, 5)], plain('deck', (.1, .1, .085), .95, var=.4, scale=.6)), False))
-railing([(-6, -17), (-40, -17.9), (-60, -19.6)], 3.45, rail, 1.1, .16, .014); L2 = curve([(-4, -21), (-40, -22), (-90, -32), (-150, -60)], 1); hedge(L2[::-1][::-1], 1.2, 3.2, 3.2, bush, .3); hedge(L2, 5, 3.2, 4.6, bush2, .7)
+pw('wing', (-5.9, -26), (-5.9, -16.55), Z, 3.5, conc, .5, .6); railing([(-6, -17), (-40, -17.9), (-60, -19.6)], 3.45, rail, 1.1, .16, .014); L2 = curve([(-4, -21), (-40, -22), (-90, -32), (-150, -60)], 1); hedge(L2[::-1][::-1], 1.2, 3.2, 3.2, bush, .3); hedge(L2, 5, 3.2, 4.6, bush2, .7)
 hall(-30, -52, 46, 18, 8, .06); hall(28, -58, 40, 18, 7, -.1); stack(-76, -44, 3, 4, .2, 3.4, 9); stack(-6, -46, 2, 3, 0, 3.4, 11)
 for i, (x, y, h) in enumerate([(-12, -24, 8), (3, -27, 9), (-36, -25, 9), (-50, -27, 7), (18, -25, 8)]): tree((x, y, 3.3), h, bark, i + 13, depth=8)
 for i, (x, y, h) in enumerate([(-22, -26, 6), (-25, -28, 4.6), (12, -26, 5)]): palm((x, y, 3.3), h, bark, dk, i + 20)
@@ -76,8 +78,8 @@ for f in FL:
 LP = [lamp((-3.5, -19, 3.4), 6.2, rail, glow('sodium', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 700, .16), lamp((-28, -19.6, 3.4), 6.2, rail, glow('sodium2', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 700, .16)]
 farl = glow('farl', (1, .75, .45), 30); farw = glow('farw', (.9, .95, 1), 26); g = np.random.default_rng(3)
 for i in range(46): a = math.radians(g.uniform(150, 215)); r = g.uniform(150, 260); bpy.ops.mesh.primitive_ico_sphere_add(radius=g.uniform(.12, .3), location=(r * math.cos(a), r * math.sin(a), g.uniform(3, 11)), subdivisions=1); bpy.context.object.data.materials.append(farl if g.random() < .7 else farw)
-sil = glow('sil', lin([50, 58, 86]), 1)
-for i in range(60): a = math.radians(145 + i * 1.3 + g.normal(0, .5)); r = 265 + g.normal(0, 12); h = g.choice([5, 7, 9, 13, 18], p=[.3, .3, .2, .13, .07]) + g.uniform(0, 2); box('sil', (r * math.cos(a), r * math.sin(a), h / 2), (g.uniform(8, 26), g.uniform(8, 26), h), sil, a)
+sil = glow('sil', lin([60, 68, 98]), 1)
+for i in range(60): a = math.radians(145 + i * 1.3 + g.normal(0, .5)); r = 265 + g.normal(0, 12); h = g.choice([4, 5, 6, 9, 13], p=[.3, .3, .2, .13, .07]) + g.uniform(0, 2); box('sil', (r * math.cos(a), r * math.sin(a), h / 2), (g.uniform(8, 26), g.uniform(8, 26), h), sil, a)
 # road bridge far downriver
 br = plain('bridge', (.13, .14, .17), .8)
 for i in range(9): box('pile', (-175, -75 + i * 22, 3), (2.4, 2.4, 7), br)

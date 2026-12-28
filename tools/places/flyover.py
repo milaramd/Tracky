@@ -1,7 +1,7 @@
 """Place `flyover`: under the motorway bridge. Street frame: u along the street, v towards the graffiti wall, car at 0. `python3 flyover.py [width] [samples] [stage]`"""
 import sys; sys.path.insert(0, '/home/claude/e46/tools/places')
 import kit; from natur import *
-W = '/home/claude/e46/work/places/flyover/'; ROT = 94.; SUN_U, SUN_E = -47., 8.6          # degrees: sun in the street frame, height
+W = '/home/claude/e46/work/places/flyover/'; ROT = 94.; SUN_U, SUN_E = -47., 7.0          # degrees: sun in the street frame, height
 width, spp = (int(a) for a in (sys.argv[1:3] + ['1024', '24'][len(sys.argv) - 1:])[:2]); stage = sys.argv[3] if len(sys.argv) > 3 else 'all'
 s = kit.reset(); root = link(bpy.data.objects.new('root', None)); root.rotation_euler[2] = R(ROT); g = np.random.default_rng(1)
 def world(u, v, z=0): a = R(ROT); return np.array([u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), z])
@@ -13,7 +13,7 @@ COLS = [(u, 11.) for u in (-9.8, -3.7, 2.4, 8.5, 19.4, 25.6, 31.8)] + [(u, -21.5
 # ------------------------------------------------------------------ materials
 T = lambda n, d=False: image(W + n + '.png', data=d)
 pav = M('pav', .62, .35); a = pav.tex(T('pav'), 16.8, proj='FLAT'); pav.color(pav.mix(a, (.62, .60, .58, 1), pav.noise(.22, 5, .5, .72, b=.5), 'MULTIPLY')).bump(pav.tex(T('pav_h', 1), 16.8, proj='FLAT'), .004, .8)
-soil = M('soil', .95, .1); a = soil.tex(T('soil'), 8, proj='FLAT', rot=(0, 0, .3)); b = soil.tex(T('soil'), 11.3, proj='FLAT', rot=(0, 0, 1.9)); soil.color(soil.mix(soil.mix(a, b, soil.noise(.35, 3, .42, .58)), (.55, .52, .5, 1), soil.noise(.13, 4, .45, .65), 'MULTIPLY')).bump(soil.tex(T('soil_h', 1), 8, proj='FLAT', rot=(0, 0, .3)), .02, .7)
+soil = M('soil', .95, .1); a = soil.tex(T('soil'), 8, proj='FLAT', rot=(0, 0, .3)); b = soil.tex(T('soil'), 11.3, proj='FLAT', rot=(0, 0, 1.9)); soil.color(soil.mix(soil.mix(soil.mix(a, b, soil.noise(.35, 3, .42, .58)), (.17, .15, .125, 1), .45), (.55, .52, .5, 1), soil.noise(.13, 4, .45, .65), 'MULTIPLY')).bump(soil.tex(T('soil_h', 1), 8, proj='FLAT', rot=(0, 0, .3)), .02, .7)
 turf = M('turf', .95, .1); a = turf.tex(T('soil'), 8, proj='FLAT', rot=(0, 0, .3)); turf.color(turf.mix(a, lin((92, 100, 50)), turf.noise(.8, 6, .40, .55)))
 asph = M('asph', .8, .3); asph.color(asph.mix(asph.tex(T('asph'), 5, proj='FLAT'), (.6, .6, .6, 1), asph.noise(.2, 5, .45, .65), 'MULTIPLY')).bump(asph.tex(T('asph'), 5, proj='FLAT'), .006, .5)
 conc = M('conc', .85, .2); conc.color(conc.mix(conc.tex(T('conc'), 4), (.55, .53, .5, 1), conc.noise(.35, 5, .45, .7), 'MULTIPLY')); kerb = M('kerb', .8, .25); kerb.color(kerb.mix(kerb.tex(T('conc'), 1.7), (.85, .84, .82, 1), .5, 'MULTIPLY'))
@@ -57,14 +57,16 @@ for a, b in ((-50, DA[0]), (DA[1], DB[0]), (DB[1], 60)):
     for z in (11.55, 11.2): lines.append((np.array([(a, WV, z), ((a + b) / 2, WV, z), (b, WV, z)]), [.05] * 3))
     for u in np.arange(a, b, 2.4): lines.append((np.array([(u, WV, 10.7), (u, WV, 11.1), (u, WV, 11.55)]), [.035] * 3))
 mesh('rail', *tubes(lines, 8), steel.m, root=root, smooth=True)
-# the green sign on the bridge: arrows and lines of lettering without readable names
-sg = np.zeros((300, 520, 3), np.uint8); sg[:] = (74, 108, 20); cv2.rectangle(sg, (8, 8), (511, 291), (225, 230, 225), 5)
-for r_, (y, L) in enumerate(((46, 250), (98, 180), (150, 300), (202, 330), (252, 220))):
-    x = 60
-    while x < 60 + L: w = g.integers(9, 22); cv2.rectangle(sg, (int(x), y - (22 if g.random() < .3 else 15)), (int(x + w - 5), y), (215, 220, 215), -1); cv2.rectangle(sg, (int(x + 4), y - 10), (int(x + w - 9), y - 5), (74, 108, 20), -1); x += w
-cv2.arrowedLine(sg, (460, 250), (460, 60), (225, 230, 225), 14, tipLength=.35); sm = M('sign', .5, .4); sm.color(sm.tex(image(sg, 'sign'), 1, proj='FLAT', src='UV'))
-mesh('sign', [(13.6, WV + 1.2, 11.2), (17.6, WV + 1.2, 11.2), (17.6, WV + 1.2, 13.6), (13.6, WV + 1.2, 13.6)], [(0, 1, 2, 3)], sm.m, uv=[(0, 0), (1, 0), (1, 1), (0, 1)], root=root); mesh('signp', *tubes([(np.array([(u, WV + 1.3, 10), (u, WV + 1.3, 12), (u, WV + 1.3, 13.6)]), [.08] * 3) for u in (14.3, 16.9)], 8), steel.m, root=root)
-
+# the green road sign, places as in the photo: on the edge of the second deck and once more over the street
+from PIL import Image, ImageDraw, ImageFont
+im = Image.new('RGB', (1000, 620), (20, 108, 74)); dr = ImageDraw.Draw(im); dr.rounded_rectangle((14, 14, 985, 605), 30, outline=(228, 232, 228), width=9); F_ = lambda z: ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-SemiBold.ttf', z)
+for i, l in enumerate(("L'Hospitalet", 'Cornellà', 'Avda. Carrilet', 'Zones Industrials', 'Centre Comercial')): dr.text((60, 42 + 108 * i), l, (232, 236, 232), font=F_(82))
+dr.line((890, 540, 890, 150), (228, 232, 228), 24); dr.polygon([(840, 190), (940, 190), (890, 90)], (228, 232, 228))
+sm = M('sign', .5, .4); sm.color(sm.tex(image(np.array(im)[..., ::-1].copy(), 'sign'), 1, proj='FLAT', src='UV')); Uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+def sign(u, v0, v1, z0, z1): # v0 = reader's left
+    mesh('sign', [(u, v0, z0), (u, v1, z0), (u, v1, z1), (u, v0, z1)], [(0, 1, 2, 3)], sm.m, uv=Uv, root=root); box('signb', u + .02, u + .08, min(v0, v1), max(v0, v1), z0, z1, steel.m, root)
+sign(15.62, 13.6, 9.2, 8.75, 11.5); sign(49.8, -7.2, -12.2, 5.6, 8.7)
+mesh('gantry', *tubes([(np.array([(50, KE + 1, 0), (50, KE + 1, 4), (50, KE + 1, 8)]), [.16] * 3), (np.array([(50, KE + 1, 7.7), (50, -9, 7.8), (50, -12.4, 7.8)]), [.1] * 3), (np.array([(50, KE + 1, 6.3), (50, -9, 6.3), (50, -12.4, 6.3)]), [.08] * 3)], 10), steel.m, root=root, smooth=True)
 # ------------------------------------------------------------------ street furniture
 def bollard(u, v): box('bol', u - .055, u + .055, v - .055, v + .055, -.05, 1.0, dark.m, root, .012)
 for u in list(np.arange(-34, -8, 2.2)) + list(np.arange(9.2, 48, 2.2)): bollard(u, KE + .45)
@@ -75,8 +77,8 @@ for u, v, h, a, sg_ in ((44, FO - .8, 5, .01, 1), (62, FO - .8, 5, .01, 1), (52,
 # ------------------------------------------------------------------ houses
 def tower(u0, u1, v0, v1, floors, brick, seed, fh=2.9, bal='x', base=1):
     """brick block: light floor lines, white roller blinds, balconies on one side"""
-    q = np.random.default_rng(seed); H = floors * fh + 1.2; bm = M('brick', .85, .2); n = bm.mix(lin(brick), lin([c * .82 for c in brick]), bm.noise(.5, 5, .35, .65)); bm.color(bm.mix(n, (.8, .8, .8, 1), bm.noise(7, 3, .4, .6, stretch=(.4, .4, 6)), 'MULTIPLY')); box('tw', u0, u1, v0, v1, 0, H, bm.m, root)
-    if base: box('twb', u0 - .06, u1 + .06, v0 - .06, v1 + .06, 0, fh * 1.4, white.m, root)
+    q = np.random.default_rng(seed); H = floors * fh + 1.2; bm = M('brick', .85, .2); n = bm.mix(lin(brick), lin([c * .85 for c in brick]), bm.noise(.5, 5, .35, .65)); bm.color(bm.mix(n, (.8, .8, .8, 1), bm.noise(7, 3, .4, .6, stretch=(.4, .4, 6)), 'MULTIPLY')); box('tw', u0, u1, v0, v1, 0, H, bm.m, root)
+    if base: box('twb', u0 - .06, u1 + .06, v0 - .06, v1 + .06, 0, fh * 1.4, plinth.m, root)
     ln, wi, gl, ba = [], [], [], []
     for f in range(1, floors + 1):
         z = f * fh; (f % 3 == 1) and ln.append((u0 - .04, u1 + .04, v0 - .04, v1 + .04, z - .12, z + .06))
@@ -90,7 +92,7 @@ def tower(u0, u1, v0, v1, floors, brick, seed, fh=2.9, bal='x', base=1):
             for sd_ in (0, 1):
                 p = (u0, u1)[sd_]; d = (p - 1.3, p) if sd_ == 0 else (p, p + 1.3); m = (v0 + v1) / 2; ba.append((*d, m - 2.6, m + 2.6, z - .15, z)); e = (p - 1.3, p - 1.22) if sd_ == 0 else (p + 1.22, p + 1.3); ba.append((*e, m - 2.6, m + 2.6, z, z + 1.0)); p = (v0, v1)[sd_]; d = (p - 1.3, p) if sd_ == 0 else (p, p + 1.3); m = u0 + (u1 - u0) * .28; ba.append((m - 2.2, m + 2.2, *d, z - .15, z)); e = (p - 1.3, p - 1.22) if sd_ == 0 else (p + 1.22, p + 1.3); ba.append((m - 2.2, m + 2.2, *e, z, z + 1.0))
     boxes('ln', ln, white.m, root); boxes('gl', gl, glass.m, root); boxes('wi', wi, blind.m, root); ba and boxes('ba', ba, balm.m, root)
-glass = M('glass', .12, .7, lin((52, 62, 74))); blind = M('blind', .7, .3, lin((214, 214, 210))); balm = M('balc', .7, .3, lin((196, 188, 172)))
+plinth = M('plinth', .8, .2, lin((158, 158, 140))); glass = M('glass', .12, .7, lin((52, 62, 74))); blind = M('blind', .7, .3, lin((214, 214, 210))); balm = M('balc', .7, .3, lin((196, 188, 172)))
 BR = (150, 102, 80)
 tower(86, 100, 22, 36, 13, BR, 1); tower(104, 118, 26, 40, 13, (144, 98, 78), 2); tower(112, 126, 2, 14, 5, (176, 150, 118), 9); tower(78, 90, 44, 60, 15, (176, 170, 160), 3); tower(60, 74, 62, 78, 9, BR, 4); tower(150, 170, -12, 6, 6, (170, 120, 90), 5)
 tower(128, 146, -44, -28, 9, BR, 7); tower(150, 170, -52, -36, 7, (190, 172, 146), 8)
@@ -100,7 +102,7 @@ q = np.random.default_rng(8); far = M('far', .95, .1, lin((120, 112, 108))); box
 def parked(u, v, col, seed): # vague shapes of cars far away
     q = M('pc', .3, .6, lin(col)); box('p', u, u + 4.1, v, v + 1.7, .3, .95, q.m, root, .16); box('p2', u + .8, u + 3.3, v + .12, v + 1.58, .9, 1.42, glass.m, root, .22); boxes('p3', [(u + x, u + x + .6, v + y, v + y + .2, 0, .6) for x in (.55, 2.95) for y in (-.01, 1.51)], dark.m, root)
 for i, u in enumerate(np.arange(58, 84, 5.2)): parked(u, 19 + .2 * i, [(200, 200, 198), (120, 30, 28), (150, 152, 155), (40, 44, 52), (205, 205, 205)][i % 5], i)
-box('lowwall', 48, 58, 15.5, 15.7, 0, 2.2, white.m, root)
+box('lowwall', 48, 58, 15.5, 15.7, 0, 2.2, plinth.m, root)
 
 # ------------------------------------------------------------------ trees and hedges
 kinds = [plant(f't{i}', broadleaf(20 + i, H=h, trunk=t, leaves=n, size=z, spread=sp), bark.m, leafm[k]) for i, (h, t, n, z, sp, k) in enumerate(((7.5, 2.4, 30000, .085, .75, 0), (6.5, 2.0, 24000, .08, .85, 0), (9, 2.8, 34000, .09, .7, 1), (7.8, 2.2, 5200, .06, .62, 2)))]
@@ -116,6 +118,8 @@ for _ in range(2600):
     u, v = g.uniform(29, 60), g.uniform(FO + .3, 21); (g.random() < 1 - .6 * (u < 34)) and inst(gm, (u, v, .02), g.random() * 6.28, g.uniform(.7, 1.4), root)
 for _ in range(420): u = g.uniform(-50, 28); inst(gm, (u, WV - g.uniform(.1, .7) ** 1.5, .2), g.random() * 6.28, g.uniform(.4, 1.1), root)
 for _ in range(900): u, v = g.uniform(-60, -28), g.uniform(FO + .4, 21); inst(gm, (u, v, .02), g.random() * 6.28, g.uniform(.7, 1.3), root)
+mh = M('mh', .5, .5, lin((70, 68, 66))); mh.m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .6
+for u, v in ((-6.2, 3.6), (10.5, -3.2)): box('mh', u - .32, u + .32, v - .32, v + .32, -.02, .004, mh.m, root); boxes('mhr', [(u - .28 + .08 * i, u - .245 + .08 * i, v - .28 + .08 * j, v - .245 + .08 * j, .003, .008) for i in range(7) for j in range(7)], mh.m, root)
 # leaves blown on to the paving
 n = 420; c = np.c_[g.uniform(-26, 32, n), FO - np.abs(g.normal(0, 2.6, n)), np.full(n, .012)]; c = c[c[:, 1] > KE]; V, F, rnd = leafcards(g, c, .055, flat=.08); V[:, 2] = np.abs(V[:, 2] - .012) * .5 + .006; mesh('fallen', V, F, leafm[2], attr={'rnd': rnd}, root=root)
 
@@ -126,9 +130,9 @@ def sky(w=2048):
     c = c * (1 + .9 * np.exp(-an / 42)[..., None]) + np.array([1., .62, .25]) * (1.5 * np.exp(-an / 10) + 6 * np.exp(-an / 2.6))[..., None] + np.array([1., .5, .2]) * (.35 * np.exp(-np.abs(el) / 6) * np.exp(-an / 50))[..., None]
     x, y = d[..., 0] / np.maximum(d[..., 2] + .12, .06), d[..., 1] / np.maximum(d[..., 2] + .12, .06); f = fbm(2048, 2.3, 77, 2); f2 = fbm(2048, 1.7, 78, 6); s_ = lambda im, z, q: cv2.remap(im, ((x * z + 5) * 200 % 2047).astype(np.float32), ((y * z * q + 5) * 200 % 2047).astype(np.float32), cv2.INTER_LINEAR)
     cl = np.clip(s_(f, .55, 2.4) * .6 + s_(f2, .8, 3.) * .4 - .55, 0, 1.4) * np.clip(el / 9, 0, 1) * np.clip((80 - el) / 40, 0, 1); cl = cv2.GaussianBlur(cl.astype(np.float32), (0, 0), 1.2)[..., None]; cc = np.array([1.0, .86, .72]) * (.85 + .9 * np.exp(-an / 35)[..., None]); c = c * (1 - .42 * cl) + cc * .42 * cl
-    c = np.where(el[..., None] < 0, np.array([.20, .17, .13]), c); write_hdr(W + 'sky.hdr', c)
+    c = np.where(el[..., None] < 0, np.array([.20, .17, .13]), c); c = c * np.array([.90, 1., 1.14]); write_hdr(W + 'sky.hdr', c)
 sky(); world_image(W + 'sky.hdr', 1.35)
-sun(sd, 6.2, (1., .60, .29), .7)
+sun(sd, 6.4, (1., .65, .35), .7)
 def shade_link(): pass
 
 # ------------------------------------------------------------------ proxy
@@ -144,7 +148,7 @@ def proxy():
     kit.export_proxy(P, kit.ROOT + 'static/places/flyover/place.glb'); print('proxy triangles', sum(len(p.vertices) - 2 for o in P for p in o.data.polygons)); [bpy.data.objects.remove(o) for o in P]
 def finish():
     x = read_exr(W + f'r{width}.exr'); d_ = dirs(width); an = np.degrees(np.arccos(np.clip(d_ @ sd.astype(np.float32), -1, 1))); vis = np.clip(x.max(-1) / 3, 0, 1)
-    x = x + (np.array([1., .85, .6]) * (30 * (an < .75) * (x.max(-1) > 2.2))[..., None]).astype(np.float32); x = bloom(x, .10, (5, 22, 90), 14); x = lift(x, 1.1, .10); d = curve(x, 1.12, .003, .62, 5.5); d = grade(d, 1.08, 1.10, .36, (1.02, 1., .965))
+    x = x + (np.array([1., .85, .6]) * (30 * (an < .75) * (x.max(-1) > 2.2))[..., None]).astype(np.float32); x = bloom(x, .10, (5, 22, 90), 14); x = lift(x, 1.1, .10); d = curve(x, 1.12, .003, .62, 5.5); d = grade(d, 1.04, 1.13, .38, (1.0, 1., .985))
     b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); d = np.clip(d + (d - b) * .45, 0, 1); save(W + 'pano.png', d, .007)
     L = [dict(dir=kit.app_dir(sd), size=1.6, color=[1, .78, .48], power=70)]
     kit.finish('flyover', W + 'pano.png', dict(id='flyover', name='Under the flyover', eye=[0, 1.5, 0], far=95, gain=1.15, shadow=.8, sun=dict(dir=kit.app_dir(sd), color=[1, .72, .42], intensity=2.6), lights=L, view=dict(pos=[4.6, 1.2, 5.2], target=[0, .62, 0]), start='light'))

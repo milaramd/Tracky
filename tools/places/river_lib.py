@@ -108,16 +108,16 @@ def ground(sdf, ext, water_tint=(.012, .018, .028), conc=(.21, .21, .2), power=3
     wob = mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', fine, .5), .02); j = mth(t, 'MINIMUM', joint(mth(t, 'ADD', u, wob), 5.2, .014), joint(mth(t, 'ADD', v, wob), 4.1, .014))
     warp = N(t, 'VectorMath', _operation='ADD'); ln(t, P, warp.inputs[0]); wn = N(t, 'TexNoise', Scale=1.1, Detail=5); ln(t, P, wn.inputs[0]); ln(t, wn.outputs[1], warp.inputs[1]); vo = N(t, 'TexVoronoi', _feature='DISTANCE_TO_EDGE', Scale=.36); ln(t, warp.outputs[0], vo.inputs[0])
     crack = mth(t, 'MAXIMUM', ramp(t, vo.outputs[0], .0015, .006), ramp(t, mid, .46, .54)); line = mth(t, 'MINIMUM', j, crack)
-    pud = mth(t, 'MULTIPLY', ramp(t, h, .02, -.03), wet); edge = ramp(t, d, .9, .05)        # standing water; the slab gets wetter towards its edge
+    pud = mth(t, 'MULTIPLY', ramp(t, h, .02, -.03), wet); edge = ramp(t, d, 1.5, .1)        # standing water; the slab gets wetter towards its edge
     damp = mth(t, 'MULTIPLY', mth(t, 'MAXIMUM', ramp(t, h, .24, .0), edge), wet)
-    alb = mix(t, ramp(t, mid, .3, .7), tuple(np.array(conc) * .72), tuple(np.array(conc) * 1.18)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, grit, .52, .72), .55), alb, tuple(np.array(conc) * 1.7)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, vf, .55, .7), .6), alb, tuple(np.array(conc) * .35))
+    alb = mix(t, ramp(t, mid, .3, .7), tuple(np.array(conc) * .82), tuple(np.array(conc) * 1.12)); st2 = noise(t, P, 5.5, 9, .72, .4); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, st2, .5, .68), .55), alb, tuple(np.array(conc) * .5)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, st2, .42, .3), .4), alb, tuple(np.array(conc) * 1.45)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, grit, .52, .72), .55), alb, tuple(np.array(conc) * 1.7)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, vf, .55, .7), .6), alb, tuple(np.array(conc) * .35))
     alb = mix(t, mth(t, 'MULTIPLY', ramp(t, fine, .6, .75), .5), alb, tuple(np.array(conc) * np.array([.62, .55, .45]))); alb = mix(t, mth(t, 'MULTIPLY', damp, .5), alb, tuple(np.array(conc) * .2)); alb = mix(t, line, tuple(np.array(conc) * .12), alb)
     bh = mth(t, 'ADD', mth(t, 'MULTIPLY', grit, .5), mth(t, 'ADD', mth(t, 'MULTIPLY', vf, .3), mth(t, 'MULTIPLY', line, .8))); bp = N(t, 'Bump', Strength=.5, Distance=.006); ln(t, bh, bp.inputs['Height'])
     b = N(t, 'BsdfPrincipled'); b.inputs['IOR'].default_value = 1.4; ln(t, alb, b.inputs['Base Color']); ln(t, ramp(t, damp, .0, 1., .7, .34), b.inputs['Roughness']); ln(t, bp.outputs[0], b.inputs['Normal'])
     # water: dark body + mirror, mirror share rises towards grazing angles (a little stronger than physical, as in the long-exposure photos)
     lw = N(t, 'LayerWeight', Blend=.5); f = mth(t, 'ADD', .02, mth(t, 'MULTIPLY', mth(t, 'POWER', lw.outputs[1], power), top - .02)); rp = N(t, 'TexNoise', Scale=.9, Detail=3); st = N(t, 'Mapping'); st.inputs['Scale'].default_value = (1, 1.6, 1); ln(t, P, st.inputs[0]); ln(t, st.outputs[0], rp.inputs[0])
     bw = N(t, 'Bump', Strength=1., Distance=ripple); ln(t, rp.outputs[0], bw.inputs['Height']); gl = N(t, 'BsdfGlossy', Roughness=rough_w); ln(t, bw.outputs[0], gl.inputs['Normal']); gl.inputs[0].default_value = (*mirror, 1)
-    df = N(t, 'BsdfDiffuse'); ln(t, mix(t, ramp(t, d, -1.2, .2), water_tint, mix(t, .35, alb, tuple(np.array(conc) * .2))), df.inputs[0]); w = N(t, 'MixShader'); ln(t, f, w.inputs[0]); ln(t, df.outputs[0], w.inputs[1]); ln(t, gl.outputs[0], w.inputs[2])
+    df = N(t, 'BsdfDiffuse'); ln(t, mix(t, ramp(t, d, -2.6, .1), water_tint, mix(t, .35, alb, tuple(np.array(conc) * .2))), df.inputs[0]); w = N(t, 'MixShader'); ln(t, f, w.inputs[0]); ln(t, df.outputs[0], w.inputs[1]); ln(t, gl.outputs[0], w.inputs[2])
     x = N(t, 'MixShader'); ln(t, mth(t, 'MAXIMUM', pud, ramp(t, d, .03, -.03)), x.inputs[0]); ln(t, b.outputs[0], x.inputs[1]); ln(t, w.outputs[0], x.inputs[2]); ln(t, x.outputs[0], o.inputs[0]); return m
 
 # ---------- things

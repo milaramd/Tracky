@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#445}canvas{display:block}</style><canvas id="c"></canvas><script type="module">
+import * as T from '/vendor/three.js'; import { Places, studio } from '/app/places.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; const s = new T.Scene(), cam = new T.PerspectiveCamera(32, W / H, .05, 200), P = new Places(r);
+s.background = new T.Color(q.get('bg') ? '#' + q.get('bg') : '#5b6470'); const env = P.fromShader(studio).texture;
+// striped tunnel: shows every dent
+const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#0c0d10'; x.fillRect(0, 0, 1024, 512); x.fillStyle = '#fff'; for (let i = 0; i < 9; i++) x.fillRect(0, 40 + i * 26, 1024, 10); for (let i = 0; i < 32; i++) x.fillRect(i * 32, 20, 5, 245); x.fillStyle = '#333'; x.fillRect(0, 300, 1024, 212);
+const st = new T.CanvasTexture(c); st.mapping = T.EquirectangularReflectionMapping; st.colorSpace = T.SRGBColorSpace; const stripes = new T.PMREMGenerator(r).fromEquirectangular(st).texture;
+const key = new T.DirectionalLight(0xffffff, 1.1), low = new T.DirectionalLight(0xffffff, .6); key.position.set(3, 6, 4); low.position.set(-1, -5, 1.5); s.add(key, low); s.environment = env;
+const mats = {}, paint = new T.MeshPhysicalMaterial({ color: 0x050507, metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7 }), L = new T.GLTFLoader(), kits = {};
+function prep(g, kit) { const M = []; g.traverse(o => { if (!o.isMesh) return; o.userData.node = (o.name.includes('__') ? o.name : o.parent.name).replace(/_\d+$/, ''); o.userData.mat = o.material.name; if (!kit) mats[o.material.name] ??= o.material; if (o.material.name === 'paint') o.material = paint; else if (kit && mats[o.material.name]) o.material = mats[o.material.name]; M.push(o); }); s.add(g); return M; }
+const car = prep((await L.loadAsync('/models/body.glb')).scene), body = new T.Group();
+const mech = q.get('mech') ? prep((await L.loadAsync('/models/mech.glb')).scene) : [];
+const floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x50565e, roughness: .9 })); floor.rotation.x = -Math.PI / 2; s.add(floor);
+window.fit = async (ids, onlyKit) => { for (const k in kits) kits[k].M.forEach(m => m.visible = false); const rep = new Set();
+  for (const id of ids) { kits[id] ??= await (async () => { const v = '?' + Date.now(), j = await (await fetch(`/kit/${id}.json` + v)).json(); return { j, M: prep((await L.loadAsync(`/kit/${id}.glb` + v)).scene, true) }; })(); kits[id].M.forEach(m => m.visible = true); kits[id].j.replaces.forEach(z => rep.add(z)); }
+  car.forEach(m => m.visible = !onlyKit && !rep.has(m.userData.node) && !rep.has(m.userData.node.split('__')[0])); };
+window.shot = (pos, at, fov = 32, o = {}) => { s.environment = o.stripes ? stripes : env; paint.color.set(o.color ?? 0x050507); cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...pos); cam.lookAt(...at); floor.visible = pos[1] > 0; paint.side = o.back ? T.FrontSide : T.DoubleSide; r.render(s, cam); };
+window.ready = true;
+</script>

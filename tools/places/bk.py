@@ -119,6 +119,6 @@ def carshape(n=(46, 100)):
 def covered(cx, cz, yaw, m, seed=0, sx=1, sy=1, sz=1, px=5):
     """a car under a cloth"""
     import cv2; from texkit import noise
-    x, z, h = carshape((116, 256)); h = cv2.GaussianBlur(h, (0, 0), 3.2); e = cv2.GaussianBlur((h > .3).astype(np.float32), (0, 0), 2.5); X, Z = np.meshgrid(x, z); n = noise(256, 116, 26, seed, 4) - .5; n2 = noise(256, 116, 9, seed + 1, 3) - .5; s = np.exp(-((h - .45) / .45) ** 2)
-    H = np.where(e > .02, h * np.clip(e * 1.1, 0, 1), 0) + n * .05 * e + n2 * .03 * s * e; H = np.clip(H, 0, None); X = X * (1 + .03 * n) + n2 * .10 * s; Z = Z + n * .10 * s; X, Z, H = X * sx, Z * sz, H * sy; c, q = math.cos(yaw), math.sin(yaw); XX, ZZ = cx + X * c + Z * q, cz - X * q + Z * c
+    x, z, h = carshape((116, 256)); h = cv2.GaussianBlur(cv2.morphologyEx(h, cv2.MORPH_CLOSE, np.ones((31, 21))), (0, 0), 5); e = cv2.GaussianBlur((h > .3).astype(np.float32), (0, 0), 2.5); X, Z = np.meshgrid(x, z); n = noise(256, 116, 26, seed, 4) - .5; n2 = noise(256, 116, 9, seed + 1, 3) - .5; s = np.exp(-((h - .45) / .45) ** 2)
+    H = np.where(e > .02, h * np.clip(e * 1.1, 0, 1), 0) + n * .035 * e + n2 * .012 * s * e; H = np.clip(H, 0, None); X = X * (1 + .02 * n) + n2 * .05 * s; Z = Z + n2 * .06 * s; X, Z, H = X * sx, Z * sz, H * sy; c, q = math.cos(yaw), math.sin(yaw); XX, ZZ = cx + X * c + Z * q, cz - X * q + Z * c
     H = np.where(H < .02, -.02, H); return grid(XX, H, ZZ, m, X, Z, px=px, flip=True, name='cover')

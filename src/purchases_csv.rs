@@ -17,7 +17,7 @@ use crate::{
     error::{ApiError, ApiResult},
     events::{self, EventData, EventKind},
     input::{Query, Validate},
-    part_index::{Hit, KnownPart, PartIndex},
+    part_index::{Hit, KnownPart, PartIndex, normalise},
     parts::{self, PartState, PartStatus},
     purchases::{self, Listed, Pick, Purchase, PurchaseData, PurchaseStatus, Totals},
     sheet::{self, Column, Record, RowStatus, Side, Table},
@@ -34,17 +34,17 @@ pub async fn export(State(app): State<Shared>) -> ApiResult<Response> {
             let states = parts::all(&tx)?;
             let index = PartIndex::build(&tx, &shared.catalog, &states)?;
             let mut csv = String::from("\u{feff}");
-            write_row(&mut csv, Column::ALL.iter().map(|c| c.as_str().to_owned()));
+            let columns = || Column::ALL.iter().filter(|c| **c != Column::OldRef);
+            write_row(&mut csv, columns().map(|c| c.as_str().to_owned()));
             for listed in purchases::listed(&tx, &shared.catalog)? {
                 let part_id = listed.purchase.data.part_id.as_deref();
                 let part = part_id.and_then(|id| index.by_id(id));
                 let priority = part_id
                     .and_then(|id| states.get(id))
                     .map_or(0, |s| s.priority);
-                let cells = Column::ALL.iter();
                 write_row(
                     &mut csv,
-                    cells.map(|column| cell(*column, &listed, part, priority)),
+                    columns().map(|column| cell(*column, &listed, part, priority)),
                 );
             }
             Ok(csv)
@@ -95,6 +95,7 @@ fn cell(column: Column, listed: &Listed, part: Option<&KnownPart>, priority: u8)
         Column::Optional => if data.optional { "yes" } else { "no" }.to_owned(),
         Column::Choice => text(&data.choice),
         Column::Note => data.note.clone(),
+        Column::OldRef => String::new(),
     }
 }
 
@@ -172,6 +173,8 @@ struct RowReport {
     matched_by: Option<MatchedBy>,
     /// Of the linked part, once the row is in.
     part_status: Option<PartStatus>,
+    /// Of a row left alone: what the file knows and the stored purchase does not.
+    lacks: Vec<Column>,
 }
 
 /// A purchase, or for a skipped row as much of it as could be read.
@@ -225,6 +228,8 @@ struct Summary {
     new: usize,
     update: usize,
     exists: usize,
+    /// Those of `exists` that an update would complete.
+    incomplete: usize,
     skip: usize,
     #[serde(flatten)]
     totals: Totals,
@@ -235,7 +240,10 @@ impl Summary {
         match row.action {
             Action::New => self.new += 1,
             Action::Update => self.update += 1,
-            Action::Exists => self.exists += 1,
+            Action::Exists => {
+                self.exists += 1;
+                self.incomplete += usize::from(!row.lacks.is_empty());
+            }
             Action::Skip => self.skip += 1,
         }
         if matches!(row.action, Action::New | Action::Update) {
@@ -444,11 +452,12 @@ impl<'a> Importer<'a> {
             let part_id = part.map(|part| part.id.as_str());
             let by_part = part_id
                 .and_then(|id| self.unclaimed(record, &part_key(id, cell(Column::Ref), shop)));
-            by_part.or_else(|| {
+            let by_name = by_part.or_else(|| {
                 let id = self.unclaimed(record, &name_key(label?, loose_reference, shop))?;
                 let linked = self.existing[&id].data.part_id.as_deref();
                 (linked.is_none() || part_id.is_none() || linked == part_id).then_some(id)
-            })
+            });
+            by_name.or_else(|| self.earlier(record, part_id))
         });
         self.taken.extend(matched);
         let before = matched.map(|id| &self.existing[&id]);
@@ -517,6 +526,7 @@ impl<'a> Importer<'a> {
             part: part.map(PartSummary::of),
             matched_by,
             part_status: None,
+            lacks: Vec::new(),
         };
         if !row.problems.is_empty() {
             return Ok(row);
@@ -544,6 +554,9 @@ impl<'a> Importer<'a> {
                 .extend(self.fit(data, date)?.map(str::to_owned));
         } else {
             purchases::follow(self.conn, before.map(|b| &b.data), data)?;
+            if let Some(before) = before {
+                purchases::release(self.conn, before, data)?;
+            }
         }
         match (&data.part_id, priority) {
             (Some(part_id), Some(priority)) => self.set_priority(part_id, priority)?,
@@ -577,6 +590,7 @@ impl<'a> Importer<'a> {
                 .map(PartSummary::of),
             matched_by,
             part_status: None,
+            lacks: self.lacks(record, &purchase.data)?,
         };
         if let Some(part_id) = part_id {
             row.part_status = Some(parts::load(self.conn, part_id)?.status);
@@ -637,12 +651,54 @@ impl<'a> Importer<'a> {
             }
             return Some((hit.part, MatchedBy::Number));
         }
-        if link.is_none()
-            && let Some(number) = numbers.into_iter().flatten().next()
-        {
-            warnings.push(format!("no part has the number {number}, not linked"));
-        }
         None
+    }
+
+    /// The same part or name under the number it had before, whatever its brand and shop
+    /// were, or from the same shop without any number.
+    fn earlier(&self, record: &Record, part_id: Option<&str>) -> Option<i64> {
+        let cell = |column| self.table.cell(record, column);
+        let lower = |text: Option<&str>| text.map(str::to_lowercase);
+        let old = cell(Column::OldRef).map(normalise);
+        let (name, shop) = (lower(cell(Column::Part)), lower(cell(Column::Shop)));
+        let known = self.existing.iter().find(|(id, purchase)| {
+            let data = &purchase.data;
+            let same_part = part_id.is_some() && data.part_id.as_deref() == part_id;
+            let same_name = name.is_some() && lower(data.name.as_deref()) == name;
+            let renumbered = match &data.reference {
+                Some(reference) => old.as_ref() == Some(&normalise(reference)),
+                None => {
+                    cell(Column::Ref).is_some()
+                        && shop.is_some()
+                        && lower(data.shop.as_deref()) == shop
+                        && self.same_brand(record, **id)
+                }
+            };
+            (same_part || same_name)
+                && renumbered
+                && !self.taken.contains(*id)
+                && !self.reserved.contains(*id)
+        });
+        known.map(|(id, _)| *id)
+    }
+
+    fn lacks(&self, record: &Record, data: &PurchaseData) -> ApiResult<Vec<Column>> {
+        let cell = |column| self.table.cell(record, column);
+        let mut lacks = Vec::new();
+        if let Some(category) = cell(Column::Category).filter(|_| data.category.is_none()) {
+            let default = purchases::default_category(self.conn, self.catalog, data)?;
+            if default.is_none_or(|d| d.to_lowercase() != category.to_lowercase()) {
+                lacks.push(Column::Category);
+            }
+        }
+        let optional = cell(Column::Optional).is_some_and(|c| sheet::yes_no(c) == Ok(true));
+        if optional && !data.optional {
+            lacks.push(Column::Optional);
+        }
+        if cell(Column::Choice).is_some() && data.choice.is_none() {
+            lacks.push(Column::Choice);
+        }
+        Ok(lacks)
     }
 
     fn unclaimed(&self, record: &Record, key: &Key) -> Option<i64> {

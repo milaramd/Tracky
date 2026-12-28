@@ -1,0 +1,51 @@
+"""Everything in static/kit: baked shading into each glb (_AO), preview pictures, list for the app (kit.json), approval data (mods.json)."""
+import json, glob, os, sys, re, threading, http.server, shutil, numpy as np, cv2
+R = '/home/claude/e46/'; K = R + 'static/kit/'
+src = open(R + 'tools/bake_ao.py').read(); A, B = src.split("files = {f: load"); exec(A.replace('import json, re', 'import json, re'))
+ao_def = 'def ao(v, n):' + src.split('def ao(v, n):')[1].split('\ntot = 0')[0]; consts = [l for l in src.split('\n') if l.startswith('k = np.arange(N)')][0]; exec(consts); exec(ao_def)
+def prims(f):
+    g, d = load(f); out = []
+    def walk(i, m, name=''):
+        n = g['nodes'][i]; m = m @ mat(n); name = n.get('name', name)
+        if 'mesh' in n:
+            for p in g['meshes'][n['mesh']]['primitives']:
+                v = read(g, d, p['attributes']['POSITION']).astype(float) @ m[:3, :3].T + m[:3, 3]; q = read(g, d, p['attributes']['NORMAL']).astype(float) @ np.linalg.inv(m[:3, :3]); q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-12
+                out.append((name, p, v, q, read(g, d, p['indices']).reshape(-1, 3).astype(np.int64)))
+        for c in n.get('children', []): walk(c, m, name)
+    for r in g['scenes'][g.get('scene', 0)]['nodes']: walk(r, np.eye(4))
+    return g, d, out
+def bake(gid, info, car):
+    global scene
+    g, d, P = prims(K + gid + '.glb'); wheel = info['slot'] == 'wheels'
+    if P and '_AO' in P[0][1]['attributes']: return False
+    rep = info.get('replaces', []); occ = [(v, t) for _, _, v, _, t in P] + ([] if wheel else [(v, t) for n, _, v, _, t in car if n not in rep and n.split('__')[0] not in rep and not OPEN.match(n)])
+    scene = rs.EmbreeScene(); TriangleMesh(scene, np.concatenate([v[t] for v, t in occ]).astype(np.float32))
+    for _, p, v, n, t in P:
+        key = np.round(np.concatenate([v * 2000, n * 20], 1)).astype(np.int64); u, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); s = np.zeros(len(u)); w = s + 1e-9; size = np.sqrt(np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1)) + 1e-6
+        for c in range(3):
+            k3 = np.array([.2] * 3); k3[c] = .6; q = (n[t] * k3[None, :, None]).sum(1); q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-12; x = ao((v[t] * k3[None, :, None]).sum(1), q); np.add.at(s, inv[t[:, c]], x * size); np.add.at(w, inv[t[:, c]], size)
+        x = np.clip((s / w)[inv], 0, 1)
+        while len(d) % 4: d.append(0)
+        g['bufferViews'].append({'buffer': 0, 'byteOffset': len(d), 'byteLength': len(x), 'target': 34962}); d += np.round(x * 255).astype(np.uint8).tobytes(); g['accessors'].append({'bufferView': len(g['bufferViews']) - 1, 'componentType': 5121, 'normalized': True, 'count': len(x), 'type': 'SCALAR'}); p['attributes']['_AO'] = len(g['accessors']) - 1
+    while len(d) % 4: d.append(0)
+    g['buffers'][0]['byteLength'] = len(d); j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
+    open(K + gid + '.glb', 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(d)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(d), 0x004E4942) + bytes(d)); return True
+if __name__ == '__main__':
+    infos = [json.load(open(f)) for f in sorted(glob.glob(K + '*.json')) if os.path.basename(f) not in ('kit.json', 'mods.json')]; infos = [i for i in infos if os.path.exists(K + i['id'] + '.glb')]
+    car = [x for f in ('body', 'mech') for x in prims(R + f'static/models/{f}.glb')[2]]; todo = []
+    for i in infos:
+        new = bake(i['id'], i, car)
+        if i.get('rear', {}).get('file'): bake(i['rear']['file'], i, car)
+        if new or not os.path.exists(K + i['id'] + '.webp') or '--thumbs' in sys.argv: todo.append(i)
+    for i in infos: i.pop('triangles', None)
+    json.dump(infos, open(K + 'kit.json', 'w'), ensure_ascii=False, separators=(',', ':')); shutil.copy(R + 'data/mods.json', K + 'mods.json'); print(len(infos), 'parts,', len(todo), 'new pictures')
+    if todo:
+        from playwright.sync_api import sync_playwright
+        class H(http.server.SimpleHTTPRequestHandler):
+            def translate_path(self, p): p = p.split('?')[0]; return R + 'tools/kit/thumb.html' if p == '/t' else R + 'static' + p
+            def log_message(self, *a): pass
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = b.new_page(viewport={'width': 640, 'height': 400}); g.set_default_timeout(120000); g.on('pageerror', lambda e: print('ERR', e)); g.goto(f'http://127.0.0.1:{srv.server_port}/t'); g.wait_for_function('window.ready')
+            for i in todo: g.evaluate('i => shot(i)', i); g.screenshot(path='/tmp/kt.png'); cv2.imwrite(K + i['id'] + '.webp', cv2.resize(cv2.imread('/tmp/kt.png'), (320, 200), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 84])
+            b.close()

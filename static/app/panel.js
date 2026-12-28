@@ -14,11 +14,11 @@ export class Panel {
   render(keep = false) {
     if (!store.state) return;
     const top = this.root.scrollTop, focus = keep ? document.activeElement?.id : null;
-    const f = { zone: () => this.zone(this.view.zone), work: () => this.work(), shopping: () => shopping.view(this), catalog: () => this.catalogue(this.view.mg), diagram: () => this.diagramPage(this.view.id), damage: () => this.damage(), pin: () => this.pin(this.view.id), car: () => this.car(), look: () => this.app.skin.view(), search: () => this.search(this.view.q) }[this.view.name];
+    const f = { zone: () => this.zone(this.view.zone), work: () => this.work(), shopping: () => shopping.view(this), catalog: () => this.catalogue(this.view.mg), diagram: () => this.diagramPage(this.view.id), damage: () => this.damage(), pin: () => this.pin(this.view.id), car: () => this.car(), look: () => this.app.skin.view(), tune: () => this.app.tune.view(), search: () => this.search(this.view.q) }[this.view.name];
     this.root.replaceChildren(...f().flat(9).filter(Boolean)); if (keep) { this.root.scrollTop = top; if (focus) document.getElementById(focus)?.focus({ preventScroll: true }); }
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === this.tab())));
   }
-  tab() { return { zone: '', pin: 'damage', diagram: 'catalog', search: '', look: '' }[this.view.name] ?? this.view.name; }
+  tab() { return { zone: '', pin: 'damage', diagram: 'catalog', search: '', look: '', tune: '' }[this.view.name] ?? this.view.name; }
 
   // ---------- zone ----------
   rowsFor(zone) {
@@ -215,7 +215,6 @@ export class Panel {
       c.production && h('section', {}, h('h2', {}, 'Where it sits in production'), bar(c.production.month_no, c.production.month_total, `${c.type_code} cars built in July 1999`), bar(c.production.total_no, c.production.total, `across all ${c.type_code} production`)),
       h('section', {}, h('div', { class: 'grid2' }, field('Odometer (km)', h('input', { id: 'car-km', inputMode: 'numeric', value: c.km ?? '', onchange: e => save({ km: parseInt(e.target.value.replace(/\D/g, ''), 10) || null }) })), field('Paint shown on the model', h('input', { id: 'car-paint', type: 'color', value: c.paint ?? '#0b0b0d', onchange: e => save({ paint: e.target.value }) }))),
         field('Number plate', h('input', { id: 'car-plate', value: c.plate ?? '', maxLength: 12, onchange: e => save({ plate: e.target.value.trim().toUpperCase() }) })),
-        h('label', { class: 'switch' }, h('input', { type: 'checkbox', id: 'car-smoked', checked: !!c.smoked, onchange: e => save({ smoked: e.target.checked }) }), 'Preview smoked tail lights'),
         field('Notes', h('textarea', { id: 'car-notes', rows: 3, maxLength: 4000, value: c.notes ?? '', onchange: e => save({ notes: e.target.value }) }))),
       h('section', {}, h('div', { class: 'dhead' }, h('h2', {}, 'Photos of the car'), this.photoButton('car', 'car')), this.gallery('car', 'car')),
       h('section', {}, h('h2', {}, 'Service history'), log),

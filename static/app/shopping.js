@@ -253,20 +253,23 @@ function importButton() {
     try { preview(file, await readCsv(file, 'add', true)); } finally { input.value = ''; }
   }) }));
 }
+const lacking = rows => { const k = ['category', 'optional', 'choice'].filter(c => rows.some(x => x.lacks.includes(c))); return k.length > 1 ? `${k.slice(0, -1).join(', ')} or ${k.at(-1)}` : k[0]; };
 function preview(file, first) {
   const box = h('div', { class: 'import' }), d = dialog(`Import ${file.name}`, box), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const text = { new: 'New', update: 'Update', exists: 'Already there, skipped', skip: 'Not usable' }, rank = x => ({ skip: 0, exists: 3 })[x.action] ?? (x.warnings.length ? 1 : 2);
+  const switchTo = k => guard(async () => { draw(k, await readCsv(file, k, true)); box.querySelector(`#im-${k}`).focus(); });
   const draw = (mode, r) => {
     const s = r.summary, go = s.new + s.update, used = r.rows.filter(x => x.action === 'new' || x.action === 'update').map(x => x.purchase).filter(counts);
     const without = (st, wish) => unpriced(used.filter(x => x.status === st && (wish == null || x.optional === wish)));
     box.replaceChildren(
-      h('div', { class: 'shop-seg', role: 'group', 'aria-label': 'What to do with the file' }, Object.entries(MODES).map(([k, [label]]) => h('button', { type: 'button', id: `im-${k}`, 'aria-pressed': String(k === mode), onclick: guard(async () => { if (k !== mode) { draw(k, await readCsv(file, k, true)); box.querySelector(`#im-${k}`).focus(); } }) }, label))),
+      h('div', { class: 'shop-seg', role: 'group', 'aria-label': 'What to do with the file' }, Object.entries(MODES).map(([k, [label]]) => h('button', { type: 'button', id: `im-${k}`, 'aria-pressed': String(k === mode), onclick: k === mode ? null : switchTo(k) }, label))),
       h('p', { class: 'muted' }, MODES[mode][1]),
       h('p', { id: 'im-summary' }, h('b', {}, [`${s.new} new`, s.update && plural(s.update, 'update'), s.exists && `${s.exists} already there, skipped`, s.skip && `${s.skip} not usable`].filter(Boolean).join(', '))),
+      s.incomplete ? h('div', { class: 'conf shop-field', id: 'im-incomplete' }, h('p', {}, `${plural(s.incomplete, 'row')} already there without ${lacking(r.rows)}, which this file has.`), h('button', { type: 'button', onclick: switchTo('update') }, 'Use Update and add')) : '',
       h('dl', { class: 'totals' }, money('Bought', null, s.bought_cents, without('bought')), money('To buy', null, s.to_buy_cents, without('to_buy', false)), used.some(x => x.optional && x.status === 'to_buy') ? optionalMoney(s.optional_cents, without('to_buy', true)) : null),
       r.ignored_columns.length ? h('p', { class: 'conf', data: { conf: 'e46' } }, h('b', {}, 'Columns not used: '), r.ignored_columns.join(', ')) : '',
       h('ol', { class: 'rows' }, [...r.rows].sort((a, b) => rank(a) - rank(b) || a.line - b.line).map(x => h('li', { data: { action: x.action } }, h('span', { class: 'pos' }, x.line),
-        h('span', { class: 'what' }, h('strong', {}, x.purchase.name || x.part && x.part.name + side(x.part) || 'Row not read'), x.part ? h('span', { class: 'ref' }, `On the car: ${x.part.name}${side(x.part)}`) : null,
+        h('span', { class: 'what' }, h('strong', {}, x.purchase.name || x.part && x.part.name + side(x.part) || 'Row not read'), x.part ? h('span', { class: 'ref' }, `On the car: ${x.part.name}${side(x.part)}`) : x.action !== 'skip' && h('span', { class: 'ref' }, 'Extra part, not in the catalogue'),
           x.action !== 'skip' && h('span', { class: 'ref' }, [category(x.purchase), x.purchase.optional && 'optional', x.purchase.choice && `one of: ${x.purchase.choice}`].filter(Boolean).join(' · ')), x.problems.map(p => h('span', { class: 'bad' }, p)), x.warnings.map(w => h('span', { class: 'warn' }, w))),
         h('span', { class: 'state' }, text[x.action], x.purchase.unit_cents != null ? h('span', {}, euro(lineTotal(x.purchase))) : null)))),
       h('footer', {}, h('button', { type: 'button', onclick: () => d.close() }, 'Cancel'), h('button', { type: 'button', class: 'primary', disabled: !go, onclick: guard(async () => { await readCsv(file, mode, false); await api.refresh(); d.close(); toast(`Imported ${plural(go, 'row')}`); }) }, go ? `Import ${plural(go, 'row')}` : 'Nothing to import')));

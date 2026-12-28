@@ -210,16 +210,31 @@ def lamp(kind, loc, power, color=(1, 1, 1), size=.2, to=None, spot=None, angle=N
     o = bpy.data.objects.new('l', d); o.location = loc
     if to is not None: o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.collection.objects.link(o); return o
-def shoot(path, w, spp, layers=False):
-    """render to a linear RGBA exr with transparent background; returns float array RGBA (premultiplied) """
-    bpy, kit = B(); s = bpy.context.scene; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.use_persistent_data = False; s.cycles.sample_clamp_indirect = 3; kit.pano_cam(); kit.render(path, w, spp, exr=True); return read_exr(path + '.exr')
+def shoot(path, w, spp, fg=None):
+    """one render, linear RGBA float array with transparent background (colour premultiplied). fg: objects whose own coverage is returned too (second layer of the same render)"""
+    bpy, kit = B(); s = bpy.context.scene; s.render.film_transparent = True; s.cycles.sample_clamp_indirect = 3; s.cycles.adaptive_threshold = .02; kit.pano_cam(); vl = s.view_layers[0]; vl.name = 'all'
+    if fg:
+        c = bpy.data.collections.new('fg'); s.collection.children.link(c)
+        for o in fg:
+            for x in [o] + list(o.children): s.collection.objects.unlink(x); c.objects.link(x)
+        rest = bpy.data.collections.new('rest'); s.collection.children.link(rest)
+        for x in list(s.collection.objects):
+            if x.type != 'CAMERA': s.collection.objects.unlink(x); rest.objects.link(x)
+        v2 = s.view_layers.new('fg'); v2.layer_collection.children['rest'].exclude = True; v2.samples = 6
+    r = s.render; img = r.image_settings
+    def fmt(): img.media_type = 'MULTI_LAYER_IMAGE'; img.file_format = 'OPEN_EXR_MULTILAYER'; img.color_depth = '16'
+    import fcntl
+    s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.use_adaptive_sampling = True; c.max_bounces = 5; c.transparent_max_bounces = 24; r.resolution_x = w; r.resolution_y = w // 2; r.resolution_percentage = 100; s.view_settings.view_transform = 'Standard'; fmt(); r.filepath = path + '.exr'
+    with open('/tmp/render.lock', 'w') as l: fcntl.flock(l, fcntl.LOCK_EX); bpy.ops.render.render(write_still=True)      # as kit.render, but with two layers under one lock
+    return read_exr(path + '.exr')
 def read_exr(p):
-    bpy, _ = B(); i = bpy.data.images.load(p); i.colorspace_settings.name = 'Non-Color'; w, h = i.size; b = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(b); bpy.data.images.remove(i); return b.reshape(h, w, 4)[::-1].copy()
+    import OpenEXR
+    ch = OpenEXR.File(p, separate_channels=True).channels(); g = lambda l, c: next((v.pixels for k, v in ch.items() if k.startswith(l + '.') and k.endswith('Combined.' + c)), None); a = np.dstack([g('all', c) for c in 'RGBA']).astype(np.float32); f = g('fg', 'A'); return a, (None if f is None else f.astype(np.float32))
 def contact(img, path, cols=4, w=560, h=350, fov=75, el=-3):
     """quick look: panorama seen in ordinary perspective, all around"""
     H, W = img.shape[:2]; f = w / 2 / math.tan(math.radians(fov / 2)); x, y = np.meshgrid(np.arange(w) - w / 2 + .5, np.arange(h) - h / 2 + .5); out = []
     for k in range(8):
-        a0 = k * 45; e0 = math.radians(el); vx, vy, vz = x, -y * math.cos(e0) + f * math.sin(e0), f * math.cos(e0) + y * math.sin(e0); a = np.degrees(np.arctan2(vx, vz)) + a0; e = np.degrees(np.arctan2(vy, np.hypot(vx, vz))); u = ((a + 180) % 360) / 360 * W - .5; v = (90 - e) / 180 * H - .5; i = cv2.remap(img, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP); i = np.ascontiguousarray(i); cv2.putText(i, str(a0), (8, 22), 0, .7, (1, 1, 0), 2); out.append(i)
-    save(path, np.vstack([np.hstack(out[j:j + cols]) for j in range(0, 8, cols)]))
+        a0 = k * 45; e0 = math.radians(el); vx, vy, vz = x, -y * math.cos(e0) + f * math.sin(e0), f * math.cos(e0) + y * math.sin(e0); a = np.degrees(np.arctan2(vx, vz)) + a0; e = np.degrees(np.arctan2(vy, np.hypot(vx, vz))); u = ((a + 180) % 360) / 360 * W - .5; v = (90 - e) / 180 * H - .5; i = cv2.remap(img, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP); i = np.ascontiguousarray(np.clip(i * 255, 0, 255).astype(np.uint8)); cv2.putText(i, str(a0), (8, 22), 0, .7, (255, 255, 0), 2); out.append(i)
+    save(path, np.vstack([np.hstack(out[j:j + cols]) for j in range(0, 8, cols)]) / 255.)
 def polish(img, sharp=.25, grain=.006, seed=3):
     b = cv2.GaussianBlur(img, (0, 0), 1.); o = img + sharp * (img - b); g = np.random.default_rng(seed).standard_normal(img.shape[:2]).astype(np.float32)[..., None]; return np.clip(o + g * grain * (.4 + 1.2 * np.sqrt(np.clip(o.mean(-1, keepdims=True), 0, 1))), 0, 1)

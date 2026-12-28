@@ -69,8 +69,18 @@ if __name__ == '__main__':
         c = sstep(-.004, .004, cr) * (1 - sstep(0, .02, rag2 * .8 - .50 - np.clip(cr, 0, 2) * .22)); I = mix(I, T_(CR) * (.84 + .3 * big[..., None]), c)
         s_ = SM[b:e].astype(np.float32) / 255 * (1 - sstep(.05, .12, rag2 * .8 - .42)); I = mix(I, OUT[b:e].astype(np.float32) / 255, s_)
         I *= (1 - .30 * np.clip(f['tyre'] * sstep(.35, .7, f['dn']), 0, 1))[..., None]; OUT[b:e] = np.clip(I * 255 + .5, 0, 255)
-        r = .16 + .16 * wear + .10 * c + .14 * sstep(.5, .8, f['rn']); RO[b // 2:e // 2] = cv2.resize(r, (w2, 150), interpolation=cv2.INTER_AREA) * 255
+        r = .07 + .12 * wear + .16 * c + .10 * sstep(.5, .8, f['rn']); RO[b // 2:e // 2] = cv2.resize(r, (w2, 150), interpolation=cv2.INTER_AREA) * 255
     cv2.imwrite(T + 'floor.png', OUT); cv2.imwrite(T + 'floor_rough.png', RO); cv2.imwrite(T + 'v_floor.png', cv2.resize(OUT, None, fx=.2, fy=.2, interpolation=cv2.INTER_AREA))
-    # the curved light lines on the floor, straight from the photo
-    a = F[990:1290, 250:900]; g = cv2.GaussianBlur(a, (0, 0), 1.2).mean(2); m = poly(fs, [(255,1000),(330,1020),(560,1100),(780,1000),(890,1060),(870,1260),(560,1260),(400,1100)])[990:1290, 250:900]; b = cv2.erode(cv2.GaussianBlur(g, (0, 0), 4), np.ones((31, 31))); b = cv2.GaussianBlur(b, (0, 0), 14)
-    l = np.clip(g - b - .03, 0, 1) * cv2.GaussianBlur(m.astype(np.float32), (0, 0), 14); save(T + 'swirl.png', np.dstack([l * 1.6] * 3))
+    # curved light lines of the headlamps on the floor in front of the car, drawn like those in the photo: sharp on one side, fading on the other
+    x0, z0, wx, wz = -2.2, 2.3, 5.6, 2.7; a, b = int((x0 - X0) * q), int((z0 - Z0) * q); fl = OUT[b:b + int(wz * q), a:a + int(wx * q)].astype(np.float32) / 255; h, w = fl.shape[:2]; u = (np.arange(w)[None] + .5) / q; v = (np.arange(h)[:, None] + .5) / q; L = np.zeros((h, w), np.float32)
+    rng = np.random.default_rng(12)
+    def curve(p, wd, line, amp, lo, hi):
+        """p: control points (u, v); light falls off to larger v"""
+        p = np.array(p); from scipy.interpolate import CubicSpline as CS; y = CS(p[:, 0], p[:, 1])(u[0])[None]; d = v - y; f = sstep(lo, lo + .7, u) * (1 - sstep(hi - .9, hi, u)); n = .7 + .6 * noise(h, w, 260, int(amp * 100), 3)
+        return amp * f * n * (np.where(d > 0, np.exp(-d / wd) * .5, np.exp(-(d / .012) ** 2) * .5) + line * np.exp(-(d / .011) ** 2))
+    L += curve([(0, 1.35), (.8, .75), (1.6, .62), (2.4, .95), (3.4, 1.02), (4.6, .80), (5.6, .7)], .16, .55, .50, .1, 5.2)
+    L += curve([(0, .55), (.7, .62), (1.5, 1.02), (2.3, 1.12), (3.2, .72), (4.2, .55), (5.6, .62)], .10, .45, .34, 0, 4.9)
+    L += curve([(0, 1.9), (1.0, 1.35), (2.0, 1.12), (3.0, 1.45), (4.2, 1.62), (5.6, 1.4)], .26, .25, .30, .3, 5.4)
+    for cu in (1.55, 2.9): L += .42 * np.exp(-((u - cu - .10 * (v - 1.2)) / .26) ** 2) * sstep(.55, 1.1, v) * np.exp(-np.maximum(v - 1.1, 0) / .75)      # the lamps mirrored in the paint
+    edge = sstep(0, .3, v) * (1 - sstep(wz - .5, wz, v)); st_ = .8 + .4 * noise(h, w, 9, 77, 3); t = (fl / .5) ** 1.2; g = L * edge * st_
+    save(T + 'swirl.png', np.clip(g[..., None] * (.35 + .65 * t / t.mean()) * np.array([.45, .74, 1.], np.float32), 0, 1))

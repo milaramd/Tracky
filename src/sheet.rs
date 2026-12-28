@@ -34,6 +34,7 @@ text_enum!(Column {
     Optional = "optional",
     Choice = "choice",
     Note = "note",
+    OldRef = "old_ref",
 });
 
 text_enum!(Side {
@@ -61,6 +62,7 @@ const HEADERS: Words<Column> = &[
     (Column::Kind, &["kind", "type", "tipo"]),
     (Column::Brand, &["brand", "make", "manufacturer", "marca", "fabricante"]),
     (Column::Ref, &["ref", "reference", "sku", "referencia", "codigo"]),
+    (Column::OldRef, &["oldref", "previousref", "refanterior"]),
     (Column::Shop, &["shop", "store", "seller", "vendor", "supplier", "tienda", "vendedor", "proveedor"]),
     (Column::Link, &["link", "url", "shopurl", "shoplink", "web", "enlace"]),
     (Column::Qty, &["qty", "quantity", "units", "pcs", "cantidad", "cant", "unidades", "uds", "ud"]),

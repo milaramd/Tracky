@@ -14,7 +14,7 @@ def sky(A, E, features=True):
     if not features: return o
     bg = cv2.GaussianBlur(cv2.medianBlur((ph[:1056] * 255).astype(np.uint8), 91).astype(np.float32) / 255, (0, 0), 12); ra = np.clip(ph[:1056] / np.maximum(bg, .02), .1, 1.6); m = np.zeros(ra.shape[:2], np.float32)
     for x0, y0, x1, y1 in [(38, 978, 185, 1012), (480, 966, 615, 994), (702, 918, 740, 944), (726, 984, 912, 1014), (925, 984, 1000, 1016), (832, 914, 912, 936), (1005, 885, 1040, 899), (1152, 878, 1189, 906)]: m[y0:y1, x0:x1] = 1
-    m = cv2.GaussianBlur(m, (0, 0), 3) * smooth(0, 6, np.arange(1056)[::-1])[:, None]; ra = np.clip(1 + (ra - 1) * m[..., None], 0, 1)
+    m = cv2.GaussianBlur(m, (0, 0), 3) * smooth(0, 6, np.arange(1056)[::-1])[:, None] * smooth(2, 14, np.arange(1189))[None] * (1 - smooth(1170, 1184, np.arange(1189)))[None]; ra = np.clip(1 + (ra - 1) * m[..., None], 0, 1)
     for yaw, f, flip, cut in [(YAW, F, 0, 0), (190, 2300, 1, 0), (163, 1500, 0, 0), (128, 2000, 1, 0), (96, 1500, 0, 0)]:
         i = ra[:, ::-1] if flip else ra; v, x, y = project(i, A, E, yaw, f, CX, HY - 2, cv2.BORDER_CONSTANT); ok = (x > 1) & (x < 1187) & (y > 2) & (y < 1053); o = np.where(ok[..., None], o * np.clip(v, 0, 1), o)
     for x0, y0, x1, y1 in [(187, 512, 212, 548), (488, 683, 505, 699)]:       # moon and evening star
@@ -37,7 +37,7 @@ def nz(X, Y, s, seed):
     return o / 1.9
 def road_z(X, Y): return -.95 * smooth(8.2, 17, Y)
 def hill(X, Y):
-    d = foot_dist(X, Y); r = np.hypot(X, Y); a = (deg(np.arctan2(-X, -Y))) % 360; top = np.interp(a, TOP[:, 0], TOP[:, 1]); z0 = road_z(X, Y); lim = EYE + r * np.tan(rad(top)); c = (2.3 + .9 * nz(X, Y, 9, 1)) * smooth(-.2, 1.7 + .5 * nz(X, Y, 5, 2), d) + .35 * nz(X, Y, 2.2, 3) * smooth(.1, 1, d) * (1 - smooth(4, 9, d)); z = c + np.maximum(lim - 1.0 - c, 0) * smooth(1, 75, d) ** .8 + .5 * nz(X, Y, 14, 5) * smooth(3, 15, d) * np.clip(top / 8, 0, 1); z = np.minimum(z, np.maximum(lim - .3, z0 + .4)); return np.where(d < -.25, z0 - .4 - .3 * np.abs(d), z0 + np.maximum(z - z0, -.2))
+    d = foot_dist(X, Y); r = np.hypot(X, Y); a = (deg(np.arctan2(-X, -Y))) % 360; top = np.interp(a, TOP[:, 0], TOP[:, 1]); z0 = road_z(X, Y); lim = EYE + r * np.tan(rad(top)); cl = lambda v: np.clip(v, -1, 1); h1 = 2.6 + .8 * cl(nz(X, Y, 13, 1)); w1 = 1.25 + .3 * cl(nz(X, Y, 4, 2)); q = np.clip((d + .15 + .22 * nz(X, Y, 1.7, 11)) / w1, 0, 1); q = q + .055 * np.sin(q * 15 + 1.5 * nz(X, Y, 6, 12)) * (q > 0) * (q < 1); c = h1 * q ** .8 + (.22 * nz(X, Y, 1.9, 3) + .1 * nz(X, Y, .8, 4)) * smooth(.1, .8, d) * (1 - smooth(4, 9, d)); z = c + np.maximum(lim - 1.0 - c, 0) * smooth(1, 75, d) ** .8 + .5 * nz(X, Y, 14, 5) * smooth(3, 15, d) * np.clip(top / 8, 0, 1); z = np.minimum(z, np.maximum(lim - .3, z0 + .4)); return np.where(d < -.25, z0 - .4 - .3 * np.abs(d), z0 + np.maximum(z - z0, -.2))
 
 def ground_pictures():
     """lay-by asphalt, gravel at the edges, road with its lines; written as pictures so that Blender holds them as bytes"""
@@ -103,17 +103,14 @@ def build():
     steel = Mat('steel', .5, .5, (.12, .12, .12)).m; glow = bpy.data.materials.new('glow'); glow.use_nodes = True; e_ = glow.node_tree.nodes; em = e_.new('ShaderNodeEmission'); em.inputs[0].default_value = (1, .66, .3, 1); em.inputs[1].default_value = 40; glow.node_tree.links.new(em.outputs[0], e_['Material Output'].inputs[0])
     def street(x, y, dx, dy, h, pw):
         z = float(road_z(np.array(x), np.array(y))); a = math.atan2(dy, dx); arm = 1.5; pts = [(x, y, z), (x, y, z + h - .6)] + [(x + dx * arm * (1 - math.cos(t)), y + dy * arm * (1 - math.cos(t)), z + h - .6 + .6 * math.sin(t)) for t in np.linspace(.2, 1.57, 6)]; mesh('post', *tube(pts, np.r_[.085, .06, np.full(6, .04)], 10), steel, smooth_=True); hx, hy = x + dx * (arm + .25), y + dy * (arm + .25); box('head', (-.35, -.13, 0), (.35, .13, .1), steel, a, (hx, hy)).location.z = z + h; box('bulb', (-.26, -.09, -.02), (.26, .09, 0), glow, a, (hx, hy)).location.z = z + h - .005; lamp('SPOT', (hx, hy, z + h - .1), pw, (1, .56, .22), .12, (hx + dx * .8, hy + dy * .8, 0), 150); return hx, hy, z + h
-    S = [street(9.6, -8.2, -.75, .66, 7.2, 900)] + [street(x, 7.4 + max(-x - 60, 0) * .13, 0, 1, 8, 700) for x in (-30, -58, -88, -122, -160)]
+    S = [street(9.6, -8.2, -.75, .66, 7.2, 3200), street(-12.2, -9.4, .7, .7, 7.2, 2600)] + [street(x, 7.4 + max(-x - 60, 0) * .13, 0, 1, 8, 2600) for x in (-30, -58, -88, -122, -160)]
+    lamp('SPOT', (25, 14.2, -.2), 700, (1, .78, .45), .15, (3, 16, -.75), 50)      # the oncoming cars' headlights reach the barrier
     print('LAMPS', S); return dict(fg=fg, S=S)
 
 if 'ground' in sys.argv or not os.path.exists(D + 'g_near.png'): ground_pictures()
 if not COMP:
-    import bpy, kit; o = build(); r = shoot(D + 'render', W, SPP); np.save(D + 'render.npy', r.astype(np.float16)); np.save(D + 'lamps.npy', np.array(o['S']))
-    white = bpy.data.materials.new('white'); white.use_nodes = True; n = white.node_tree.nodes; e = n.new('ShaderNodeEmission'); white.node_tree.links.new(e.outputs[0], n['Material Output'].inputs[0]); keep = {x for f in o['fg'] for x in [f] + list(f.children)}
-    for x in list(bpy.context.scene.objects):
-        if x.type in ('MESH', 'LIGHT') and x not in keep: x.hide_render = True
-    m = shoot(D + 'fg', W, 16); np.save(D + 'fg.npy', m[..., 3].astype(np.float16))
-R = np.load(D + 'render.npy').astype(np.float32); G = np.load(D + 'fg.npy').astype(np.float32); assert R.shape[1] == W
+    import bpy, kit; o = build(); np.save(D + 'lamps.npy', np.array(o['S'])); shoot(D + 'render', W, SPP, o['fg']); bpy.ops.wm.read_factory_settings(use_empty=True)
+R, G = read_exr(D + 'render.exr'); assert R.shape[1] == W
 
 # ---------- sea: the photo's water, quilted around the coast (its look depends only on the row)
 src = ph[1057:1170, 40:365].copy(); lowx = cv2.GaussianBlur(src, (0, 0), sigmaX=60, sigmaY=6); prof = src.mean(1, keepdims=True); prof = cv2.GaussianBlur(prof, (1, 0), sigmaX=1, sigmaY=5) if 0 else prof; src = src / lowx * cv2.GaussianBlur(np.repeat(prof, 9, 1), (0, 0), 3)[:, :1]
@@ -141,11 +138,12 @@ rr = np.random.default_rng(9); az = A[0]; ridge = np.zeros(W)
 for c, wd, h in ((99, 9, 1.5), (107, 9, .85), (116, 10, .42)): ridge = np.maximum(ridge, h * np.exp(-(diff(az, c) / wd) ** 4) * (1 + .12 * noise1(W, W / 260, int(c)) + .06 * noise1(W, W / 900, 3)))
 cm = np.clip((ridge[None] - E) / (180 / (W / 2)) + .5, 0, 1) * (E > -.25); O = mix(O, np.array([.10, .085, .10]) * np.ones(3) + .25 * sky(A, np.zeros_like(E) + 1, False), cm * .92 * (ridge[None] > .05))
 pt = np.zeros((W // 2, W, 3), np.float32)
-for _ in range(110):
+pk = (W / 4096) ** 2
+for _ in range(60):
     a = rr.normal(106, 7); 
     if not 97 < a < 124: continue
     j = int(((a + 180) % 360) / 360 * W) % W; i = int((90 - rr.uniform(-.12, .28)) / 180 * W / 2); pt[i, j] += np.array([[1, .72, .4], [1, .85, .65], [1, .55, .25]][rr.integers(3)]) * rr.uniform(.4, 1.6)
-O = O + (cv2.GaussianBlur(pt, (0, 0), .7 * W / 4096 + .25) * 3 + cv2.GaussianBlur(pt, (0, 0), 3 * W / 4096) * 6)
+O = O + (cv2.GaussianBlur(pt, (0, 0), .7 * W / 4096 + .25) * 3 * pk ** .5 + cv2.GaussianBlur(pt, (0, 0), 4 * W / 4096) * 5 * pk)
 al = np.clip(R[..., 3:], 0, 1); C = srgb(R[..., :3] / np.maximum(al, 1e-3)); O = O * (1 - al) + C * al; full = O.copy()
 v, mm = lay(cv, soft); g = G * smooth(0, .6, G); fgk = 1 - g; O = mix(O, v, mm * fgk); v, mm = lay(bcol, bmask); O = mix(O, v, mm * fgk)
 # lamp halos

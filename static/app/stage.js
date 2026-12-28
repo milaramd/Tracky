@@ -3,6 +3,7 @@ import * as T from '../vendor/three.js';
 import { ZONES, MARKERS } from './zones.js';
 import { surface } from './grime.js';
 import { Places, studio } from './places.js';
+import { Build } from './build.js';
 
 T.BufferGeometry.prototype.computeBoundsTree = T.computeBoundsTree;
 T.BufferGeometry.prototype.disposeBoundsTree = T.disposeBoundsTree;
@@ -42,7 +43,7 @@ export class Stage extends EventTarget {
     this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = T.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05;
     this.scene = new T.Scene();
-    this.places = new Places(this.r); this.studio = this.places.fromShader(studio); this.scene.environment = this.studio.texture;
+    this.places = new Places(this.r); this.studio = this.places.fromShader(studio); this.scene.environment = this.studio.texture; this.ground = new T.Group(); this.scene.add(this.ground); this.build = new Build(this);
     const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(3, 6, 4);
     const low = new T.DirectionalLight(0xffffff, 2.2); low.position.set(-1, -5, 1.5); this.scene.add(key, low); this.lamps = { key, low };
     this.cam = new T.PerspectiveCamera(32, 1, .05, 60);
@@ -97,17 +98,20 @@ export class Stage extends EventTarget {
   floorShadow() {
     this.shade = new T.TextureLoader().load('/models/shadow.webp', () => this.draw());
     this.shadow = new T.Mesh(new T.PlaneGeometry(3.4, 6.8), new T.MeshBasicMaterial({ color: 0, alphaMap: this.shade, transparent: true, opacity: .8, depthWrite: false }));
-    this.shadow.rotation.x = -Math.PI / 2; this.shadow.raycast = () => {}; this.scene.add(this.shadow);   // single sided: vanishes from below
+    this.shadow.rotation.x = -Math.PI / 2; this.shadow.raycast = () => {}; this.shadow.position.y = .001; this.ground.add(this.shadow);   // single sided: vanishes from below
   }
   /** Puts the car somewhere: a loaded place from places.js, or null for the studio. */
   setPlace(p) {
     if (this.place) { this.places.close(this.place); this.place = null; }
-    if (p) { this.place = p; this.scene.add(p.group, p.sun); }
+    if (p) { this.place = p; this.ground.add(p.group); this.scene.add(p.sun); this.sink(); }
     this.where = null; this.settle(); this.draw();
   }
+  /** Raises the ground under the body: how a lowered car is shown. */
+  lift(y, pitch) { this.ground.position.y = y; this.ground.rotation.x = -pitch; this.sink(); this.draw(); }
+  sink() { this.ground.updateMatrix(); if (this.place) for (const m of this.place.mats) m.uniforms.sink.value.copy(this.ground.matrix).invert(); }
   /** From below, the ground would be in the way: there the car always hangs in the studio. */
   settle() {
-    const p = this.place && this.cam.position.y > .04 && this.layer !== 'under' ? this.place : null; if (this.where === (p ?? 'studio')) return;
+    const p = this.place && this.cam.position.y > this.ground.position.y + .04 && this.layer !== 'under' ? this.place : null; if (this.where === (p ?? 'studio')) return;
     this.where = p ?? 'studio'; const work = p && this.layer !== 'body';   // under the bonnet and in the cabin: the place stays, but with a work light if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
     this.scene.environment = ((!work && p?.env) || this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p && !work ? 0 : 1.1; this.lamps.low.intensity = p ? .25 : 2.2;
     if (this.shadow) this.shadow.visible = !p && this.layer !== 'under';
@@ -117,6 +121,7 @@ export class Stage extends EventTarget {
   visibility(m) {
     const { zone, detail } = m.userData, L = this.layer, body = BODY_ZONES.has(zone), roofish = ROOFISH.has(zone);
     const mine = this.selected && (zone === this.selected || m.userData.node === this.selectedNode);
+    if (m.userData.kit ? L === 'wheels' && zone !== 'wheel' && zone !== 'tyre' : this.build.replaced.has(zone) || this.build.replaced.has(m.userData.node)) return 'hidden';
     if (!this.showHidden && (this.hidden.has(zone) || this.hidden.has(m.userData.node))) return 'hidden';
     if (this.isolate && this.selected) return zone === this.selected ? 'solid' : 'ghost';
     if (mine) return 'solid';
@@ -150,19 +155,15 @@ export class Stage extends EventTarget {
       else m.material = base;
     }
     for (const s of this.markers) s.visible = (this.layer === 'interior' || s.userData.zone === this.selected) && !(this.isolate && s.userData.zone !== this.selected);
-    for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = this.showMarks && p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
+    for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = this.showMarks && !this.build.replaced.has(p.userData.pin.zone) && p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
     this.where = null; this.settle();
     this.placeCallouts(); this.draw();
   }
   setLayer(layer, fly = true) {
-    this.layer = layer; this.ghost = false; this.wheelsOff = layer === 'wheels'; this.isolate = false;
+    this.layer = layer; this.build.stance(); this.ghost = false; this.wheelsOff = layer === 'wheels'; this.isolate = false;
     this.apply(); if (fly) this.fly(CAM[layer]);
   }
-  setPaint(hex) { for (const m of this.paintMats) m.color.set(hex); this.cache?.clear(); this.apply(); }
-  setSmoked(on) {
-    for (const m of this.tailMats) { const amber = m.name === 'tailamber'; m.color.set(on ? (amber ? 0x2a1002 : 0x1c0505) : amber ? 0xe06a10 : 0x8c0405); m.opacity = on ? .88 : .6; }
-    this.cache?.clear(); this.apply();
-  }
+  setPaint(hex) { this.carPaint = hex; this.build.materials(); this.cache?.clear(); this.apply(); }
   setPlate(text) {
     const mats = new Set(this.meshes.filter(m => m.userData.mat === 'plate').map(m => m.userData.base)), c = document.createElement('canvas'); c.width = 1040; c.height = 220; const x = c.getContext('2d');
     x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 1040, 220); x.fillStyle = '#0b3f9c'; x.fillRect(0, 0, 92, 220); x.strokeStyle = '#15171a'; x.lineWidth = 8; x.strokeRect(4, 4, 1032, 212);

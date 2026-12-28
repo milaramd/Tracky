@@ -108,7 +108,7 @@ impl PartIndex {
 }
 
 /// Everybody groups the digits differently: `31 12 6-758.513`.
-fn normalise(number: &str) -> String {
+pub fn normalise(number: &str) -> String {
     number
         .chars()
         .filter(|c| c.is_alphanumeric())

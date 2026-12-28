@@ -418,7 +418,7 @@ async fn csv_dry_run_apply_and_import_again() {
     assert_eq!(actions(&preview), ["new", "new", "new", "new", "skip"]);
     assert_eq!(
         preview["summary"],
-        json!({"new": 4, "update": 0, "exists": 0, "skip": 1, "to_buy_cents": 108_950,
+        json!({"new": 4, "update": 0, "exists": 0, "incomplete": 0, "skip": 1, "to_buy_cents": 108_950,
                "optional_cents": 0, "bought_cents": 9320, "unpriced": 1})
     );
     let rows = &preview["rows"];
@@ -596,7 +596,7 @@ async fn csv_part_matching() {
         ["31-strut/2", "number", 0],
         ["a/1", "part_id", 0],
         ["31-arm/1", "number", 1],
-        [null, null, 1],
+        [null, null, 0],
     ]);
     assert_eq!(json!(found), expected);
     let unlinked = &report["rows"][10]["purchase"];
@@ -1004,4 +1004,89 @@ async fn the_view_of_the_list_is_remembered() {
     db.execute("UPDATE settings SET value = '{\"sort\":\"size\"}'", [])
         .unwrap();
     assert_eq!(app.state().await["shopping_view"], default);
+}
+
+/// The list of upgrades as the version before categories stored it, then the corrected one:
+/// other numbers, brands and shops, and the unlinked rows now have a part.
+#[tokio::test]
+async fn a_list_imported_by_an_older_version_is_completed() {
+    let old = include_str!("common/upgrades-1.csv");
+    let new = include_str!("common/upgrades-2.csv");
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("seed.json"), "{}").unwrap();
+    let app = TestApp::start(dir, None);
+    // The older version did not know these columns.
+    let old = old.replace(",category,optional,choice,", ",x,y,z,");
+    let report = send(&app, ADD, old).await.ok();
+    assert_eq!(actions(&report), ["new"; 9]);
+    assert_eq!(app.part_status("33-shock/7").await, "todo");
+    app.put("/api/parts/33-shock/9", json!({"note": "noisy"}))
+        .await
+        .ok();
+    let before = app.state().await;
+
+    let report = send(&app, ADD, new).await.ok();
+    assert_eq!(actions(&report), ["exists"; 9]);
+    assert_eq!(report["summary"]["incomplete"], 9);
+    let lacks = json!(["category", "optional", "choice"]);
+    assert_eq!(report["rows"][1]["lacks"], lacks);
+    assert_eq!(report["rows"][0]["lacks"], json!(["category", "optional"]));
+    assert_eq!(app.state().await, before);
+
+    let report = import(&app, new).await;
+    assert_eq!(actions(&report), ["update"; 9]);
+    let stored = purchases(&app).await;
+    assert_eq!(stored.len(), 9);
+    for row in report["rows"].as_array().unwrap() {
+        assert_eq!(row["warnings"], json!([]));
+        assert_ne!(row["part"], Value::Null);
+        assert_eq!(row["lacks"], json!([]));
+        let purchase = &row["purchase"];
+        assert_eq!(purchase["optional"], true);
+        assert_ne!(purchase["category"], Value::Null);
+    }
+    let mount = stored.iter().find(|p| p["part_id"] == "31-topmount/1");
+    let mount = mount.unwrap();
+    assert_eq!(mount["brand"], "Sachs");
+    assert_eq!(mount["ref"], "802 186");
+    assert_eq!(mount["unit_cents"], 2049);
+    let bars = stored.iter().filter(|p| p["choice"] == "Front strut bar");
+    assert_eq!(bars.count(), 2);
+    // They are only wishes now, but what the owner wrote about a part stands.
+    assert_eq!(app.part_status("33-shock/7").await, "none");
+    assert_eq!(app.part_status("31-topmount/13").await, "none");
+    assert_eq!(app.part_status("33-shock/9").await, "todo");
+
+    for uri in [ADD, IMPORT] {
+        send(&app, uri, new).await.ok();
+        assert_eq!(purchases(&app).await, stored);
+    }
+    let report = send(&app, ADD, new).await.ok();
+    assert_eq!(report["summary"]["incomplete"], 0);
+}
+
+#[tokio::test]
+async fn an_old_number_only_matches_the_same_thing() {
+    let app = garage();
+    let csv = "part,part_id,brand,ref,shop\nPads,a/1,Ate,A 1,X\nHose,,,H1,X\nLift,b/1,,,Y\n";
+    import(&app, csv).await;
+    let csv = "part,part_id,brand,ref,old_ref,shop\n\
+        Pads,b/1,Ate,B1,Z9,Z\n\
+        Pads,a/1,Brembo,B1,a1,Z\n\
+        Clamp,,,C1,H1,X\n\
+        Hose,,,H2,h-1,\n\
+        Lift,b/1,,L1,,Y\n";
+    for uri in ["/api/purchases/import?dry_run=1", DRY_RUN] {
+        let same = if uri == DRY_RUN { "update" } else { "exists" };
+        let report = send(&app, uri, csv).await.ok();
+        assert_eq!(actions(&report), ["new", same, "new", same, same]);
+    }
+    let export = app.get("/api/purchases.csv").await;
+    assert!(!String::from_utf8_lossy(&export.body).contains("old_ref"));
+
+    // A part that does not exist is still worth a warning, an unknown number is not.
+    let report = send(&app, DRY_RUN, "part_id,part,ref\nz/9,Bar,1\n,Bar,2\n").await;
+    let report = report.ok();
+    let warnings = |at: usize| report["rows"][at]["warnings"].as_array().unwrap().len();
+    assert_eq!([warnings(0), warnings(1)], [1, 0]);
 }

@@ -2,8 +2,8 @@
 // so walls and ground move correctly when the camera moves. The same picture lights the car and is what the paint reflects.
 import * as T from '../vendor/three.js';
 
-const VERT = `varying vec3 vDir; varying vec3 vPos; uniform vec3 eye;
-void main(){ vec4 w = modelMatrix * vec4(position, 1.); vPos = w.xyz; vDir = w.xyz - eye; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const VERT = `varying vec3 vDir; varying vec3 vPos; uniform vec3 eye; uniform mat4 sink;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.); vPos = (sink * w).xyz; vDir = vPos - eye; gl_Position = projectionMatrix * viewMatrix * w; }`;
 // azimuth 0 = where the car points (+z), growing to the right of someone looking that way (-x)
 const LOOKUP = `vec2 panoUv(vec3 d){ d = normalize(d); return vec2(atan(-d.x, d.z) / 6.283185307 + .5, asin(clamp(d.y, -1., 1.)) / 3.141592654 + .5); }`;
 const FRAG = `varying vec3 vDir; varying vec3 vPos; uniform sampler2D pano; uniform sampler2D shade; uniform float shadow; uniform float dim; ${LOOKUP}
@@ -15,15 +15,15 @@ void main(){ vec2 uv = panoUv(vDir), g = vec2(fract(uv.x + .5) - .5, uv.y);   //
   #include <colorspace_fragment>
 }`;
 // display picture -> light: undo the curve and give clipped highlights and the listed lamps their real strength back
-const ENV_FRAG = `varying vec2 vUv; uniform sampler2D pano; uniform float gain; uniform int n; uniform vec4 lampDir[12]; uniform vec4 lampCol[12];
-void main(){ vec3 c = texture2D(pano, vUv).rgb; float m = max(c.r, max(c.g, c.b)); c *= gain * (1. + 5. * smoothstep(.82, 1., m));
-  float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(-sin(a) * cos(e), sin(e), cos(a) * cos(e));
+const ENV_FRAG = `varying vec2 vUv; ${LOOKUP} uniform sampler2D pano; uniform float gain; uniform int n; uniform vec4 lampDir[12]; uniform vec4 lampCol[12];
+void main(){ float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(cos(a) * cos(e), sin(e), sin(a) * cos(e));   // three.js has +x in the middle of its surroundings, our pictures have +z
+  vec3 c = textureLod(pano, panoUv(d), 0.).rgb; float m = max(c.r, max(c.g, c.b)); c *= gain * (1. + 5. * smoothstep(.82, 1., m));
   for (int i = 0; i < n; i++) { float k = dot(d, lampDir[i].xyz), r = lampDir[i].w; c += lampCol[i].rgb * smoothstep(cos(r * 1.6), cos(r * .7), k); }
   gl_FragColor = vec4(c, 1.); }`;
 
 // the photo studio when no place is chosen: one long soft light above, a strip along each side, a bright horizon at the ends
 export const studio = `varying vec2 vUv; float box(vec2 p, vec2 c, vec2 s, float f){ vec2 d = abs(p - c) - s; return smoothstep(f, 0., max(d.x, d.y)); }
-void main(){ float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(-sin(a) * cos(e), sin(e), cos(a) * cos(e));
+void main(){ float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(cos(a) * cos(e), sin(e), sin(a) * cos(e));
   vec3 c = mix(vec3(.16, .165, .175), vec3(.30, .31, .33), smoothstep(-.5, .5, d.y)); c += vec3(.35) * exp(-pow(d.y * 9., 2.));
   if (d.y > .05) { vec2 p = d.xz / d.y; c += vec3(5.2, 5.3, 5.5) * box(p, vec2(0.), vec2(.42, 1.9), .10); c += vec3(3.4, 3.5, 3.8) * (box(p, vec2(2.7, 0.), vec2(.28, 3.2), .12) + box(p, vec2(-2.7, 0.), vec2(.28, 3.2), .12)); }
   gl_FragColor = vec4(c, 1.); }`;
@@ -36,7 +36,7 @@ export class Places {
     const [pano, gltf] = await Promise.all([this.tex.loadAsync(base + 'pano.webp'), this.load.loadAsync(base + 'place.glb')]);
     pano.colorSpace = T.SRGBColorSpace; pano.wrapS = T.RepeatWrapping; pano.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy()); pano.generateMipmaps = true; pano.minFilter = T.LinearMipmapLinearFilter;
     const mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: T.FrontSide, toneMapped: false,
-      uniforms: { pano: { value: pano }, shade: { value: shade }, eye: { value: new T.Vector3(...info.eye) }, shadow: { value: info.shadow ?? .8 }, dim: { value: 1 } } });
+      uniforms: { pano: { value: pano }, shade: { value: shade }, eye: { value: new T.Vector3(...info.eye) }, sink: { value: new T.Matrix4() }, shadow: { value: info.shadow ?? .8 }, dim: { value: 1 } } });
     const group = new T.Group(); group.name = 'place'; gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(o => { if (!o.isMesh) return; const m = new T.Mesh(o.geometry, mat); m.applyMatrix4(o.matrixWorld); m.raycast = () => {}; m.renderOrder = -1; group.add(m); });
     const sky = new T.Mesh(new T.SphereGeometry(info.far ?? 45, 48, 32), mat.clone()); sky.material.side = T.BackSide; sky.material.uniforms.pano.value = pano; sky.material.depthWrite = false; sky.position.set(...info.eye); sky.renderOrder = -2; sky.raycast = () => {}; group.add(sky);

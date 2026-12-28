@@ -29,14 +29,17 @@ def build():
             else:
                 quad((a if sg < 0 else b, 2.85, zw), (-sg * (b - a), 0, 0), (0, -1.70, 0), co, 6, .85, (R.uniform(0, 6), 0)); quad((a if sg < 0 else b, 1.15, zw), (-sg * (b - a), 0, 0), (0, -1.15, 0), low, 6, .85, (R.uniform(0, 6), 0)); box((a, 1.1, zw), (b, 1.2, zw - sg * .004), yel, faces=f)
     row(-1, PZ, -4.25, WZ, [(-2.3, 2.26), (2.26, 6.9), (6.9, 14)], 'rubble'); row(1, 7.4, 7.65, 12.4, [(-12, -2.3), (-2.3, 2.28), (2.28, 14)], 'paint')
-    def pillar(x0, x1, z0, z1, k, sg, front=None, force=''):
-        box((x0, 0, z0), (x1, H, z1), {('Z' if sg < 0 else 'z'): front or (pa if k % 2 == 0 else pb)[k % 3], ('z' if sg < 0 else 'Z'): sd[k % 3], 'x': sd[k % 3], 'X': sd[(k + 1) % 3]}, True, faces='xXzZ', force=force); box((x0 - .02, 0, z0 - .02), (x1 + .02, .03, z1 + .02), co)
-    pillar(2.1, 2.42, -5, PZ, 0, -1, ph, 'X'); pillar(-2.5, -2.1, -4.65, PZ, 0, -1, None, 'x')
-    for k, x in enumerate((6.72, 11.25)): pillar(x, x + .34, -5, PZ, k + 1, -1)
-    pillar(-7.2, -6.86, -5, PZ, 3, -1)
-    for k, x in enumerate((-11.5, -7.1, -2.46, 2.12, 6.72, 11.2)): pillar(x, x + .34, 7.4, 8.3, k + 1, 1)
+    def pillar(x0, x1, z0, z1, k, sg, front=None, force='', H=H, off=0):
+        box((x0, 0, z0), (x1, H, z1), {('Z' if sg < 0 else 'z'): front or (pa if k % 2 == 0 else pb)[k % 3], ('z' if sg < 0 else 'Z'): sd[k % 3], 'x': sd[k % 3], 'X': sd[(k + 1) % 3]}, True, faces='xXzZ', force=force, th=3.3, off=(0, off)); box((x0 - .02, 0, z0 - .02), (x1 + .02, .03, z1 + .02), co)
+    pillar(2.1, 2.42, -5, PZ, 0, -1, ph); pillar(-2.5, -2.1, -4.65, PZ, 0, -1, off=3.3 - BL, H=BL)
+    for k, x in enumerate((6.72, 11.25)): pillar(x, x + .34, -5, PZ, k + 1, -1, **(dict(off=3.3 - BL, H=BL) if k == 0 else {}))
+    pillar(-7.2, -6.86, -5, PZ, 3, -1, off=3.3 - BL, H=BL)
+    for k, x in enumerate((-11.5, -7.1, -2.46, 2.12, 6.72, 11.2)): pillar(x, x + .34, 7.4, 8.3, k + 1, 1, **(dict(off=3.3 - BL, H=BL) if k in (1, 2, 4) else {}))
     # beams across the lane; the left one is in the photo
     for x0, x1, m in ((-2.74, -2.1, cob), (6.72, 7.3, co), (-7.4, -6.86, co)): box((x0, BL, -4.25), (x1, H, 7.65), {'x': m, 'X': m, 'y': cod}, True, faces='xXy', tw=10, th=.85, off=(R.uniform(0, 5), 0))
+    # side walls of the bay, washed in red
+    sw = mat('side wall', tex=T + 'concrete.png', rough=.5, ext='MIRROR', noise=.2, gain=.95)
+    quad((-2.1, 2.85, WZ), (0, 0, -WZ - 4.65), (0, -2.85, 0), sw, 6, .85, (2, .1)); quad((2.1, 2.85, -5), (0, 0, WZ + 5), (0, -2.85, 0), sw, 6, .85, (4, .1)); quad((2.42, 2.85, WZ), (0, 0, -WZ - 5), (0, -2.85, 0), sw, 6, .85, px=False)
     # technical wall left of the bay, with the open door of the photo
     tz = -5.3; wall = lambda x0, x1, y0, y1: quad((x0, y1, tz), (x1 - x0, 0, 0), (0, y0 - y1, 0), cob, 6, .85, (x0 + 12, 3.3 - y1))
     wall(-3.45, -2.4, 0, 2.6); wall(-4.7, -3.45, 2.02, 2.6); wall(-7.0, -4.7, 0, 2.6); box((-7, BL, -4.25), (-2.74, H, -4.8), {'Z': cob, 'y': cod}, True, faces='Zy', tw=10, th=.85); quad((-7, 2.6, -4.8), (4.6, 0, 0), (0, 0, -.5), cod, 3, 1)
@@ -94,18 +97,28 @@ def lights():
         a = (L / 2, .05) if along == 'x' else (.05, L / 2); box((x - a[0], y, z - a[1]), (x + a[0], y + .07, z + a[1]), hs); tube([(x - a[0] * .96, y - .03, z), (x + a[0] * .96, y - .03, z)] if along == 'x' else [(x, y - .03, z - a[1] * .96), (x, y - .03, z + a[1] * .96)], .02, tubeE(c, e))
         if w: area((x, y - .07, z), (x, 0, z), (L, .12) if along == 'x' else (.12, L), c, w)
         out.append(((x, y - .03 - 1.5, z), c, e))
-    fx(3.3, 1.9, warm, 85, 'x'); fx(-.6, 4.7, sod, 60, 'x'); fx(-4.9, 1.0, cold, 26, 'z'); fx(9.6, 2.2, cold, 45, 'x'); fx(-9.4, 2.4, sod, 34, 'z'); fx(0, 10.4, cold, 22, 'x', y=2.7); fx(-9.3, 10.2, cold, 16, 'x', y=2.7); fx(4.7, 10.2, warm, 0, 'x', y=2.7, e=.15); fx(9.2, -5.4, cold, 10, 'x', y=2.7)
+    fx(3.3, 1.9, (1, .85, .66), 120, 'x'); fx(-.6, 4.7, (1, .68, .40), 80, 'x'); fx(-4.9, 1.0, cold, 26, 'z'); fx(9.6, 2.2, cold, 45, 'x'); fx(-9.4, 2.4, sod, 34, 'z'); fx(0, 10.4, cold, 22, 'x', y=2.7); fx(-9.3, 10.2, cold, 16, 'x', y=2.7); fx(4.7, 10.2, warm, 0, 'x', y=2.7, e=.15); fx(9.2, -5.4, cold, 10, 'x', y=2.7)
     # the light of the photo: hard, from the front, onto pillars and beam
-    spot((1.2, 1.5, 5.2), (1.7, 1.7, -4), 62, (1, .84, .62), 520, .8, .10); spot((-1.4, 2.6, 3.5), (-2.4, 1.6, -4.2), 60, (.72, .85, 1), 170, .8, .08)
+    spot((1.2, 1.5, 5.2), (1.7, 1.7, -4), 62, (1, .89, .74), 900, .9, .10); spot((-.6, 1.7, 4.2), (-3.0, 1.5, -4.6), 44, (.74, .86, 1), 330, .9, .08)
     # tail lights: red on the rubble wall and the floor
-    for x in (-.75, .75): area((x, .72, -5.75), (x * 1.25, .75, -7.3), (.34, .16), (1, .012, .02), 26, 170)
-    point((0, .9, -5.6), (1, .02, .03), 9, .2)
+    for x in (-.75, .75): area((x, .72, -5.75), (x * 1.25, .75, -7.3), (.34, .16), (1, .012, .02), 15, 170)
+    point((0, .9, -5.6), (1, .02, .03), 4, .2)
+    area((.4, 2.75, -5.5), (-.2, 1.5, -7.3), (2.6, .15), (.62, .66, 1), 16, 150)
     # cold light down the ramp
     area((20, 3.2, 2), (12, .3, 2), (3, 2), (.32, .55, 1), 150, 120)
     # curved light lines of the headlamps on the floor
-    m = mat('swirl', (0, 0, 0), emit=(1, 1, 1, 3.0), emit_tex=T + 'swirl.png'); n = m.node_tree; p = n.nodes['Principled BSDF']; o = n.nodes['Material Output']; em = n.nodes.new('ShaderNodeEmission'); t = [k for k in n.nodes if k.type == 'TEX_IMAGE'][0]; g = n.nodes.new('ShaderNodeMix'); g.data_type = 'RGBA'; g.blend_type = 'MULTIPLY'; g.inputs[0].default_value = 1; n.links.new(t.outputs[0], g.inputs[6]); g.inputs[7].default_value = (1, .56, .25, 1); n.links.new(g.outputs[2], em.inputs[0]); em.inputs[1].default_value = 3.2; tr = n.nodes.new('ShaderNodeBsdfTransparent'); ad = n.nodes.new('ShaderNodeAddShader'); n.links.new(em.outputs[0], ad.inputs[0]); n.links.new(tr.outputs[0], ad.inputs[1]); n.links.new(ad.outputs[0], o.inputs[0])
-    quad((.7, .002, 2.6), (2.9, 0, 0), (0, 0, 1.34), m, px=False); quad((-.6, .0025, 4.0), (-2.9, 0, .5), (.2, 0, 1.34), m, px=False)
+    m = mat('swirl', (0, 0, 0), emit=(1, 1, 1, 3.0), emit_tex=T + 'swirl.png'); n = m.node_tree; p = n.nodes['Principled BSDF']; o = n.nodes['Material Output']; em = n.nodes.new('ShaderNodeEmission'); t = [k for k in n.nodes if k.type == 'TEX_IMAGE'][0]; g = n.nodes.new('ShaderNodeMix'); g.data_type = 'RGBA'; g.blend_type = 'MULTIPLY'; g.inputs[0].default_value = 1; n.links.new(t.outputs[0], g.inputs[6]); g.inputs[7].default_value = (1, 1, 1, 1); n.links.new(g.outputs[2], em.inputs[0]); em.inputs[1].default_value = .9; tr = n.nodes.new('ShaderNodeBsdfTransparent'); ad = n.nodes.new('ShaderNodeAddShader'); n.links.new(em.outputs[0], ad.inputs[0]); n.links.new(tr.outputs[0], ad.inputs[1]); n.links.new(ad.outputs[0], o.inputs[0])
+    quad((-2.2, .002, 2.3), (5.6, 0, 0), (0, 0, 2.7), m, px=False)
     return out
+def finish(exr, L):
+    from grade import read, grade, grain, out
+    y = grain(grade(read(exr), 1.9, (1, .99, 1.0), .62, 1.0, 1.0, .006, .03), .012); out(W0 + 'final.png', y)
+    P = [dict(dir=[round(float(v), 3) for v in p], size=6 if e > 1 else 1, color=list(c), power=18 if e > 1 else 0) for p, c, e in L if e > 1]
+    P += [dict(dir=[14, .3, 2], size=8, color=[.35, .58, 1], power=10), dict(dir=[-.75, -.8, -7.2], size=7, color=[1, .03, .05], power=7), dict(dir=[.75, -.8, -7.2], size=7, color=[1, .03, .05], power=7)]
+    kit.finish('garage', W0 + 'final.png', dict(id='garage', name='Garage', eye=[0, 1.5, 0], far=60, gain=1.1, shadow=.9, sun=dict(dir=[1.2, 2.2, 4.5], color=[1, .84, .64], intensity=.7), lights=P[:12], view=dict(pos=[4.1, 1.35, 5.4], target=[0, .62, 0]), start='dark'))
 if __name__ == '__main__':
     w = int(sys.argv[1]) if len(sys.argv) > 1 else 1024; spp = int(sys.argv[2]) if len(sys.argv) > 2 else 24
-    build(); L = lights(); kit.pano_cam(); bk.export('garage'); kit.render(W0 + f'raw{w}', w, spp, exr=True)
+    build(); L = lights()
+    if '--grade' in sys.argv: finish(W0 + f'raw{w}.exr', L); sys.exit()
+    kit.pano_cam(); bk.export('garage'); kit.render(W0 + f'raw{w}', w, spp, exr=True)
+    finish(W0 + f'raw{w}.exr', L)

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use axum::{Json, extract::State, http::StatusCode};
-use chrono::{Local, NaiveDate};
+use chrono::{DateTime, Local, NaiveDate};
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
 use serde::{Deserialize, Serialize};
 
@@ -378,6 +378,37 @@ pub fn follow(
     }
 }
 
+/// A purchase that turns into a wish takes its part off the work list again, if it was
+/// the purchase that put it there and nothing was added since.
+pub fn release(conn: &Connection, before: &Purchase, after: &PurchaseData) -> ApiResult<()> {
+    let data = &before.data;
+    let same_part = data.part_id == after.part_id || data.part_id.is_none();
+    let Some(part_id) = after.part_id.as_deref().filter(|_| same_part) else {
+        return Ok(());
+    };
+    if data.status != PurchaseStatus::ToBuy || data.optional || !after.wish() {
+        return Ok(());
+    }
+    let state = parts::load(conn, part_id)?;
+    let untouched = state.priority == 0 && state.note.is_empty();
+    if state.status == PartStatus::Todo
+        && untouched
+        && together(&state.updated_at, &before.created_at)
+    {
+        parts::set_status(conn, part_id, PartStatus::None)?;
+    }
+    Ok(())
+}
+
+/// Within the few seconds that an import may take.
+fn together(a: &str, b: &str) -> bool {
+    let time = |text| DateTime::parse_from_rfc3339(text).ok();
+    match (time(a), time(b)) {
+        (Some(a), Some(b)) => (a - b).num_seconds().abs() <= 3,
+        _ => false,
+    }
+}
+
 /// For a part about to disappear.
 pub fn unlink(conn: &Connection, part_id: &str, part_name: &str) -> rusqlite::Result<()> {
     conn.execute(
@@ -449,6 +480,7 @@ pub async fn update(
             };
             store(&tx, &purchase)?;
             follow(&tx, Some(&before.data), &purchase.data)?;
+            release(&tx, &before, &purchase.data)?;
             let listed = listed_one(&tx, &shared.catalog, id)?;
             tx.commit()?;
             Ok(Json(listed))
