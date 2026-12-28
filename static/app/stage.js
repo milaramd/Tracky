@@ -209,8 +209,7 @@ export class Stage extends EventTarget {
     const g = new T.Group(), pos = new T.Vector3(...pin.pos), n = new T.Vector3(...pin.normal).normalize(), size = Math.max(.012, (pin.size_mm || 40) / 1000);
     g.userData = { pin };
     // the mark itself, true to scale, projected on the panel
-    const target = this.meshes.filter(m => m.userData.zone === pin.zone).find(m => m.geometry.boundingBox?.clone().expandByScalar(.02).containsPoint(pos)
-      ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox.clone().expandByScalar(.02).containsPoint(pos)));
+    let target = null, best = .03; for (const m of this.zoneMeshes.get(pin.zone) ?? []) if (!m.userData.kit && m.userData.mat !== 'glass') { const d = m.geometry.boundsTree.closestPointToPoint(pos)?.distance ?? 1; if (d < best) { best = d; target = m; } }
     if (target) {
       const e = new T.Euler().setFromRotationMatrix(new T.Matrix4().lookAt(n, new T.Vector3(), Math.abs(n.y) > .95 ? new T.Vector3(0, 0, 1) : new T.Vector3(0, 1, 0)));
       const s = pin.kind === 'scratch' ? new T.Vector3(size, size * .22, .06) : new T.Vector3(size, size, .06);
@@ -221,7 +220,7 @@ export class Stage extends EventTarget {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 29, 0, 7); x.fill(); x.fillStyle = css(col[pin.severity] ?? '--todo'); x.beginPath(); x.arc(32, 32, 23, 0, 7); x.fill();
     x.fillStyle = '#fff'; x.font = '600 28px Barlow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(pin.id), 32, 34);
-    const s = new T.Sprite(new T.SpriteMaterial({ map: Object.assign(new T.CanvasTexture(c), { colorSpace: T.SRGBColorSpace }), transparent: true, sizeAttenuation: false, toneMapped: false })); s.position.copy(pos).addScaledVector(n, .035); s.scale.setScalar(.038); s.renderOrder = 6; s.userData = { pin };
+    const s = new T.Sprite(new T.SpriteMaterial({ map: Object.assign(new T.CanvasTexture(c), { colorSpace: T.SRGBColorSpace }), transparent: true, sizeAttenuation: false, toneMapped: false, depthTest: false })); s.position.copy(pos).addScaledVector(n, .035); s.scale.setScalar(.038); s.renderOrder = 6; s.userData = { pin, n };
     g.add(s); this.scene.add(g); return g;
   }
   markTexture(kind) {
@@ -245,7 +244,7 @@ export class Stage extends EventTarget {
     this.ray.setFromCamera(v, this.cam); this.ray.params.Sprite = {};
     const hit = this.ray.intersectObjects(this.meshes.filter(m => m.visible && m.userData.pick && !(this.pinMode === false && m.userData.mat === 'glass' && this.layer === 'interior')), false)[0];
     if (!this.pinMode) {
-      const sprites = [...this.pins.values()].filter(p => p.visible).map(p => p.children.at(-1)).concat(this.markers.filter(m => m.visible));
+      const sprites = [...this.pins.values()].filter(p => p.visible && p.children.at(-1).visible).map(p => p.children.at(-1)).concat(this.markers.filter(m => m.visible));
       const s = this.ray.intersectObjects(sprites, false)[0];
       if (s && (s.object.userData.marker || !hit || s.distance < hit.distance + .06)) return s.object.userData.pin ? { pin: s.object.userData.pin } : { zone: s.object.userData.zone };
     }
@@ -331,6 +330,7 @@ export class Stage extends EventTarget {
   frame() {
     this.queued = false;
     if (this.flight) { const k = Math.min(1, (performance.now() - this.flight.start) / this.flight.dur); this.flight.f(k); if (k === 1) this.flight = null; this.draw(); }
-    this.ctl.update(); this.settle(); this.placeCallouts(); this.r.render(this.scene, this.cam);
+    this.ctl.update(); this.settle(); const v = new T.Vector3(); for (const p of this.pins.values()) { const l = p.children.at(-1); l.visible = v.copy(this.cam.position).sub(l.position).normalize().dot(l.userData.n) > .02;
+    } /* labels never sink into the body, those on the far side go */ this.placeCallouts(); this.r.render(this.scene, this.cam);
   }
 }

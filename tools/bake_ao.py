@@ -23,7 +23,7 @@ for f, (g, d) in files.items():
         if 'mesh' in n:
             for p in g['meshes'][n['mesh']]['primitives']:
                 v = read(g, d, p['attributes']['POSITION']).astype(float) @ m[:3, :3].T + m[:3, 3]; q = read(g, d, p['attributes']['NORMAL']).astype(float) @ np.linalg.inv(m[:3, :3]); q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-12
-                t = read(g, d, p['indices']).reshape(-1, 3).astype(np.int64); jobs.append((f, p, v, q, t))
+                t = read(g, d, p['indices']).reshape(-1, 3).astype(np.int64); jobs.append((f, p, v, q, t, name.startswith('wheel')))
                 if not OPEN.match(name): V.append(v); F.append(t + base); base += len(v)
         for c in n.get('children', []): walk(c, m, name)
     for r in g['scenes'][g.get('scene', 0)]['nodes']: walk(r, np.eye(4))
@@ -36,12 +36,12 @@ def ao(v, n):
         dst = scene.run(o, (t * h[0] + u * h[1] + n * h[2]).astype(np.float32), query='DISTANCE'); out += np.clip(dst / REACH, 0, 1) ** .7
     return out / N
 tot = 0
-for f, p, v, n, t in jobs:   # sampled on the faces near each corner: a corner is often buried in the next part
+for f, p, v, n, t, both in jobs:   # sampled on the faces near each corner: a corner is often buried in the next part
     key = np.round(np.concatenate([v * 2000, n * 20], 1)).astype(np.int64); u, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); s = np.zeros(len(u)); w = s + 1e-9
     size = np.sqrt(np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1)) + 1e-6
     for c in range(3):
         k = np.array([.2, .2, .2]); k[c] = .6; q = (n[t] * k[None, :, None]).sum(1); q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-12
-        x = ao((v[t] * k[None, :, None]).sum(1), q); np.add.at(s, inv[t[:, c]], x * size); np.add.at(w, inv[t[:, c]], size)
+        m = (v[t] * k[None, :, None]).sum(1); x = np.maximum(ao(m, q), ao(m, -q)) if both else ao(m, q); np.add.at(s, inv[t[:, c]], x * size); np.add.at(w, inv[t[:, c]], size)
     x = np.clip((s / w)[inv], 0, 1); tot += 3 * len(t); g, d = files[f]
     while len(d) % 4: d.append(0)
     g['bufferViews'].append({'buffer': 0, 'byteOffset': len(d), 'byteLength': len(x), 'target': 34962}); d += np.round(x * 255).astype(np.uint8).tobytes()
