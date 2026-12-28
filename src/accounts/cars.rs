@@ -5,6 +5,7 @@
 use std::{
     collections::{HashMap, HashSet},
     fs, io,
+    os::unix::fs::PermissionsExt,
     path::{Path as FsPath, PathBuf},
     sync::{Arc, Mutex, MutexGuard, PoisonError},
     time::{Duration, Instant},
@@ -29,6 +30,10 @@ use crate::{
 };
 
 const TRASH_PREFIX: &str = ".trash-";
+const REQUESTS_AT_ONCE: usize = 16;
+/// Two, and an account can use only one: a long restore does not stop the others. Each
+/// may take a few hundred MB.
+const DECODES_AT_ONCE: usize = 2;
 /// In between, the size of what is written is added to the last measurement.
 const MEASURE_EVERY: Duration = Duration::from_secs(30);
 
@@ -55,9 +60,11 @@ struct Open {
 /// Limits for one account, over all its sessions.
 pub struct Account {
     /// Photos, backups and models come one at a time, so that the quota holds.
-    pub uploads: Semaphore,
+    pub uploads: Arc<Semaphore>,
     /// A backup takes its size on disk again until it has been downloaded.
     pub exports: Arc<Semaphore>,
+    /// Everything else: one account must not take all threads.
+    pub requests: Arc<Semaphore>,
     used: Mutex<Option<(Instant, u64)>>,
 }
 
@@ -77,6 +84,7 @@ impl Garages {
     pub fn new(data_dir: &FsPath, ebay: EbayConfig, quota: u64) -> anyhow::Result<Self> {
         let dir = data_dir.join("users");
         fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700))?;
         for entry in fs::read_dir(&dir)? {
             let entry = entry?;
             if entry
@@ -91,7 +99,7 @@ impl Garages {
             catalog: Arc::new(neutral_catalog(data_dir)?),
             dir,
             ebay,
-            imaging: Arc::new(Semaphore::new(1)),
+            imaging: Arc::new(Semaphore::new(DECODES_AT_ONCE)),
             quota,
             open: Mutex::default(),
         })
@@ -170,7 +178,8 @@ impl Garages {
             .entry(user.to_owned())
             .or_insert_with(|| {
                 Arc::new(Account {
-                    uploads: Semaphore::new(1),
+                    uploads: Arc::new(Semaphore::new(1)),
+                    requests: Arc::new(Semaphore::new(REQUESTS_AT_ONCE)),
                     exports: Arc::new(Semaphore::new(2)),
                     used: Mutex::default(),
                 })

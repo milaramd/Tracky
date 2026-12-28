@@ -2,7 +2,7 @@
 
 use std::{
     collections::HashMap,
-    sync::{Mutex, PoisonError},
+    sync::{Arc, Mutex, PoisonError},
     time::{Duration, Instant},
 };
 
@@ -53,16 +53,16 @@ const MAX_PASSWORD: usize = 256;
 pub struct Passwords {
     /// Checked for names that do not exist, so that they take as long as real ones.
     decoy: String,
-    running: Semaphore,
-    waiting: Semaphore,
+    running: Arc<Semaphore>,
+    waiting: Arc<Semaphore>,
 }
 
 impl Passwords {
     pub fn new() -> anyhow::Result<Self> {
         Ok(Self {
             decoy: hash(&store::new_token().map_err(|err| anyhow!(err.message))?)?,
-            running: Semaphore::new(HASHES_AT_ONCE),
-            waiting: Semaphore::new(HASHES_WAITING),
+            running: Arc::new(Semaphore::new(HASHES_AT_ONCE)),
+            waiting: Arc::new(Semaphore::new(HASHES_WAITING)),
         })
     }
 
@@ -70,14 +70,19 @@ impl Passwords {
         &self,
         job: impl FnOnce() -> anyhow::Result<T> + Send + 'static,
     ) -> ApiResult<T> {
-        let _place = self.waiting.try_acquire().map_err(|_| {
+        let place = self.waiting.clone().try_acquire_owned().map_err(|_| {
             ApiError::new(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "too many logins at the moment, try again shortly",
             )
         })?;
-        let _permit = self.running.acquire().await?;
-        Ok(tokio::task::spawn_blocking(job).await??)
+        let permit = self.running.clone().acquire_owned().await?;
+        // Hashing goes on when the client hangs up, and keeps its place.
+        Ok(tokio::task::spawn_blocking(move || {
+            let _held = (place, permit);
+            job()
+        })
+        .await??)
     }
 
     async fn hash(&self, password: String) -> ApiResult<String> {

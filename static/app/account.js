@@ -8,11 +8,11 @@ if (car) api.headers['x-e46-car'] = car;   // two tabs with different cars must 
 const get = url => api.call('GET', url), send = (method, url, body) => api.call(method, url, body ?? {});
 const mb = n => n < 1e9 ? `${Math.ceil(n / 1048576)} MB` : `${(n / 1073741824).toFixed(1)} GB`;
 const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-let me = null, people = null, links = null, panel = null, asked = false;
+let fetched = 0, me = null, people = null, links = null, panel = null;
 
 const redraw = () => { if (panel?.view.name === 'car') panel.render(true); };
 async function reload() {
-  me = await get('/api/account');
+  fetched = Date.now(); me = await get('/api/account');
   if (me.admin) [people, links] = await Promise.all([get('/api/people'), get('/api/links')]);
   redraw();
 }
@@ -27,7 +27,7 @@ export const carName = () => me?.cars.find(c => c.id === me.car)?.name;
 /** below the title: which car is shown */
 export function switcher(p) {
   if (!accounts) return null;
-  panel = p; if (!asked) { asked = true; reload().catch(e => { asked = false; toast(e.message); }); }
+  panel = p; if (Date.now() - fetched > 2e4) { fetched = Date.now(); reload().catch(e => toast(e.message)); }
   if (!me) return null;
   return h('div', { class: 'cars' },
     me.cars.length > 1 && field('Car', h('select', { id: 'car-open', onchange: guard(async e => { await send('POST', `/api/cars/${e.target.value}/open`); leave('/'); }) }, me.cars.map(c => h('option', { value: c.id, selected: c.id === me.car }, c.name)))),

@@ -63,65 +63,130 @@ only need a page reload.
 `data/seed.json` fills a new database once. A `catalog.json` or `seed.json` in
 `E46_DATA` takes precedence over the built-in one; restart after changing the catalogue.
 
-### systemd
+`E46_USERS=1` turns on accounts, see below; `E46_PASSWORD` and `E46_ALLOW_OPEN` do not apply then.
+
+| Variable | Default | |
+|---|---|---|
+| `E46_USERS` | `0` | `1`: several accounts, each with their own cars |
+| `E46_URL` | – | Public address, like `https://sofreg.it`: used in links, and writes from any other site are refused |
+| `E46_TRUSTED_PROXIES` | – | Addresses or networks whose `X-Forwarded-For` is believed, like `127.0.0.1,::1`. Without it all visitors behind the proxy share one limit for failed logins |
+| `E46_QUOTA_MB` | `2048` | Storage per account |
+| `E46_SECURE_COOKIE` | `1` with accounts | `0` only to try it without HTTPS on another machine |
+
+## Run it on your server
+
+One program for several people. Each has an account, each account has one or more cars, and each car has its own database, photos,
+settings, 3D model and catalogue. In the app nobody sees the cars of others, not even the admin. A new car starts empty, as an E46 sedan.
+There is no open registration: the admin sends invitation links (Car > People).
+
+The app speaks plain HTTP on port 8046 and needs a reverse proxy with HTTPS in front. The examples use `sofreg.it`; replace it if the
+app gets another name. It has to be a (sub)domain of its own, not a folder like `sofreg.it/car`.
+
+### With systemd
 
 ```sh
 cargo build --release
 sudo install -m 755 target/release/e46 /usr/local/bin/
-sudo install -m 600 /dev/null /etc/e46.env
-sudoedit /etc/e46.env      # E46_PASSWORD=...  E46_SECURE_COOKIE=1
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin e46
+sudo install -m 600 deploy/e46.env.example /etc/e46.env && sudoedit /etc/e46.env
 sudo install -m 644 deploy/e46.service /etc/systemd/system/
-sudo systemctl enable --now e46
+sudo systemctl daemon-reload && sudo systemctl enable --now e46
 ```
 
-### Docker
+Then the proxy: `deploy/Caddyfile` (gets the certificate by itself) or `deploy/nginx.conf` (certificate from certbot).
+Switch off the site that answers on this name now, and keep a copy of it.
+
+Create the first account, the admin, in one of two ways:
+
+- `sudo journalctl -u e46 | grep 'enter the code' | tail -1` shows a setup code. Open `https://sofreg.it/setup` and enter it.
+  The code changes with every start and is gone once there is an account.
+- `sudo -u e46 env E46_DATA=/var/lib/e46 E46_URL=https://sofreg.it e46 user add marcel --admin` prints a link that sets the password.
+
+`e46 user reset NAME` prints a new password link, also for an admin who is locked out. `e46 user list` shows who has which folder.
+Run these as the user `e46`, never as root: files that belong to root stop the service.
+
+### With docker compose
+
+```sh
+export E46_SITE=sofreg.it
+docker compose -f deploy/compose.yaml up -d --build
+docker compose -f deploy/compose.yaml logs e46        # the setup code
+docker compose -f deploy/compose.yaml exec e46 e46 user add marcel --admin     # or this
+```
+
+This includes Caddy. If the server already has a web server on port 443, remove the `caddy` service, publish `127.0.0.1:8046:8046`
+from `e46`, and set `E46_TRUSTED_PROXIES` to `172.30.46.1`, the address under which the host appears in the container.
+
+### Move the data from the phone
+
+1. Phone: Car > Download backup.
+2. Server: log in, Car > Restore backup, choose the zip. It replaces everything in the car that is open.
+
+Phone and server stay separate copies. The other direction works the same way. The number and build date of the car are
+not in a backup: enter them under Car > Details. eBay keys and an own 3D model are not in it either.
+
+### Back up the server
+
+`e46 copy FOLDER` copies the whole data folder with all accounts while the server runs. It reads the databases through SQLite; a plain
+`cp` or `rsync` of a running `e46.db` can give a broken copy. The folder must be empty or new.
+
+```sh
+sudo install -d -o e46 -g e46 -m 700 /var/backups/e46
+sudo -u e46 env E46_DATA=/var/lib/e46 e46 copy /var/backups/e46/$(date +%F)
+```
+
+```sh
+docker compose -f deploy/compose.yaml exec e46 e46 copy /backup/today
+docker compose -f deploy/compose.yaml cp e46:/backup/today ./e46-$(date +%F)
+docker compose -f deploy/compose.yaml exec e46 rm -r /backup/today
+```
+
+The copy holds password hashes, sessions and eBay keys: keep it as safe as the server. To go back, stop the service, put the copy in
+place of `/var/lib/e46` (owner `e46`) and start it.
+
+### Update
+
+Make a copy first: a newer version may convert the databases, and an older one then refuses to open them.
+
+```sh
+git pull && cargo build --release
+sudo install -m 755 target/release/e46 /usr/local/bin/ && sudo systemctl restart e46
+```
+
+```sh
+git pull && docker compose -f deploy/compose.yaml up -d --build
+```
+
+### One car with a single password
+
+Without `E46_USERS` the server runs like on the phone. Put `E46_PASSWORD=...` and `E46_SECURE_COOKIE=1` in `/etc/e46.env` instead, or:
 
 ```sh
 docker build -t e46 .
 docker run -d --name e46 -p 127.0.0.1:8046:8046 -v e46:/data --env-file e46.env e46
 ```
 
-The container listens on all its interfaces, so `E46_PASSWORD` is required. It runs as
-uid 10001; a bind mount has to be writable for it.
+The container listens on all its interfaces, so `E46_PASSWORD` is required. It runs as uid 10001; a bind mount has to be writable for it.
 
-## Reverse proxy
-
-The original `Host` header has to reach the app, or every write is refused with 403.
-
-Caddy does that by itself:
+### Data folder with accounts
 
 ```
-car.example.com {
-    reverse_proxy 127.0.0.1:8046
-}
+accounts.db                    names, password hashes, sessions, links, who owns which car
+users/<user>/cars/<car>/       a data folder like that of the phone: e46.db, photos/, thumbs/
+    models/, catalog.json      only after an upload
 ```
 
-nginx:
+A `catalog.json` directly in `E46_DATA` replaces the built-in one for everybody. `seed.json` is not used with accounts.
 
-```nginx
-server {
-    listen 443 ssl;
-    server_name car.example.com;
-    # ssl_certificate ...
+### Another car
 
-    client_max_body_size 512m;          # photos: 40 MB each, 512 MB per upload
+Car > Upload a model takes any of: `body.glb`, `mech.glb` (underside and engine), `models.json` (which mesh is which part) and
+`catalog.json`. What is missing stays the built-in E46.
 
-    location / {
-        proxy_pass http://127.0.0.1:8046;
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-    }
-
-    location = /api/import {
-        client_max_body_size 8g;        # a whole backup
-        proxy_request_buffering off;
-        proxy_read_timeout 15m;
-        proxy_pass http://127.0.0.1:8046;
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-    }
-}
-```
+- Every mesh is named `zone__part`, like `hood__panel`. The zones are those of the built-in `models.json`; an unknown one is refused.
+- Metres, front towards +Z, up +Y, left of the car +X, at most 64 MB, no Draco or Meshopt compression, textures inside the file.
+- `models.json` is `{"nodes": {"hood__panel": ["part id", ...]}}`. Start from the current one, the form has links to both files.
+- The markers for parts without a mesh and the camera positions are those of an E46.
 
 ## Backup
 
@@ -141,7 +206,9 @@ curl -f -b /tmp/e46.jar -H 'Content-Type: application/zip' -T e46-backup-2026-12
     -X POST 'http://127.0.0.1:8046/api/import?confirm=replace'
 ```
 
-Or stop the service and copy the data directory. Do not copy `e46.db` alone while the
+With accounts, `/api/login` takes `{"name":"...","password":"..."}` and the backup is that of the open car.
+
+Or stop the service and copy the data directory, or use `e46 copy` (see above). Do not copy `e46.db` alone while the
 app runs: recent changes are still in `e46.db-wal`.
 
 ## Test

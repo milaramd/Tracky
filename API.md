@@ -40,3 +40,20 @@ Photo: {id,target_type,target_id,caption,taken_on,width,height,created_at}
 GET  /api/export             zip: backup.json (state+all events) + photos/ ; POST /api/import (same zip; replaces everything, only with ?confirm=replace; zip-slip and zip-bomb safe)
 Static: / -> index.html, correct mime for .glb (model/gltf-binary), .js, .woff2; gzip/br for text and glb; ETag. Security headers incl. CSP: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:.
 CSRF: reject state-changing requests whose Origin (if present) does not match Host. Validate all inputs (lengths, enums, finite numbers). WAL mode, foreign keys, migrations via user_version.
+
+# Accounts (E46_USERS=1)
+Each car is its own App with its own database and router (src/accounts/cars.rs). src/accounts/mod.rs finds the session, opens the car and passes the request on: every endpoint above works unchanged on the car that the session has open. Handlers never see another car. In local mode none of the endpoints below exist.
+Session cookie `__Host-e46_session` (HttpOnly, Secure, SameSite=Lax, 90 days), stored as a hash. Writes need a matching Origin (Host, and E46_URL if set) and no foreign Sec-Fetch-Site. Header `x-e46-car: <id>` (sent by the page): 409 when the session has another car open. 401 without a session, 507 when the storage is full, 429 after 10 failed logins per address or 20 per account in 15 minutes.
+GET  /login /setup /invite /reset       static/enter.html
+POST /api/setup              {code, name, password}: first account, admin; 409 once there is one
+POST /api/login              {name, password}
+POST /api/logout, /api/logout-everywhere
+POST /api/links/open         {token} -> {name|null}; name = whose password the link sets
+POST /api/links/use          {token, name?, password}: creates the invited account or sets the password; logs in. Links work once
+GET  /api/account            {name, admin, cars:[{id,name}], car, max_cars, used, quota, model}
+PUT  /api/account/password   {current, new}: ends all other sessions
+POST /api/cars {name}, PATCH /api/cars/{id} {name}, DELETE /api/cars/{id}?confirm=<name>, POST /api/cars/{id}/open (this session only). At most 10
+GET/POST/DELETE /api/model   own 3D model of the open car. POST multipart: body, mech (GLB), links (models.json), catalog (catalog.json), only_body=1 (leave out the built-in mech.glb). All or nothing; returns {nodes, linked, dropped}. 400 says what is wrong. DELETE goes back to the built-in one
+GET  /models/{file}          own file, else the built-in one
+Admin: GET /api/people, PATCH /api/people/{id} {disabled}, DELETE /api/people/{id}?confirm=<name>, POST /api/people/{id}/reset -> {path, url|null}; GET/POST /api/links {note} -> {path, url|null}, DELETE /api/links/{id}
+Command line: e46 user add NAME [--admin], user reset NAME, user list, copy FOLDER

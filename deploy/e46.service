@@ -10,7 +10,8 @@ EnvironmentFile=/etc/e46.env
 Restart=on-failure
 RestartSec=2
 
-DynamicUser=yes
+User=e46
+Group=e46
 StateDirectory=e46
 StateDirectoryMode=0700
 UMask=0077

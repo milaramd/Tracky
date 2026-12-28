@@ -597,6 +597,16 @@ struct CheckedCar {
     name: String,
     body: String,
     type_code: String,
+    production: Option<CheckedProduction>,
+}
+
+#[derive(Deserialize)]
+#[allow(dead_code)]
+struct CheckedProduction {
+    month_no: u32,
+    month_total: u32,
+    total_no: u32,
+    total: u32,
 }
 
 #[derive(Deserialize)]

@@ -352,61 +352,71 @@ async fn gateway(State(server): State<Shared>, req: Request) -> ApiResult<Respon
 
     let account = server.garages.account(&user.id);
     let car = server.garages.open(&user.id, &user.car.id).await?;
+    let import = path == "/api/import";
     let upload = parts.method == Method::POST && UPLOADS.contains(&path.as_str());
+    let export = reading && path == "/api/export";
+    let place = if upload {
+        account.uploads.clone().acquire_owned().await?
+    } else if export {
+        account.exports.clone().try_acquire_owned().map_err(|_| {
+            ApiError::new(
+                StatusCode::TOO_MANY_REQUESTS,
+                "two backups are being downloaded already, wait for them",
+            )
+        })?
+    } else {
+        account.requests.clone().acquire_owned().await?
+    };
+
     let mut body = body;
-    let mut _turn = None;
-    if upload {
-        _turn = Some(account.uploads.acquire().await?);
-    }
     if !reading && parts.method != Method::DELETE {
         let declared = parts
             .headers
             .get(header::CONTENT_LENGTH)
             .and_then(|length| length.to_str().ok()?.parse::<u64>().ok());
+        // A backup replaces what is there, so it may be as large as the whole quota.
+        // What is left for it in the end is checked while it is unpacked.
+        if !import {
+            let size = if upload {
+                0
+            } else {
+                declared.unwrap_or(JSON_LIMIT as u64)
+            };
+            server.garages.check_quota(&user.id, size).await?;
+        }
         if upload {
-            // A backup replaces what is there, so it may be as large as the whole quota.
-            // What is left for it in the end is checked while it is unpacked.
-            if path != "/api/import" {
-                server.garages.check_quota(&user.id, 0).await?;
-            }
             let limit = server.settings.quota + FORM_OVERHEAD;
             if declared.is_some_and(|length| length > limit) {
                 return Err(cars::full(server.settings.quota));
             }
             body = limited(body, limit);
-        } else {
-            let size = declared.unwrap_or(JSON_LIMIT as u64);
-            server.garages.check_quota(&user.id, size).await?;
         }
     }
-    let export = match reading && path == "/api/export" {
-        true => Some(account.exports.clone().try_acquire_owned().map_err(|_| {
-            ApiError::new(
-                StatusCode::TOO_MANY_REQUESTS,
-                "two backups are being downloaded already, wait for them",
-            )
-        })?),
-        false => None,
-    };
 
-    let writing = !reading;
-    let mut response = car
-        .oneshot(Request::from_parts(parts, body))
-        .await
-        .into_response();
-    if upload || writing && !response.status().is_success() {
-        account.changed();
-    }
-    if writing && path == "/api/model" && response.status().is_success() {
-        server.garages.close(&user.car.id);
-    }
-    if let Some(permit) = export {
-        response = response.map(|body| {
+    let request = Request::from_parts(parts, body);
+    let id = user.car.id;
+    // On its own, because the work on files goes on when the client hangs up, and its
+    // place must stay taken until then.
+    let mut response = tokio::spawn(async move {
+        let response = car.oneshot(request).await.into_response();
+        if upload || !reading && !response.status().is_success() {
+            account.changed();
+        }
+        if !reading && path == "/api/model" && response.status().is_success() {
+            server.garages.close(&id);
+        }
+        if !export {
+            return response;
+        }
+        // The file of a backup stays on disk until it has been sent.
+        response.map(|body| {
             Body::from_stream(body.into_data_stream().inspect(move |_| {
-                let _held = &permit;
+                let _held = &place;
             }))
-        });
-    }
+        })
+    })
+    .await?;
+
     // Revalidated every time, but no cache in between may keep it for others.
     let headers = response.headers_mut();
     if headers
