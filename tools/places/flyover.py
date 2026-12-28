@@ -17,7 +17,7 @@ soil = M('soil', .95, .1); a = soil.tex(T('soil'), 8, proj='FLAT', rot=(0, 0, .3
 turf = M('turf', .95, .1); a = turf.tex(T('soil'), 8, proj='FLAT', rot=(0, 0, .3)); turf.color(turf.mix(a, lin((92, 100, 50)), turf.noise(.8, 6, .40, .55)))
 asph = M('asph', .8, .3); asph.color(asph.mix(asph.tex(T('asph'), 5, proj='FLAT'), (.6, .6, .6, 1), asph.noise(.2, 5, .45, .65), 'MULTIPLY')).bump(asph.tex(T('asph'), 5, proj='FLAT'), .006, .5)
 conc = M('conc', .85, .2); conc.color(conc.mix(conc.tex(T('conc'), 4), (.55, .53, .5, 1), conc.noise(.35, 5, .45, .7), 'MULTIPLY')); kerb = M('kerb', .8, .25); kerb.color(kerb.mix(kerb.tex(T('conc'), 1.7), (.85, .84, .82, 1), .5, 'MULTIPLY'))
-board = M('board', .8, .25); a = board.tex(T('board'), 8, proj='FLAT', rot=(0, 0, math.pi / 2)); board.color(board.mix(board.mix(a, (.50, .48, .46, 1), board.noise(.25, 6, .45, .68, stretch=(1, .25, 1)), 'MULTIPLY'), (.62, .60, .57, 1), 1., 'MULTIPLY')).bump(a, .01, .4)
+board = M('board', .8, .25); a = board.tex(T('board'), 8, proj='FLAT', rot=(0, 0, math.pi / 2)); board.color(board.mix(board.mix(a, (.50, .48, .46, 1), board.noise(.25, 6, .45, .68, stretch=(1, .25, 1)), 'MULTIPLY'), (.60, .62, .63, 1), 1., 'MULTIPLY')).bump(a, .01, .3)
 wallm = M('wall', .8, .2); im = T('wall'); wallm.color(wallm.tex(im, (110., 10.2, 1), loc=(50 / 110, 0, 0), proj='FLAT', src='UV'))
 colm = M('col', .8, .22); c = colm.mix(colm.tex(T('conc'), 3), (.72, .67, .60, 1), 1., 'MULTIPLY'); z = colm.node('ShaderNodeSeparateXYZ'); colm.go(colm.tc.outputs['Object'], z.inputs[0]); pz = colm.math('ADD', z.outputs[2], colm.math('MULTIPLY', colm.noise(3, 3, 0, 1), .16))
 colm.color(colm.mix(colm.mix(c, (.30, .30, .285, 1), .82), c, colm.math('GREATER_THAN', pz, 3.08)))           # the grey paint up to 3 m, as in the photo
@@ -127,7 +127,7 @@ n = 420; c = np.c_[g.uniform(-26, 32, n), FO - np.abs(g.normal(0, 2.6, n)), np.f
 def sky(w=2048):
     d = world_dirs(w); el = np.degrees(np.arcsin(np.clip(d[..., 2], -1, 1))); k = np.clip(d @ sd.astype(np.float32), -1, 1); an = np.degrees(np.arccos(k)); e = np.clip(el, 0, 90)[..., None]
     hor, mid, top = np.array([.86, .80, .60]), np.array([.47, .60, .78]), np.array([.17, .29, .55]); t1 = 1 - np.exp(-e / 9); t2 = 1 - np.exp(-np.maximum(e - 6, 0) / 32); c = hor * (1 - t1) + mid * t1; c = c * (1 - t2) + top * t2
-    c = c * (1 + .9 * np.exp(-an / 42)[..., None]) + np.array([1., .62, .25]) * (1.5 * np.exp(-an / 10) + 6 * np.exp(-an / 2.6))[..., None] + np.array([1., .5, .2]) * (.35 * np.exp(-np.abs(el) / 6) * np.exp(-an / 50))[..., None]
+    c = c * (1 + .9 * np.exp(-an / 42)[..., None]) + np.array([1., .62, .25]) * (1.5 * np.exp(-an / 10) + 9 * np.exp(-an / 2.8))[..., None] + np.array([1., .5, .2]) * (.35 * np.exp(-np.abs(el) / 6) * np.exp(-an / 50))[..., None]
     x, y = d[..., 0] / np.maximum(d[..., 2] + .12, .06), d[..., 1] / np.maximum(d[..., 2] + .12, .06); f = fbm(2048, 2.3, 77, 2); f2 = fbm(2048, 1.7, 78, 6); s_ = lambda im, z, q: cv2.remap(im, ((x * z + 5) * 200 % 2047).astype(np.float32), ((y * z * q + 5) * 200 % 2047).astype(np.float32), cv2.INTER_LINEAR)
     cl = np.clip(s_(f, .55, 2.4) * .6 + s_(f2, .8, 3.) * .4 - .55, 0, 1.4) * np.clip(el / 9, 0, 1) * np.clip((80 - el) / 40, 0, 1); cl = cv2.GaussianBlur(cl.astype(np.float32), (0, 0), 1.2)[..., None]; cc = np.array([1.0, .86, .72]) * (.85 + .9 * np.exp(-an / 35)[..., None]); c = c * (1 - .42 * cl) + cc * .42 * cl
     c = np.where(el[..., None] < 0, np.array([.20, .17, .13]), c); c = c * np.array([.90, 1., 1.14]); write_hdr(W + 'sky.hdr', c)
@@ -148,10 +148,11 @@ def proxy():
     kit.export_proxy(P, kit.ROOT + 'static/places/flyover/place.glb'); print('proxy triangles', sum(len(p.vertices) - 2 for o in P for p in o.data.polygons)); [bpy.data.objects.remove(o) for o in P]
 def finish():
     x = read_exr(W + f'r{width}.exr'); d_ = dirs(width); an = np.degrees(np.arccos(np.clip(d_ @ sd.astype(np.float32), -1, 1))); vis = np.clip(x.max(-1) / 3, 0, 1)
-    x = x + (np.array([1., .85, .6]) * (30 * (an < .75) * (x.max(-1) > 2.2))[..., None]).astype(np.float32); x = bloom(x, .10, (5, 22, 90), 14); x = lift(x, 1.1, .10); d = curve(x, 1.12, .003, .62, 5.5); d = grade(d, 1.04, 1.13, .38, (1.0, 1., .985))
+    x = x + (np.array([1., .85, .6]) * (60 * np.clip((1.15 - an) / .25, 0, 1) * (x.max(-1) > 2.2))[..., None]).astype(np.float32); x = bloom(x, .13, (5, 22, 90), 40); x = lift(x, 1.1, .10); d = curve(x, 1.12, .003, .62, 5.5); d = grade(d, 1.04, 1.13, .38, (1.0, 1., .985))
     b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); d = np.clip(d + (d - b) * .45, 0, 1); save(W + 'pano.png', d, .007)
     L = [dict(dir=kit.app_dir(sd), size=1.6, color=[1, .78, .48], power=70)]
     kit.finish('flyover', W + 'pano.png', dict(id='flyover', name='Under the flyover', eye=[0, 1.5, 0], far=95, gain=1.15, shadow=.8, sun=dict(dir=kit.app_dir(sd), color=[1, .72, .42], intensity=2.6), lights=L, view=dict(pos=[4.6, 1.2, 5.2], target=[0, .62, 0]), start='light'))
 if stage in ('all', 'proxy'): kit.pano_cam(); proxy()
+s.cycles.adaptive_threshold = .035; s.cycles.adaptive_min_samples = 8
 if stage in ('all', 'render'): stage == 'render' and kit.pano_cam(); kit.render(W + f'r{width}', width, spp, exr=True)
 if stage != 'proxy': finish()

@@ -210,6 +210,14 @@ def lamp(kind, loc, power, color=(1, 1, 1), size=.2, to=None, spot=None, angle=N
     o = bpy.data.objects.new('l', d); o.location = loc
     if to is not None: o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.collection.objects.link(o); return o
+_held = None
+def take():
+    """the machine-wide lock, held until the render is done (heavy textures and render in one turn of the queue)"""
+    global _held; import fcntl
+    if _held is None: _held = open('/tmp/render.lock', 'w'); fcntl.flock(_held, fcntl.LOCK_EX)
+def give():
+    global _held
+    if _held is not None: _held.close(); _held = None
 def shoot(path, w, spp, fg=None):
     """one render, linear RGBA float array with transparent background (colour premultiplied). fg: objects whose own coverage is returned too (second layer of the same render)"""
     bpy, kit = B(); s = bpy.context.scene; s.render.film_transparent = True; s.cycles.sample_clamp_indirect = 3; s.cycles.adaptive_threshold = .02; kit.pano_cam(); vl = s.view_layers[0]; vl.name = 'all'
@@ -223,13 +231,12 @@ def shoot(path, w, spp, fg=None):
         v2 = s.view_layers.new('fg'); v2.layer_collection.children['rest'].exclude = True; v2.samples = 6
     r = s.render; img = r.image_settings
     def fmt(): img.media_type = 'MULTI_LAYER_IMAGE'; img.file_format = 'OPEN_EXR_MULTILAYER'; img.color_depth = '16'
-    import fcntl
     s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.use_adaptive_sampling = True; c.max_bounces = 5; c.transparent_max_bounces = 24; r.resolution_x = w; r.resolution_y = w // 2; r.resolution_percentage = 100; s.view_settings.view_transform = 'Standard'; fmt(); r.filepath = path + '.exr'
-    with open('/tmp/render.lock', 'w') as l: fcntl.flock(l, fcntl.LOCK_EX); bpy.ops.render.render(write_still=True)      # as kit.render, but with two layers under one lock
+    take(); bpy.ops.render.render(write_still=True)      # as kit.render, but with two layers; the caller gives the lock back with give()
     return read_exr(path + '.exr')
 def read_exr(p):
     import OpenEXR
-    ch = OpenEXR.File(p, separate_channels=True).channels(); g = lambda l, c: next((v.pixels for k, v in ch.items() if k.startswith(l + '.') and k.endswith('Combined.' + c)), None); a = np.dstack([g('all', c) for c in 'RGBA']).astype(np.float32); f = g('fg', 'A'); return a, (None if f is None else f.astype(np.float32))
+    ch = {k: v for q in OpenEXR.File(p, separate_channels=True).parts for k, v in q.channels.items()}; g = lambda l, c: next((v.pixels for k, v in ch.items() if k.startswith(l + '.') and k.endswith('Combined.' + c)), None); a = np.dstack([g('all', c) for c in 'RGBA']).astype(np.float32); f = g('fg', 'A'); return a, (None if f is None else f.astype(np.float32))
 def contact(img, path, cols=4, w=560, h=350, fov=75, el=-3):
     """quick look: panorama seen in ordinary perspective, all around"""
     H, W = img.shape[:2]; f = w / 2 / math.tan(math.radians(fov / 2)); x, y = np.meshgrid(np.arange(w) - w / 2 + .5, np.arange(h) - h / 2 + .5); out = []

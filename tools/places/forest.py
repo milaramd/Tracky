@@ -18,10 +18,11 @@ def tex():
 if stage == 'tex': tex(); sys.exit()
 s = kit.reset(); g = np.random.default_rng(7); T = lambda n, d=False: image(W + n + '.png', data=d)
 sd = np.r_[at(SUN_A, math.cos(R(SUN_E))), math.sin(R(SUN_E))]
-floor = M('floor', .9, .15); a = floor.tex(T('needle'), 6, proj='FLAT'); b = floor.tex(T('needle'), 7.7, proj='FLAT', rot=(0, 0, 1.1)); c = floor.mix(a, b, floor.noise(.5, 4, .44, .56)); c = floor.mix(c, (1.12, 1.02, .82, 1), floor.noise(.3, 5, .45, .6), 'MULTIPLY'); c = floor.mix(c, (.62, .60, .58, 1), floor.noise(.7, 6, .5, .7), 'MULTIPLY'); floor.color(c).bump(floor.tex(T('needle_h', 1), 6, proj='FLAT'), .014, .9)
+floor = M('floor', .9, .15); a = floor.tex(T('needle'), 6, proj='FLAT'); b = floor.tex(T('needle'), 7.7, proj='FLAT', rot=(0, 0, 1.1)); c = floor.mix(a, b, floor.noise(.5, 4, .44, .56)); c = floor.mix(c, (1.12, 1.02, .82, 1), floor.noise(.3, 5, .45, .6), 'MULTIPLY'); c = floor.mix(c, (.62, .60, .58, 1), floor.noise(.7, 6, .5, .7), 'MULTIPLY'); q = floor.node('ShaderNodeVectorMath', operation='LENGTH'); floor.go(floor.tc.outputs['Object'], q.inputs[0]); q = floor.math('MULTIPLY', floor.math('SUBTRACT', q.outputs['Value'], 17.), .1); c = floor.mix(c, lin((128, 122, 78)), floor.math('MINIMUM', floor.math('MAXIMUM', q, 0), .85))
+c = floor.mix(c, (.86, 1.02, 1.34, 1), 1., 'MULTIPLY'); floor.color(c).bump(floor.tex(T('needle_h', 1), 6, proj='FLAT'), .014, .9)
 bark = M('bark', .92, .15); a = bark.tex(T('bark'), (1.1, 1.1, 1.5), blend=.3); bark.color(bark.mix(a, (1.25, 1.05, .9, 1), bark.noise(.8, 3, .45, .6), 'MULTIPLY')).bump(bark.tex(T('bark_h', 1), (1.1, 1.1, 1.5), blend=.3), .035, 1.)
-nee = [leafmat('n1', (92, 112, 46), (150, 162, 74), .5, .25), leafmat('n2', (78, 100, 46), (128, 146, 66), .5, .25), leafmat('n3', (120, 142, 48), (172, 184, 80), .55, .2)]
-mast = leafmat('mast', (38, 62, 30), (84, 112, 46), .32, .5); dry = leafmat('dry', (150, 124, 74), (212, 184, 118), .5, .15); dry2 = leafmat('dry2', (124, 116, 62), (176, 160, 92), .5, .15); wood = M('twig', .9, .1); wood.color(wood.mix(lin((104, 86, 68)), lin((60, 48, 40)), wood.noise(9, 3, .4, .6))); rock = M('rock', .9, .2); rock.color(rock.mix(lin((176, 166, 148)), lin((124, 112, 96)), rock.noise(8, 5, .4, .6))).bump(rock.noise(14, 6, 0, 1), .02)
+Y = (1., .97, .5); nee = [leafmat('n1', (90, 108, 58), (142, 154, 90), .5, .25, Y), leafmat('n2', (76, 96, 56), (122, 138, 82), .5, .25, Y), leafmat('n3', (112, 134, 54), (164, 178, 84), .55, .2, (1., .97, .42))]
+mast = leafmat('mast', (38, 62, 30), (84, 112, 46), .32, .5); dry = leafmat('dry', (142, 122, 88), (206, 186, 142), .4, .15, (1., .93, .75)); dry2 = leafmat('dry2', (118, 112, 74), (170, 156, 108), .4, .15, (1., .95, .65)); wood = M('twig', .9, .1); wood.color(wood.mix(lin((104, 86, 68)), lin((60, 48, 40)), wood.noise(9, 3, .4, .6))); rock = M('rock', .9, .2); rock.color(rock.mix(lin((176, 166, 148)), lin((124, 112, 96)), rock.noise(8, 5, .4, .6))).bump(rock.noise(14, 6, 0, 1), .02)
 # ------------------------------------------------------------------ ground, flat within 8.5 m
 def hz(X, Y): r = np.hypot(X, Y); k = np.clip((r - 8.6) / 9, 0, 1); k = k * k * (3 - 2 * k); return k * (.22 + .16 * np.sin(X * .31 + 1) * np.cos(Y * .27) + .10 * np.sin(X * .83) * np.sin(Y * .71 + 2)) + np.clip((r - 24) / 60, 0, 2) * .8
 plane('floor', -90, 90, -90, 90, 0, floor.m, None, 260, hz)
@@ -30,26 +31,26 @@ Z = lambda p: float(hz(np.array(p[0]), np.array(p[1])))
 def mk(i, k=0, **a): p = pine(100 + i, **a); return plant(f'p{i}', p, bark.m, nee[k])
 import natur
 KIN, TRK = [], []
-for i, a in enumerate((dict(H=15.5, r0=.25, bare=.42, crown=3.6, tufts=15000, dead=34), dict(H=14, r0=.16, bare=.46, crown=2.7, tufts=11000, dead=30), dict(H=13, r0=.15, bare=.40, crown=2.9, tufts=12000, dead=34, lean=.07), dict(H=16, r0=.20, bare=.50, crown=3.2, tufts=13000, dead=26), dict(H=11.5, r0=.10, bare=.45, crown=2.0, tufts=7000, dead=22, lean=.05), dict(H=14.5, r0=.23, bare=.36, crown=3.8, tufts=16000, dead=28, lean=.06))): KIN.append(mk(i, i % 2, **a)); TRK.append(natur.pine.trunk)
-YOU = [mk(20 + i, 2, **a) for i, a in enumerate((dict(H=5.5, r0=.06, bare=.10, crown=1.7, tufts=9000, dead=4), dict(H=4.2, r0=.05, bare=.06, crown=1.5, tufts=8000, dead=2), dict(H=7.5, r0=.08, bare=.16, crown=2.0, tufts=12000, dead=6)))]
+for i, a in enumerate((dict(H=16.5, r0=.25, bare=.36, crown=4.4, tufts=26000, dead=44), dict(H=15, r0=.16, bare=.40, crown=3.4, tufts=19000, dead=38), dict(H=14, r0=.15, bare=.34, crown=3.6, tufts=20000, dead=40, lean=.07), dict(H=17, r0=.20, bare=.42, crown=3.9, tufts=23000, dead=36), dict(H=12.5, r0=.10, bare=.36, crown=2.7, tufts=13000, dead=30, lean=.05), dict(H=15.5, r0=.23, bare=.30, crown=4.5, tufts=26000, dead=36, lean=.06))): KIN.append(mk(i, i % 2, needles=15, nl=.12, nw=.0026, **a)); TRK.append(natur.pine.trunk)
+YOU = [mk(20 + i, 2, needles=15, nl=.12, nw=.0028, **a) for i, a in enumerate((dict(H=6.5, r0=.06, bare=.08, crown=2.2, tufts=15000, dead=4), dict(H=5., r0=.05, bare=.05, crown=1.9, tufts=12000, dead=2), dict(H=9, r0=.09, bare=.14, crown=2.7, tufts=20000, dead=8)))]
 PH = [(-26, 10.4, 5, 1.1), (-22, 14.5, 1, 1.05), (-8.5, 12.6, 1, 1.12), (-3.5, 19.5, 4, 1.1), (4.2, 10.6, 0, 1.12), (13, 19, 4, 1.05), (20, 12.8, 2, 1.08), (17.5, 23, 1, .95), (31, 12, 3, 1.)]
 POS = [(at(a, r), k, z) for a, r, k, z in PH]; n = 0
-while len(POS) < 118 and n < 9000:
-    n += 1; r = 10.2 + 46 * g.random() ** .8; p = at(g.uniform(-180, 180), r); q = math.degrees(math.atan2(p[1], p[0])); da = (VIEW - q + 180) % 360 - 180
-    if min(np.hypot(*(p - o[0])) for o in POS) < (3.1 if r < 24 else 2.6) or (abs(da) < 36 and r < 21): continue
-    if abs((da - SUN_A + 180) % 360 - 180) < 9 and r < 17: continue
+while len(POS) < 230 and n < 30000:
+    n += 1; r = 9.9 + 42 * g.random() ** .85; p = at(g.uniform(-180, 180), r); q = math.degrees(math.atan2(p[1], p[0])); da = (VIEW - q + 180) % 360 - 180
+    if min(np.hypot(*(p - o[0])) for o in POS) < (2.7 if r < 24 else 2.2) or (abs(da) < 36 and r < 17): continue
+    if abs((da - SUN_A + 180) % 360 - 180) < 6 and r < 14: continue
     POS.append((p, int(g.integers(6)), g.uniform(.86, 1.14)))
 TR = []
 for p, k, z in POS: a = g.random() * 6.283; put(KIN[k], (*p, Z(p) - .06), a, z); np.hypot(*p) < 27 and TR.append((p, k, z, a))
 n = 0; YP = []
-while len(YP) < 150 and n < 9000: # young, sunny pines fill the space under the crowns
-    n += 1; r = 14.5 + 34 * g.random() ** .8; p = at(g.uniform(-180, 180), r)
+while len(YP) < 260 and n < 20000: # young, sunny pines fill the space under the crowns
+    n += 1; r = 14 + 36 * g.random() ** .85; p = at(g.uniform(-180, 180), r)
     if min(np.hypot(*(p - o)) for o in YP + [q[0] for q in POS]) < 1.7: continue
     YP.append(p); put(YOU[g.integers(3)], (*p, Z(p) - .05), g.random() * 6.283, g.uniform(.75, 1.25))
 # ------------------------------------------------------------------ bushes, grass, things on the floor
 def bush(seed, w=1., h=1.1, n=7000): q = np.random.default_rng(seed); L, C = [], []; [L.append(bend(q, np.array([*q.normal(0, .10, 2), 0]), unit(np.array([*q.normal(0, .75, 2), 1.])), h * q.uniform(.6, 1.1), 7, .16, .02)[0]) for _ in range(26)]; T_ = np.concatenate([l[2:] for l in L]); c = T_[q.integers(0, len(T_), n)] + q.normal(0, .085, (n, 3)) * [w, w, .8]; c[:, 2] = np.abs(c[:, 2]) + .02; return plant(f'm{seed}', (tubes([(l, np.linspace(.013, .004, len(l))) for l in L], 5), leafcards(q, c, .034, .6, 2.)), wood.m, mast)
 BU = [bush(1), bush(2, 1.2, 1.3, 9000), bush(3, .9, .8, 5000)]
-for i in range(130):
+for i in range(170):
     r = 10.4 + 26 * g.random() ** .9; a = g.uniform(-180, 180)
     if abs(a) < 13 and r < 15: continue
     p = at(a, r); put(BU[g.integers(3)], (*p, Z(p) - .03), g.random() * 6.283, g.uniform(.7, 1.6))
@@ -57,11 +58,11 @@ for a, r, k, z in ((24, 10.6, 1, 1.35), (28, 11.4, 0, 1.4), (15, 13.2, 2, 1.2), 
 GR = []
 for i, (h, w, n_, m) in enumerate(((.62, .0030, 900, dry), (.45, .0028, 1100, dry), (.75, .0032, 650, dry2), (.30, .0030, 700, dry2))): V, F, r_ = grass(40 + i, n_, 1., h, w, .55); GR.append(mesh(f'g{i}', V, F, m, attr={'rnd': r_}, obj=False))
 dens = fbm(512, 2.2, 31); n = 0
-for _ in range(15000):
-    r = 7.8 + 30 * g.random() ** 1.15; a = g.uniform(-180, 180); p = at(a, r); d = dens[int(p[0] * 6) % 512, int(p[1] * 6) % 512]; lim = np.clip((r - 8.3 - .9 * d) / 2.4, 0, 1) * (.75 + .25 * (d > -.4)) * (1 if r < 19 else .55)
+for _ in range(19000):
+    r = 7.8 + 36 * g.random() ** 1.1; a = g.uniform(-180, 180); p = at(a, r); d = dens[int(p[0] * 6) % 512, int(p[1] * 6) % 512]; lim = np.clip((r - 7.9 - .9 * d) / 2.2, 0, 1) * (.75 + .25 * (d > -.4)) * (1 if r < 19 else .55)
     if g.random() < lim: inst(GR[g.integers(3) if r > 9.5 else 1 + 2 * (g.random() < .5)], (*p, Z(p) - .02), g.random() * 6.283, (g.uniform(.6, 1.1),) * 2 + (g.uniform(.6, 1.15) * (.6 + .4 * lim),)); n += 1
 V, F, r_ = grass(60, 26, .22, .20, .0026, .9); tu = mesh('tuft', V, F, dry, attr={'rnd': r_}, obj=False)
-for _ in range(190): r = 2.2 + 6.6 * g.random() ** .6; p = at(g.uniform(-180, 180), r); (r > 3.6 or g.random() < .4) and inst(tu, (*p, 0), g.random() * 6.283, g.uniform(.4, 1.1) * min(1, r / 5))
+for _ in range(520): r = 2.6 + 6.6 * g.random() ** .55; p = at(g.uniform(-180, 180), r); (r > 3.6 or g.random() < .4) and inst(tu, (*p, 0), g.random() * 6.283, g.uniform(.4, 1.1) * min(1, r / 5))
 def stick(p, L, r0, seed, z=.02):
     q = np.random.default_rng(seed); P, _ = bend(q, np.array([*p, z]), unit(np.array([*q.normal(0, 1, 2), 0])), L, 9, .12, 0); P[:, 2] = np.clip(P[:, 2], .006, None) * .5 + r0 * .6 + np.array([Z(k) for k in P]); L_ = [(P, np.linspace(r0, r0 * .4, 10))]
     for j in q.integers(2, 9, int(q.integers(1, 4))): B, _ = bend(q, P[j], unit(P[j] - P[j - 1] + np.array([*q.normal(0, .8, 2), .12])), L * .3, 5, .15, -.01); B[:, 2] = np.maximum(B[:, 2], .006); L_.append((B, np.linspace(r0 * .5, r0 * .2, 6)))
@@ -83,9 +84,9 @@ for _ in range(2600):
     a, r = g.uniform(0, 6.283), g.uniform(92, 330); x, y = r * math.cos(a), r * math.sin(a); z = float(hf(x, y)); (z > 4 or g.random() < .3) and inst(hm[g.integers(2)], (x, y, z * np.clip((r - 85) / 40, 0, 1) - 1.5 + 5 * np.clip((r - 85) / 60, 0, 1)), a, g.uniform(.7, 1.5))
 # ------------------------------------------------------------------ light
 def sky(w=2048):
-    d = world_dirs(w); el = np.degrees(np.arcsin(np.clip(d[..., 2], -1, 1))); an = np.degrees(np.arccos(np.clip(d @ sd.astype(np.float32), -1, 1))); e = np.clip(el, 0, 90)[..., None]; hor, top = np.array([.92, .97, 1.02]), np.array([.30, .50, .82]); t = 1 - np.exp(-e / 34); c = hor * (1 - t) + top * t; c = c * (1 + 1.1 * np.exp(-an / 26)[..., None]) + np.array([1., .95, .82]) * (.9 * np.exp(-an / 9) + 5 * np.exp(-an / 2.2))[..., None]
+    d = world_dirs(w); el = np.degrees(np.arcsin(np.clip(d[..., 2], -1, 1))); an = np.degrees(np.arccos(np.clip(d @ sd.astype(np.float32), -1, 1))); e = np.clip(el, 0, 90)[..., None]; hor, top = np.array([.98, 1.0, 1.02]), np.array([.40, .58, .84]); t = 1 - np.exp(-e / 34); c = hor * (1 - t) + top * t; c = c * (1 + 1.1 * np.exp(-an / 26)[..., None]) + np.array([1., .95, .82]) * (.9 * np.exp(-an / 9) + 5 * np.exp(-an / 2.2))[..., None]
     x, y = d[..., 0] / np.maximum(d[..., 2] + .15, .08), d[..., 1] / np.maximum(d[..., 2] + .15, .08); f = fbm(2048, 2.2, 7, 2); cl = cv2.remap(f, ((x * .6 + 5) * 200 % 2047).astype(np.float32), ((y * .6 + 5) * 200 % 2047).astype(np.float32), cv2.INTER_LINEAR); cl = np.clip(cl * .5 + .1, 0, 1)[..., None] * np.clip(e / 10, 0, 1); c = c * (1 - .4 * cl) + np.array([1.05, 1.05, 1.05]) * .4 * cl; c = np.where(el[..., None] < 0, np.array([.16, .16, .10]), c); write_hdr(W + 'sky.hdr', c)
-sky(); world_image(W + 'sky.hdr', .85); sun(sd, 9., (1., .90, .72), .53)
+sky(); world_image(W + 'sky.hdr', .85); sun(sd, 10.5, (1., .91, .76), .53)
 # ------------------------------------------------------------------ proxy, picture
 FAR = 27.
 def proxy():
@@ -97,8 +98,9 @@ def proxy():
         q = V[F]; nrm = np.cross(q[0, 1] - q[0, 0], q[0, 2] - q[0, 0]); cen = L[:2].mean(0) * z; out = q[0].mean(0) - np.r_[p, 0] - [cen[0] * c_ - cen[1] * s_, cen[0] * s_ + cen[1] * c_, 0]; P.append(mesh('t', V, F if nrm[:2] @ out[:2] > 0 else F[:, ::-1]))
     os.makedirs(kit.ROOT + 'static/places/forest', exist_ok=True); bpy.context.view_layer.update(); kit.export_proxy(P, kit.ROOT + 'static/places/forest/place.glb'); print('proxy triangles', sum(len(p.vertices) - 2 for o in P for p in o.data.polygons)); [bpy.data.objects.remove(o) for o in P]
 def finish():
-    x = read_exr(W + f'r{width}.exr'); x = bloom(x, .10, (4, 18, 80), 12); x = lift(x, .5, .08); d = curve(x, 1.05, .003, .60, 5.); d = grade(d, 1.06, 1.12, .40, (1.0, 1., .98)); b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); save(W + 'pano.png', np.clip(d + (d - b) * .4, 0, 1), .007)
+    x = read_exr(W + f'r{width}.exr'); x = bloom(x, .10, (4, 18, 80), 12); x = lift(x, .5, .08); d = curve(x, 1.25, .003, .60, 5.); d = grade(d, .97, 1.14, .40, (1.0, 1., .99)); b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); save(W + 'pano.png', np.clip(d + (d - b) * .4, 0, 1), .007)
     kit.finish('forest', W + 'pano.png', dict(id='forest', name='Pine forest', eye=[0, 1.5, 0], far=FAR, gain=1.1, shadow=.82, sun=dict(dir=kit.app_dir(sd), color=[1, .93, .80], intensity=2.6), lights=[dict(dir=kit.app_dir(sd), size=1.6, color=[1, .94, .82], power=70)], view=dict(pos=[4.6, 1.2, 5.2], target=[0, .62, 0]), start='light'))
 if stage in ('all', 'proxy', 'render'): kit.pano_cam(); proxy()
+s.cycles.adaptive_threshold = .035; s.cycles.adaptive_min_samples = 8
 if stage in ('all', 'render'): kit.render(W + f'r{width}', width, spp, exr=True)
 if stage != 'proxy': finish()

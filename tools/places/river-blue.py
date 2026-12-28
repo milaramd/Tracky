@@ -15,7 +15,7 @@ warm = np.clip(dg * .5 + .5, 0, 1) ** 2 * np.exp(-np.abs(e) / 28); cc = lin([178
 world(sky, WK + 'sky.exr')
 
 # ---- ground and water
-SDF, EXT, GP = slab((5.7, 5.2), 2.2, .5); gm = ground(SDF, EXT, ripple=.0012); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm)
+SDF, EXT, GP = slab((4.7, 4.5), 1.9, .5); gm = ground(SDF, EXT, ripple=.0012); mesh('ground', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], gm)
 E_, D_ = .92, .0; P = []                      # P = proxy geometry (object, mirrored too?)
 def pw(*a, **k): o = wall(*a, **k); P.append((o, True)); return o
 main, block, side, rome, conc = (photo(n, n, .95, .25) for n in ('main', 'block', 'side', 'rome', 'conc')); cop = plain('coping', (.2, .22, .26), .8, var=.3, scale=2); steel = plain('steel', (.055, .06, .085), .55, var=.25, scale=.5); rail = plain('railm', (.12, .14, .18), .5); wire = plain('wire', (.02, .022, .035), .6); bark = plain('bark', (.045, .04, .042), .9); dry = plain('dry', (.17, .13, .085), .9)
@@ -34,7 +34,7 @@ def hedge(line, off, z, h, mat, u, ul=70, amp=.14):
     L = band('hedge', line, [(off, z), (off + .6, z + h)], mat, ul, u); n = len(line); f = fbm(np.linspace(0, n / 5, n)[None].astype(np.float32), np.full((1, n), off, np.float32), 9, 4)[0]
     for i in range(n): L.data.vertices[2 * i + 1].co.z += h * amp * 4 * (f[i] - .5)
     return L
-hedge(B, 5.6, 2.1, 4.4, bush, .1); hedge(B, 8.5, 2.6, 4.9, bush2, .45, 80); hp = band('hp', B, [(5.6, 2.1), (6.2, 7.0)], None, 1); P.append((hp, True)); hp.hide_render = True
+hedge(B, 5.6, 2.1, 4.4, bush, .1); hedge(B, 8.5, 2.6, 4.9, bush2, .45, 80); hp = band('hp', B, [(5.6, 2.1), (6.2, 5.9)], None, 1); P.append((hp, True)); hp.hide_render = True
 g = np.random.default_rng(12); shr = [plain('shr%d' % i, c, .85) for i, c in enumerate([(.02, .032, .022), (.035, .042, .024), (.05, .04, .025)])]
 for i in range(34): j = g.integers(3, len(B) - 2); n_ = np.array([-(B[j + 1] - B[j - 1])[1], (B[j + 1] - B[j - 1])[0]]); n_ /= np.linalg.norm(n_); r = g.choice([1.2, 1.7, 2.4, 3.1], p=[.35, .3, .2, .15]); shrub((*(B[j] + n_ * g.uniform(8.6, 12)), 4.6 + g.uniform(-.4, 1.)), r, shr[g.integers(3)], 100 + i, int(1500 * r), (.08, .2), 1.3)
 S0, S1 = np.array([6., 22.3, 0]), np.array([12.6, 28.6, 5.2]); d = S1 - S0
@@ -74,8 +74,8 @@ for i, (x, y, h) in enumerate([(-22, -26, 6), (-25, -28, 4.6), (12, -26, 5)]): p
 # lights: twin floodlight right of the big pylon (photo), two street lamps behind (invented)
 head = glow('head', (1, .8, .5), 90); FL = [np.array([13.2, 31, 8.6]), np.array([14.5, 31, 8.65])]; struts('mast', [((13.8, 31.2, 3), (13.8, 31.2, 8.6), .07), (FL[0] + [0, .2, 0], FL[1] + [0, .2, 0], .05)], steel)
 for f in FL:
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.3, location=f); bpy.context.object.data.materials.append(head); light(f + np.array([0, -.5, -.1]), (1, .68, .33), 900, .3)
-LP = [lamp((-3.5, -19, 3.4), 6.2, rail, glow('sodium', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 700, .16), lamp((-28, -19.6, 3.4), 6.2, rail, glow('sodium2', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 700, .16)]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.3, location=f); bpy.context.object.data.materials.append(head); light(f + np.array([0, -.5, -.1]), (1, .68, .33), 2200, .3)
+LP = [lamp((-3.5, -19, 3.4), 6.2, rail, glow('sodium', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 1700, .16), lamp((-28, -19.6, 3.4), 6.2, rail, glow('sodium2', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 1700, .16)]
 farl = glow('farl', (1, .75, .45), 30); farw = glow('farw', (.9, .95, 1), 26); g = np.random.default_rng(3)
 for i in range(46): a = math.radians(g.uniform(150, 215)); r = g.uniform(150, 260); bpy.ops.mesh.primitive_ico_sphere_add(radius=g.uniform(.12, .3), location=(r * math.cos(a), r * math.sin(a), g.uniform(3, 11)), subdivisions=1); bpy.context.object.data.materials.append(farl if g.random() < .7 else farw)
 sil = glow('sil', lin([60, 68, 98]), 1)

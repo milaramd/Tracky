@@ -2,6 +2,7 @@
 import sys; sys.path.insert(0, '/home/claude/e46/tools/places')
 from open_air import *
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 1024; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 24; COMP = 'comp' in sys.argv
+if not COMP or 'ground' in sys.argv: take()      # one turn in the queue for textures, scene, render and composite
 D = P + 'field/'; os.makedirs(D, exist_ok=True); ph = load(P + 'photos/field.png'); YAW, F, CX, HY = 138., 1160., 594., 1163.; SUN = (YAW + deg(math.atan((690 - 594) / F)), deg(math.atan((HY - 1050) / F)))
 A, E = grid(W); HALF = deg(math.atan(594 / F)); f32 = np.float32
 # lens flare spots out of the sky
@@ -24,16 +25,19 @@ def background():
     for _ in range(25): c = np.linalg.lstsq(M * wt[:, None], s * wt[:, None], rcond=None)[0]; e = (s - M @ c); q = e @ np.array([.5, .3, .2]); wt = np.where(q > 0, 1 / (1 + (q / .018) ** 2), 1 / (1 + (q / .035) ** 2)) ** .5
     X, Y = np.meshgrid(np.arange(0, 1189, 4), np.arange(0, 1140, 4)); return cv2.resize((feat(X.ravel(), Y.ravel()) @ c).reshape(X.shape + (3,)).astype(f32), (1189, 1140), interpolation=cv2.INTER_LINEAR)
 def sky(A, E, sun=True):
-    o = clear(A, E); C = ph[:1140] - background(); r = np.hypot(np.arange(1189)[None] - 690, np.arange(1140)[:, None] - 1050); C = C * smooth(150, 330, r)[..., None] * smooth(0, 90, np.arange(1140)[::-1])[:, None, None]; C = np.where(np.abs(C) < .012, 0, C - np.sign(C) * .012).astype(f32)
+    BG = background(); o = clear(A, E); C = ph[:1140] - BG; r = np.hypot(np.arange(1189)[None] - 690, np.arange(1140)[:, None] - 1050); C = C * smooth(150, 330, r)[..., None] * smooth(0, 90, np.arange(1140)[::-1])[:, None, None]; C = np.where(np.abs(C) < .012, 0, C - np.sign(C) * .012).astype(f32)
     d = diff(A, YAW); half = HALF
     def put(o, x, y, k, fade=1.):      # clouds of the photo at photo position x, y
         v = cv2.remap(C, x.astype(f32), y.astype(f32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); e = np.clip(np.minimum(x, 1188 - x) / 40, 0, 1) * np.clip(y / 80, 0, 1) * fade; return o + v * (e * k)[..., None]
     t = np.tan(rad(np.clip(E, -20, 70))) * F
+    ys = np.arange(1130, -1, -10); el = deg(np.arctan((HY - ys) / F * math.cos(rad(half))))      # the clear sky joins the photo's edge colours and leaves them slowly
+    for s_, x_ in ((-1, 40), (1, 1149)):
+        k_ = BG[ys, x_] - clear(np.full((1, len(ys)), YAW + s_ * half, f32), el[None].astype(f32))[0]; k_ *= (1 - smooth(30, 41, el))[:, None]; o = o + np.stack([np.interp(E, el, k_[:, j]) for j in range(3)], -1).astype(f32) * (np.where(s_ * d > 0, 1, 0) * (1 - smooth(half, half + 48, s_ * d)))[..., None]
     for side in (1, -1):               # the clouds at the photo's edges go on
         q = side * d - half; x = rad(np.maximum(q, 0)) * F * 1.2 / (3.4 if side > 0 else 1.7); w = 9 * np.sin(x / 80.) if side > 0 else 24 * np.sin(x / 70.) + 12 * np.sin(x / 31 + 1); x_ = 1188 - x if side > 0 else x; v = cv2.remap(C, x_.astype(f32), (HY - t / math.cos(rad(half)) * (1 + .0006 * x) + w * np.clip(x / 60, 0, 1)).astype(f32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); o = o + v * ((q > -6) * smooth(-6, 0, q) * (1 - smooth(230, 330, x)))[..., None]
     for a, fx, fy, flip, x0, x1, k in [(226, 900, 900, 1, 480, 330, .8), (272, 520, 760, 0, 480, 330, .6), (345, 700, 1250, 1, 250, 0, .75), (30, 560, 1130, 0, 330, 0, .75), (76, 700, 900, 1, 480, 330, .8)]:
         x = rad(diff(A, a)) * fx * (-1 if flip else 1) + x0; o = put(o, np.where(np.abs(diff(A, a)) < 60, x, -99), HY + 14 - t / F * fy, k, (1 - smooth(540, 640, x)) * (smooth(x1, x1 + 90, x) if x1 else 1))
-    x, y, ok = photo_uv(A, E, YAW, F, CX, HY); v, _, _ = project(ph, A, E, YAW, F, CX, HY); e = smooth(0, 90, np.minimum(x, 1188 - x)) * smooth(0, 220, y); o = mix(np.clip(o, 0, 1), v, e * ok)
+    x, y, ok = photo_uv(A, E, YAW, F, CX, HY); v, _, _ = project(ph, A, E, YAW, F, CX, HY); e = smooth(0, 150, np.minimum(x, 1188 - x)) * smooth(0, 380, y); o = mix(np.clip(o, 0, 1), v, e * ok)
     return o if sun else o
 SKY = sky(A, E)
 
@@ -41,7 +45,7 @@ SKY = sky(A, E)
 def ground_pictures():
     far = None
     for name, size, n in (('far', 90, 4096), ('near', 16, 4096)):
-        img = asphalt(size, n, 21 if far is None else 22, .135, (1, .955, .89), macro=None if far is None else (far, 90), grit=.38); px = size / n; c = Canvas(img, size); F_ = lambda f: full(f, size, n); N = lambda s, k: fbm(n, n, s / px, k, 5, .6)
+        img = asphalt(size, n, 21 if far is None else 22, .145, (1, .93, .84), macro=None if far is None else (far, 90), grit=.38); px = size / n; c = Canvas(img, size); F_ = lambda f: full(f, size, n); N = lambda s, k: fbm(n, n, s / px, k, 5, .6)
         ed = F_(lambda X, Y: np.maximum(-X - 3.35, X - 3.35)) + .13 * N(.8, 4) + .05 * N(.12, 5); gv = smooth(-.05, .06, ed)
         if far is not None:
             r = np.random.default_rng(7); g = cv2.GaussianBlur(r.standard_normal((n, n), f32), (0, 0), 1.1); g /= g.std(); b = cv2.GaussianBlur(r.standard_normal((n, n), f32), (0, 0), 3.2); b /= b.std(); peb = np.exp(.34 * g + .22 * b + .5 * smooth(1.5, 2.3, b)); del g, b
@@ -58,8 +62,8 @@ def ground_pictures():
         c.blend(l, (.42, .31, .15)); store(D + f'g_{name}.png', img); far = img if far is None else far
 
 def build():
-    import bpy, kit; kit.reset(); r = np.random.default_rng(1); a, e = grid(1024); s = sky(a, e); L = lin(s); d = np.hypot(diff(a, SUN[0]), e - SUN[1]); L = L * (1 + 3 * np.exp(-(d / 5) ** 2))[..., None]; L = np.where((e < 0)[..., None], np.array([.16, .105, .05]), L); world_pano(L.astype(f32), .9)
-    sd = bdir(*SUN); lamp('SUN', (0, 0, 0), 5.2, (1, .60, .26), to=tuple(-sd), angle=rad(1.6))
+    import bpy, kit; kit.reset(); r = np.random.default_rng(1); a, e = grid(1024); s = sky(a, e); L = lin(s); d = np.hypot(diff(a, SUN[0]), e - SUN[1]); L = L * (1 + 3 * np.exp(-(d / 5) ** 2))[..., None]; L = np.where((e < 0)[..., None], np.array([.16, .105, .05]), L); world_pano(L.astype(f32), .8)
+    sd = bdir(*SUN); lamp('SUN', (0, 0, 0), 8.0, (1, .62, .28), to=tuple(-sd), angle=rad(1.6))
     gm = Mat('ground', .8, .25); f = gm.tex_xy(picture(D + 'g_far.png'), 90, ext='MIRROR'); ne = gm.tex_xy(picture(D + 'g_near.png'), 16); g = gm.n('NewGeometry'); sx = gm.n('SeparateXYZ'); gm.l(g.outputs['Position'], sx.inputs[0]); ab = [gm.n('Math', operation='ABSOLUTE') for _ in '12']; gm.l(sx.outputs[0], ab[0].inputs[0]); gm.l(sx.outputs[1], ab[1].inputs[0]); mx = gm.n('Math', operation='MAXIMUM'); gm.l(ab[0].outputs[0], mx.inputs[0]); gm.l(ab[1].outputs[0], mx.inputs[1]); mr = gm.n('MapRange'); mr.inputs[1].default_value = 7.3; mr.inputs[2].default_value = 7.8; gm.l(mx.outputs[0], mr.inputs[0]); m = gm.n('Mix', data_type='RGBA'); gm.l(mr.outputs[0], m.inputs[0]); gm.l(ne, m.inputs[6]); gm.l(f, m.inputs[7]); gm.base(m.outputs[2])
     v = [(-60, -1500, 0), (60, -1500, 0), (60, 1500, 0), (-60, 1500, 0)]; mesh('ground', v, [[0, 1, 2, 3]], gm.m)
     gold = leafmat('gold', [(.16, .10, .035), (.42, .28, .10), (.66, .50, .25)], .5); straw = leafmat('straw', [(.24, .165, .07), (.50, .37, .17), (.72, .58, .34)], .5); weed = leafmat('weed', [(.05, .06, .012), (.15, .16, .03), (.34, .30, .08)], .5); fg = []
@@ -77,12 +81,12 @@ def build():
     def post(x, y, s):
         yf = -.052 * s; o = [box('post', (-.06, -.05, 0), (.06, .05, 1.0), wh, 0, (x, y)), mesh('band', [(x - .061, y + yf, .52), (x + .061, y + yf, .66), (x + .061, y + yf, .98), (x - .061, y + yf, .84)], [[0, 1, 2, 3]], bk), mesh('refl', [(x - .027, y + yf * 1.05, .645), (x + .027, y + yf * 1.05, .67), (x + .027, y + yf * 1.05, .84), (x - .027, y + yf * 1.05, .815)], [[0, 1, 2, 3]], am)]
         t = mesh('cap', [(x - .06, y - .05, 1.0), (x + .06, y - .05, 1.0), (x + .06, y + .05, 1.0), (x - .06, y + .05, 1.0), (x + .06, y - .05, 1.06), (x + .06, y + .05, 1.06)], [[0, 1, 4, 4], [3, 2, 5, 5], [1, 2, 5, 4], [0, 4, 5, 3]], wh); return o + [t]
-    for y in (-157, -107, -57, -11.5, 7.6, 57, 107, 157): fg += post(-4.75, y, 1 if y > 0 else -1) + post(4.9, y + (0 if abs(y) > 20 else 3.0 * np.sign(y)), 1 if y > 0 else -1)
+    for y in (-163, -113, -63, -13.5, 13, 63, 113, 163): fg += post(-4.75, y, 1 if y > 0 else -1) + post(4.9, y, 1 if y > 0 else -1)
     # telephone line on the left, wire fence posts on the right
-    wood = Mat('wood', .9, .1, (.13, .085, .055)).m; T = []; Wi = []; py = np.arange(-420, 430, 42.) + 9
-    for y in py: T.append(tube([(12.5, y, 0), (12.5, y, 7.6)], [.13, .09], 8)); T.append(tube([(11.6, y, 7.15), (13.4, y, 7.15)], [.05, .05], 5))
+    wood = Mat('wood', .9, .1, (.13, .085, .055)).m; T = []; Wi = []; py = np.arange(-420, 430, 42.) + 21
+    for y in py: T.append(tube([(24., y, 0), (24., y, 7.6)], [.13, .09], 8)); T.append(tube([(23.1, y, 7.15), (24.9, y, 7.15)], [.05, .05], 5))
     for a_, b_ in zip(py[:-1], py[1:]):
-        for x in (11.7, 12.5, 13.3): t = np.linspace(0, 1, 9); Wi.append(tube(np.c_[0 * t + x, a_ + (b_ - a_) * t, 7.3 - 2.6 * t * (1 - t)], np.full(9, .011), 4))
+        for x in (23.2, 24, 24.8): t = np.linspace(0, 1, 9); Wi.append(tube(np.c_[0 * t + x, a_ + (b_ - a_) * t, 7.3 - 2.6 * t * (1 - t)], np.full(9, .011), 4))
     fg.append(mesh('poles', *join(T), wood)); fg.append(mesh('wires', *join(Wi), Mat('wire', .5, .4, (.03, .03, .03)).m)); F2 = [tube([(-10.5 + .1 * math.sin(y), y, 0), (-10.5 + .1 * math.sin(y), y, 1.25)], [.03, .025], 6) for y in np.arange(-60, 60, 3.6)] + [tube([(-10.5, -60, h), (-10.5, 60, h)], [.004, .004], 4) for h in (.55, .85, 1.15)]; fg.append(mesh('fence', *join(F2), wood))
     # trees and a farm in the distance (outside the photo's own horizon)
     bark = Mat('bark', .9, .1, (.06, .042, .03)).m; lm = leafmat('tl', [(.05, .055, .015), (.12, .12, .035), (.24, .20, .06)], .4); T2 = [tree(f't{k}', bark, lm, 8, k + 1, 9000, .16, .6, 3, .2, .3, 0, 1.) for k in range(3)]; q = np.random.default_rng(15)
@@ -106,14 +110,14 @@ yy = np.tan(rad(np.clip(-E, 0, 60))) * F; FLD = cv2.remap(q, np.tile(np.arange(W
 px = 180 / (W / 2); hb = np.clip(E / px + .5, 0, 1)[..., None]; O = FLD * (1 - hb) + SKY * hb
 ridge = .16 + .10 * np.interp(np.arange(W) / W * 360, *(lambda n_: (np.linspace(0, 360, n_), np.r_[(v := np.random.default_rng(2).random(n_ - 1) * 2), v[0]]))(24)) + .035 * noise1(W, W / 500, 4) + .3 * np.exp(-(diff(A[0], 250) / 28) ** 2) + .22 * np.exp(-(diff(A[0], 40) / 20) ** 2); O = mix(O, clear(A, np.zeros_like(E) + 1) * np.array([.50, .47, .46], f32) + .03, np.clip((ridge[None] - E) / px + .5, 0, 1) * (E > -.02))
 v, x, y = project(ph, A, E, YAW, F, CX, HY); O = mix(O, v, smooth(0, 80, np.minimum(x, 1188 - x)) * (1 - smooth(1245, 1300, y)) * (y > 900))
-al = np.clip(R[..., 3:], 0, 1); C = srgb(R[..., :3] / np.maximum(al, 1e-3)); b = bdir; dist = EYE / np.tan(rad(np.clip(-E, .02, 90))); X = np.abs(np.sin(rad(A)) * dist); nr = (1 - smooth(13, 21, dist)) * (E < 0); rd = (1 - smooth(3.6, 5.5, X)) * (E < -.05); O = mix(O, C, np.maximum(nr, rd) * al[..., 0]); g = np.clip(G, 0, 1); far_haze = smooth(60, 500, dist) * 0; O = mix(O, C, g)
+al = np.clip(R[..., 3:], 0, 1); C = srgb(R[..., :3] / np.maximum(al, 1e-3)); b = bdir; dist = EYE / np.tan(rad(np.clip(-E, .02, 90))); X = np.abs(np.sin(rad(A)) * dist); nr = (1 - smooth(13, 21, dist)) * (E < 0); rd = (1 - smooth(3.6, 5.5, X)) * (E < -.05); C = np.where(al < .06, np.minimum(C, .12), np.minimum(C, 1)); g = np.clip(G, 0, 1); O = mix(O, C, np.where(E > 0, 1, np.maximum(np.maximum(nr, rd), g)) * al[..., 0])
 sd = np.hypot(diff(A, SUN[0]) * math.cos(rad(SUN[1])), E - SUN[1]); O = O + np.array([1, .72, .34]) * (.20 * np.exp(-sd / 7) * (1 - .8 * (1 - g) * (E > 0)) * (g > 0))[..., None]      # the sun's glare spills over grass in front of it
-O = np.maximum(O, (1 - smooth(1.7, 2.6, sd))[..., None]); O = polish(np.clip(O, 0, 1), .25, .005); save(D + f'pano_{W}.png', O); contact(O, D + 'look.jpg'); print('ok')
+O = np.maximum(O, (1 - smooth(1.7, 2.6, sd))[..., None]); O = polish(np.clip(O, 0, 1), .25, .005); save(D + f'pano_{W}.png', O); contact(O, D + 'look.jpg'); print('ok'); give()
 
 # ---------- simple geometry for the projection
 import bpy, kit; kit.reset(); FAR = 120
-def cz(X, Y): return .5 * smooth(6.0, 7.8, -X) + .5 * smooth(7.9, 9.7, X)
-xs = np.r_[-90, -60, -40, -30, -20, -14, np.linspace(-10, -5.6, 9), -3, 0, 3, np.linspace(7.6, 10, 7), 14, 20, 30, 40, 60, 90]; g = terrain('g', xs, np.linspace(-90, 90, 41), cz, smooth_=False)
-pl = [mesh('pl', *tube([(12.5, y, 0), (12.5, y, 7.6)], [.16, .13], 6)) for y in (-33, 9, 51)]; os.makedirs(kit.ROOT + 'static/places/field', exist_ok=True); kit.export_proxy([g] + pl[:0], kit.ROOT + 'static/places/field/place.glb')
+sx = np.array([-17, -14, -11, -9, -7.8, -7, -6.2, -5.6, -3, 0, 3, 5, 7.6, 8.4, 9.2, 10, 12, 14, 17.5]); sz = np.array([1.25, .72, .6, .55, .5, .3, .08, 0, 0, 0, 0, 0, 0, .2, .4, .52, .6, .72, 1.25]); g = terrain('g', sx, np.linspace(-34, 34, 25), lambda X, Y: np.interp(X, sx, sz), smooth_=False); road = [terrain('r', np.linspace(-5, 5, 5), np.linspace(a_, b_, 9), lambda X, Y: 0 * X, smooth_=False) for a_, b_ in ((34, 120), (-120, -34))]
+far_ = [terrain('w', xq, np.linspace(a_, b_, 9), lambda X, Y: np.interp(np.abs(X), [5, 7, 9, 17.5], [0, .35, .55, 1.25]), smooth_=False) for a_, b_ in ((34, 120), (-120, -34)) for xq in (np.array([-17., -9, -7, -5]), np.array([5., 7, 9, 17.5]))]
+ps = [box('p', (-.065, -.055, 0), (.065, .055, 1.05), None, 0, (x_, y_)) for x_ in (-4.75, 4.9) for y_ in (-13.5, 13)]; os.makedirs(kit.ROOT + 'static/places/field', exist_ok=True); kit.export_proxy([g] + road + far_ + ps, kit.ROOT + 'static/places/field/place.glb')
 info = dict(id='field', name='Sunset field', eye=[0, 1.5, 0], far=150, gain=1.0, shadow=.8, sun=dict(dir=adir(*SUN), color=[1, .66, .32], intensity=3.2),
     lights=[dict(dir=adir(*SUN), size=3.0, color=[1, .74, .4], power=70), dict(dir=adir(*SUN), size=12, color=[1, .7, .36], power=2.2)], view=dict(pos=[4.6, 1.15, 5.0], target=[0, .62, 0]), start='light'); kit.finish('field', D + f'pano_{W}.png', info)

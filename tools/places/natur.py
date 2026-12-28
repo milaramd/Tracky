@@ -89,9 +89,9 @@ class M:
     def bump(s, h, dist=.01, strength=1.):
         b = s.node('ShaderNodeBump'); b.inputs['Distance'].default_value = dist; b.inputs['Strength'].default_value = strength; s.l.new(h, b.inputs['Height']); s.l.new(b.outputs[0], s.b.inputs['Normal']); return s
     def glow(s, col, k): s.b.inputs['Emission Color'].default_value = tuple(col[:3]) + (1,); s.b.inputs['Emission Strength'].default_value = k; return s
-def leafmat(name, c0, c1, trans=.5, gloss=.25):
+def leafmat(name, c0, c1, trans=.5, gloss=.25, ty=(1., .95, .35)):
     """two-sided leaf; colour runs from c0 to c1 with the attribute rnd"""
-    k = M(name, .55, gloss); c = k.mix(lin(c0), lin(c1), k.attr('rnd')); k.color(c); t = k.node('ShaderNodeBsdfTranslucent'); y = k.mix(c, (1., .95, .35, 1), .8, 'MULTIPLY'); g = k.mix(y, (1.7, 1.7, 1.7, 1), 1., 'MULTIPLY'); k.go(g, t.inputs[0])
+    k = M(name, .55, gloss); c = k.mix(lin(c0), lin(c1), k.attr('rnd')); k.color(c); t = k.node('ShaderNodeBsdfTranslucent'); y = k.mix(c, (*ty, 1), .8, 'MULTIPLY'); g = k.mix(y, (1.7, 1.7, 1.7, 1), 1., 'MULTIPLY'); k.go(g, t.inputs[0])
     x = k.node('ShaderNodeMixShader'); x.inputs[0].default_value = trans; k.go(k.b.outputs[0], x.inputs[1]).go(t.outputs[0], x.inputs[2]).go(x.outputs[0], k.n['Material Output'].inputs[0]); return k.m
 def emit(name, col, k):
     m = M(name); e = m.node('ShaderNodeEmission'); e.inputs[0].default_value = tuple(col[:3]) + (1,); e.inputs[1].default_value = k; m.go(e.outputs[0], m.n['Material Output'].inputs[0]); return m.m

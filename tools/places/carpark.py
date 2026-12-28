@@ -2,6 +2,7 @@
 import sys; sys.path.insert(0, '/home/claude/e46/tools/places')
 from open_air import *
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 1024; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 24; COMP = 'comp' in sys.argv
+if not COMP or 'ground' in sys.argv: take()      # one turn in the queue for textures, scene, render and composite
 D = P + 'carpark/'; os.makedirs(D, exist_ok=True); ph = load(P + 'photos/carpark.png'); F, CX, HY = 802., 594., 231.; AL = math.atan((992 - 594) / F); YAW = 180 - deg(AL); f32 = np.float32; YW = 30.; FOOT = 21.; SUN = (331., 9.5)
 A, E = grid(W)
 
@@ -164,7 +165,7 @@ if not COMP:
 R, _ = read_exr(D + 'render.exr'); assert R.shape[1] == W
 al = np.clip(R[..., 3:], 0, 1); O = SKY * (1 - al) + srgb(np.clip(R[..., :3], 0, None) / np.maximum(al, 1e-3)) * al
 v, x, y = project(ph, A, E, YAW, F, CX, HY); m, _, _ = project(np.repeat(photo_mask()[..., None], 3, 2), A, E, YAW, F, CX, HY, cv2.BORDER_CONSTANT); m = np.clip(m[..., 0], 0, 1) * smooth(0, 34, y) * (E > -3); O = mix(O, v, m)
-O = polish(np.clip(O, 0, 1), .25, .005); save(D + f'pano_{W}.png', O); contact(O, D + 'look.jpg'); print('ok')
+O = polish(np.clip(O, 0, 1), .25, .005); save(D + f'pano_{W}.png', O); contact(O, D + 'look.jpg'); print('ok'); give()
 
 # ---------- simple geometry for the projection: ground, sloping bank, wall, hedge, buildings
 import bpy, kit; kit.reset(); xs = np.linspace(-90, 90, 31); g = terrain('g', xs, np.linspace(-22, FOOT, 22), lambda X, Y: 0 * X, smooth_=False)

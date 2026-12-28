@@ -110,7 +110,7 @@ def ground(sdf, ext, water_tint=(.012, .018, .028), conc=(.21, .21, .2), power=3
     crack = mth(t, 'MAXIMUM', ramp(t, vo.outputs[0], .0015, .006), ramp(t, mid, .46, .54)); line = mth(t, 'MINIMUM', j, crack)
     pud = mth(t, 'MULTIPLY', ramp(t, h, .02, -.03), wet); edge = ramp(t, d, 1.5, .1)        # standing water; the slab gets wetter towards its edge
     damp = mth(t, 'MULTIPLY', mth(t, 'MAXIMUM', ramp(t, h, .24, .0), edge), wet)
-    alb = mix(t, ramp(t, mid, .3, .7), tuple(np.array(conc) * .82), tuple(np.array(conc) * 1.12)); st2 = noise(t, P, 5.5, 9, .72, .4); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, st2, .5, .68), .55), alb, tuple(np.array(conc) * .5)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, st2, .42, .3), .4), alb, tuple(np.array(conc) * 1.45)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, grit, .52, .72), .55), alb, tuple(np.array(conc) * 1.7)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, vf, .55, .7), .6), alb, tuple(np.array(conc) * .35))
+    alb = mix(t, ramp(t, mid, .3, .7), tuple(np.array(conc) * .82), tuple(np.array(conc) * 1.12)); st2 = noise(t, P, 5.5, 9, .72, .4); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, st2, .48, .62), .65), alb, tuple(np.array(conc) * .45)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, st2, .42, .3), .4), alb, tuple(np.array(conc) * 1.45)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, grit, .5, .66), .6), alb, tuple(np.array(conc) * 1.9)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, vf, .55, .7), .6), alb, tuple(np.array(conc) * .35))
     alb = mix(t, mth(t, 'MULTIPLY', ramp(t, fine, .6, .75), .5), alb, tuple(np.array(conc) * np.array([.62, .55, .45]))); alb = mix(t, mth(t, 'MULTIPLY', damp, .5), alb, tuple(np.array(conc) * .2)); alb = mix(t, line, tuple(np.array(conc) * .12), alb)
     bh = mth(t, 'ADD', mth(t, 'MULTIPLY', grit, .5), mth(t, 'ADD', mth(t, 'MULTIPLY', vf, .3), mth(t, 'MULTIPLY', line, .8))); bp = N(t, 'Bump', Strength=.5, Distance=.006); ln(t, bh, bp.inputs['Height'])
     b = N(t, 'BsdfPrincipled'); b.inputs['IOR'].default_value = 1.4; ln(t, alb, b.inputs['Base Color']); ln(t, ramp(t, damp, .0, 1., .7, .34), b.inputs['Roughness']); ln(t, bp.outputs[0], b.inputs['Normal'])
@@ -204,7 +204,7 @@ def light(pos, col, power, r=.15, spot=None, to=None):
 # ---------- sky
 def dirs(w=4096):
     h = w // 2; a = ((np.arange(w) + .5) / w - .5) * 2 * np.pi; e = (.5 - (np.arange(h) + .5) / h) * np.pi; ca, sa = np.cos(a)[None].astype(np.float32), np.sin(a)[None].astype(np.float32); ce, se = np.cos(e)[:, None].astype(np.float32), np.sin(e)[:, None].astype(np.float32)
-    return np.dstack([-ca * ce, sa * ce, np.repeat(se, w, 1)]), (np.degrees(e)[:, None] * np.ones((1, w))).astype(np.float32), None
+    return np.dstack([ca * ce, -sa * ce, np.repeat(se, w, 1)]), (np.degrees(e)[:, None] * np.ones((1, w))).astype(np.float32), None
 def fbm(x, y, seed=0, octv=7, gain=.5, lac=2.03):
     g = np.random.default_rng(seed); s = 0; k = 1; tot = 0
     for i in range(octv):
@@ -243,3 +243,6 @@ def flare(img, d, col, size, k, star=0.):
         a = np.arctan2(Y, X)
         for q in range(4): g += k * star * np.exp(-(np.abs(np.sin(a - q * np.pi / 4 - .2)) * r * 9) ** 2) * np.exp(-r * .8) * (r > .2)
     img[np.ix_(ys, xs % w)] += g[..., None] * np.array(col)
+if os.environ.get('DRY'):      # build only, to find mistakes without waiting for the render lock
+    def _dry(*a, **k): print('built', len(bpy.data.objects), 'objects', sum(len(m.polygons) for m in bpy.data.meshes), 'faces'); sys.exit()
+    kit.render = _dry

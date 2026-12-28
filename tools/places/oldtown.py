@@ -15,7 +15,7 @@ def stones(n, m, row, length, r, wob, seed, gap=.004, jl=.25, jr=.12):
     a, h = (x1 - x0) / 2, (y1 - y0) / 2; px = np.maximum(np.abs(X - (x0 + x1) / 2) - (a - r), 0); py = np.maximum(np.abs(Y - (y0 + y1) / 2) - (h - r), 0); return (r - np.hypot(px, py) - gap).astype(np.float32), (ro * c + co).astype(np.int32), k * c, g
 def tex():
     n = 4096; d, i, k, g = stones(n, 8., .105, .21, .034, .0042, 1); dome = np.clip(d / .026, 0, 1); dome = dome * (2 - dome); f = fbm(n, .7, 9, 100); m = fbm(n, 1.6, 8, 20, 400)
-    tone = (1 + .17 * g.normal(0, 1, k)).astype(np.float32)[i]; hue = g.normal(0, .032, k).astype(np.float32)[i]; v = tone * (1 + .06 * f + .08 * m) * (.16 + .84 * np.clip(d / .010, 0, 1)); c = np.stack([v * (1 - 1.3 * hue), v, v * (1 + hue)], -1) * np.array([104, 118, 122], np.float32); cv2.imwrite(W + 'cob.png', np.clip(c, 0, 255).astype(np.uint8))
+    tone = (1 + .17 * g.normal(0, 1, k)).astype(np.float32)[i]; hue = g.normal(0, .032, k).astype(np.float32)[i]; v = tone * (1 + .06 * f + .08 * m) * (.16 + .84 * np.clip(d / .010, 0, 1)); c = np.stack([v * (1 - 1.3 * hue), v, v * (1 + hue)], -1) * np.array([114, 119, 122], np.float32); cv2.imwrite(W + 'cob.png', np.clip(c, 0, 255).astype(np.uint8))
     h = dome * (.72 + .10 * g.normal(0, 1, k).astype(np.float32)[i]) + .05 * m * dome + .015 * f; cv2.imwrite(W + 'cob_h.png', np.clip(h * 240, 0, 255).astype(np.uint8))
     d, i, k, g = stones(n, 7.2, .30, .60, .006, .0008, 4, .002, 0, 0); q = g.random(k); base = np.array([(84, 90, 142)] * 7 + [(92, 98, 150), (74, 80, 126), (104, 106, 110), (112, 114, 116), (98, 132, 164)], np.float32)[(q * 12).astype(int)]; c = base[i] * ((1 + .06 * g.normal(0, 1, k)).astype(np.float32)[i] * (1 + .05 * fbm(n, .5, 5, 150) + .10 * fbm(n, 2, 6)) * (.35 + .65 * np.clip(d / .003, 0, 1)))[..., None]
     cv2.imwrite(W + 'slab.png', np.clip(c, 0, 255).astype(np.uint8)); cv2.imwrite(W + 'slab_h.png', np.clip((np.clip(d / .006, 0, 1) * .8 + .03 * fbm(n, .8, 7, 60)) * 230, 0, 255).astype(np.uint8))
@@ -31,7 +31,7 @@ s = kit.reset(); root = link(bpy.data.objects.new('root', None)); root.rotation_
 def world(u, v, z=0): a = R(ROT); return np.array([u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), z])
 T = lambda n, d=False: image(W + n + '.png', data=d)
 # ------------------------------------------------------------------ materials
-cob = M('cob', .4, .5); a = cob.tex(T('cob'), 8, proj='FLAT', rot=(0, 0, math.pi / 2)); wet = cob.noise(.45, 5, .40, .62); cob.color(cob.mix(cob.mix(a, (.55, .55, .57, 1), wet, 'MULTIPLY'), (.72, .7, .68, 1), cob.noise(.17, 3, .45, .6), 'MULTIPLY')).bump(cob.tex(T('cob_h', 1), 8, proj='FLAT', rot=(0, 0, math.pi / 2)), .017, .85); cob.rough(cob.math('SUBTRACT', .50, cob.math('MULTIPLY', wet, .27)))
+cob = M('cob', .4, .5); a = cob.tex(T('cob'), 8, proj='FLAT', rot=(0, 0, math.pi / 2)); wet = cob.noise(.45, 5, .40, .62); cob.color(cob.mix(cob.mix(a, (.55, .55, .57, 1), wet, 'MULTIPLY'), (.72, .7, .68, 1), cob.noise(.17, 3, .45, .6), 'MULTIPLY')).bump(cob.tex(T('cob_h', 1), 8, proj='FLAT', rot=(0, 0, math.pi / 2)), .017, .85); cob.rough(cob.math('SUBTRACT', .44, cob.math('MULTIPLY', wet, .24)))
 slab = M('slab', .5, .4); a = slab.tex(T('slab'), 7.2, proj='FLAT', rot=(0, 0, math.pi / 2)); wet = slab.noise(.5, 5, .42, .62); slab.color(slab.mix(a, (.62, .60, .60, 1), wet, 'MULTIPLY')).bump(slab.tex(T('slab_h', 1), 7.2, proj='FLAT', rot=(0, 0, math.pi / 2)), .004, .8); slab.rough(slab.math('SUBTRACT', .55, slab.math('MULTIPLY', wet, .27)))
 kst = M('kst', .5, .4); kst.color(kst.mix(kst.tex(T('plas'), 1.3), lin((172, 168, 152)), 1., 'MULTIPLY')).bump(kst.tex(T('plas'), .7), .01, .6)
 church = M('church', .85, .2); church.color(church.mix(church.tex(T('church'), 9), (.72, .68, .62, 1), church.noise(.3, 5, .45, .7), 'MULTIPLY')).bump(church.tex(T('church_h', 1), 9), .03, .8)
@@ -41,7 +41,7 @@ def plaster(c):
     if c not in _pl: m = M('pl', .88, .2); k = m.mix(m.tex(T('plas') if not _pl else _pl['im'], 5), lin(c), 1., 'MULTIPLY'); _pl.setdefault('im', [n for n in m.n if n.type == 'TEX_IMAGE'][0].image); z = m.node('ShaderNodeSeparateXYZ'); m.go(m.tc.outputs['Object'], z.inputs[0]); lo = m.math('SUBTRACT', 1.1, m.math('ADD', z.outputs[2], m.math('MULTIPLY', m.noise(1.3, 4, 0, 1), .9))); m.color(m.mix(k, (.62, .58, .54, 1), m.math('MINIMUM', m.math('MAXIMUM', lo, 0), 1.), 'MULTIPLY')).bump(m.tex(_pl['im'], 2), .006, .5); _pl[c] = m.m
     return _pl[c]
 shut = M('shut', .5, .4); shut.color(shut.mix(shut.tex(T('shut'), 2.6), lin((150, 156, 150)), 1., 'MULTIPLY')).bump(shut.tex(T('shut'), 2.6), .02, .6)
-wood = M('wood', .6, .35); wood.color(wood.mix(wood.tex(T('wood'), 2.), lin((178, 160, 140)), 1., 'MULTIPLY')); green = M('green', .5, .35, lin((38, 58, 46))); iron = M('iron', .45, .5, lin((26, 26, 28))); glass = M('glass', .08, .7, lin((14, 17, 22))); stone = kst; frame = M('fr', .6, .3, lin((96, 82, 66))); dirt = M('dirt', .95, .1, lin((44, 34, 26)))
+wood = M('wood', .6, .35); wood.color(wood.mix(wood.tex(T('wood'), 2.), lin((128, 112, 98)), 1., 'MULTIPLY')); green = M('green', .5, .35, lin((38, 58, 46))); iron = M('iron', .45, .5, lin((26, 26, 28))); glass = M('glass', .08, .7, lin((14, 17, 22))); stone = kst; frame = M('fr', .6, .3, lin((96, 82, 66))); dirt = M('dirt', .95, .1, lin((44, 34, 26)))
 litw = []
 for c, k in (((1., .62, .26), 1.5), ((1., .74, .42), 2.4), ((1., .55, .22), .8)): # lit rooms: brighter towards the ceiling, curtain folds
     m = M('lit'); e = m.node('ShaderNodeEmission'); w = m.node('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 2.2; w.inputs['Distortion'].default_value = 1.5; m.go(m.coord(), w.inputs[0]); m.go(m.mix((c[0] * .55, c[1] * .5, c[2] * .4, 1), (*c, 1), w.outputs[0]), e.inputs[0]); e.inputs[1].default_value = k; m.go(e.outputs[0], m.n['Material Output'].inputs[0]); m.m.cycles.emission_sampling = 'NONE'; litw.append(m.m)
@@ -98,9 +98,9 @@ def house(u, v, ang, w, h, col, seed, lit=.25, ground=None, floors=None):
     """an ordinary old house: door, shop shutter, balconies"""
     global g; g = np.random.default_rng(seed); f = Front(u, v, ang, w, h, plaster(col)); n = max(2, int(w / 2.6)); xs = (np.arange(n) + .5) * w / n; fl = floors or max(2, int((h - 3.4) / 2.9 + .5)); fh = (h - 3.6) / fl
     for i, x in enumerate(xs):
-        k = ground[i % len(ground)] if ground else g.choice(['door', 'shop', 'win', 'shop'])
+        k = ground[i % len(ground)] if ground else g.choice(['door', 'door', 'win', 'shop'])
         if k == 'door': f.door(x, 1.15, 2.6)
-        elif k == 'shop': f.door(x, min(2.1, w / n - .5), 2.7, shut)
+        elif k == 'shop': f.door(x, min(1.75, w / n - .8), 2.6, shut)
         elif k == 'win': f.window(x, 1.0, 1.0, 1.4, lit=int(g.integers(3)) if g.random() < lit else None, grille=True)
     for q in range(fl):
         z = 3.75 + q * fh; b = g.random() < .6
@@ -108,7 +108,7 @@ def house(u, v, ang, w, h, col, seed, lit=.25, ground=None, floors=None):
     f.build(); f.top(); f.pipe(w - .25); f.cable(3.35); return f
 
 # left, first house in the photo: yellow plaster with street name and tag, standing back at the little square
-YEL = (214, 196, 142); f = Front(-9.2, LV + .2, 0, 9.4, 10.5, plaster(YEL)); g = np.random.default_rng(1)
+YEL = (212, 198, 156); f = Front(-9.2, LV + .2, 0, 9.4, 10.5, plaster(YEL)); g = np.random.default_rng(1)
 f.door(1.3, 1.1, 2.5, shut); f.window(3.6, 3.9, 1., 2.2, bal=True, blinds=.5, sur=False); f.window(.9, 4.2, .9, 1.5, blinds=1.); f.window(6.3, 1.9, .8, 1.5, blinds=1., sur=False); f.window(6.6, 4.4, .9, 1.4, lit=1, blinds=.3); f.window(3.6, 7.2, 1., 1.6, lit=0); f.window(6.6, 7.2, .9, 1.4, blinds=.7); f.window(.9, 7.2, .9, 1.4); f.build(); f.top(); f.pipe(4.9); f.cable(3.5)
 from PIL import Image, ImageDraw, ImageFont
 def decal(f, img, x0, x1, z0, z1, y=-.012, alpha=None, rough=.4):
@@ -120,8 +120,8 @@ tag(f, 'OC', 'sedgwick-ave-display.woff', 6.9, .95, 1.15, (150, 22, 30), 3); tag
 nd = np.zeros((400, 400, 3), np.uint8); nd[:] = (150, 150, 150); cv2.circle(nd, (200, 200), 198, (40, 34, 190), -1); cv2.circle(nd, (200, 200), 150, (170, 80, 36), -1); cv2.line(nd, (96, 96), (304, 304), (40, 34, 190), 44); al = np.zeros((400, 400), np.uint8); cv2.circle(al, (200, 200), 197, 255, -1)
 f.tube([([(7.3, -.55, 0), (7.3, -.55, 1.4), (7.3, -.55, 2.75)], .03)], kst.m); decal(f, nd, 7.0, 7.6, 2.1, 2.7, -.59, al); f.box(7.05, 7.55, -.6, -.585, 1.8, 2.03, stone.m)
 # ------------------------------------------------------------------ the church wall
-C0, CL, CH = .2, 25.0, 13.; c = Front(C0, LV, 0, CL, CH, church.m); g = np.random.default_rng(4); BL = carved.m
-c.hole(3.0, 4.1, .15, 3.6); c.box(3.0, 4.1, .24, .29, .15, 3.6, wood.m); c.box(2.85, 4.25, -.18, .3, -.05, .15, stone.m); c.hole(14.6, 15.0, 2.9, 5.6); c.box(14.6, 15, .25, .28, 2.9, 5.6, glass.m); c.hole(9.0, 9.35, 7.4, 9.2); c.box(9., 9.35, .25, .28, 7.4, 9.2, glass.m)
+C0, CL, CH = .2, 19.8, 13.; c = Front(C0, LV, 0, CL, CH, church.m); g = np.random.default_rng(4); BL = carved.m
+c.hole(3.0, 4.1, .15, 3.6); c.box(3.0, 4.1, .24, .29, .15, 3.6, wood.m); c.box(2.85, 4.25, -.18, .3, -.05, .15, stone.m); c.hole(11.3, 11.7, 2.9, 5.6); c.box(11.3, 11.7, .25, .28, 2.9, 5.6, glass.m); c.hole(9.0, 9.35, 7.4, 9.2); c.box(9., 9.35, .25, .28, 7.4, 9.2, glass.m)
 def lathe(prof, x, y, m, n=28, fl=0):
     a = np.linspace(0, 2 * np.pi, n, endpoint=False); P = np.array(prof, float); k = 1 - fl * np.abs(np.sin(a * n / 8)); V = np.concatenate([np.c_[x + r * k * np.cos(a), y + r * k * np.sin(a), np.full(n, z)] for r, z in P]); i = (np.arange(len(P) - 1)[:, None] * n + np.arange(n)).ravel(); j = (np.arange(len(P) - 1)[:, None] * n + (np.arange(n) + 1) % n).ravel(); return mesh('lathe', V, np.stack([i, j, j + n, i + n], 1), m, root=c.o, smooth=True)
 # portal with columns, oval medallion and niche
@@ -140,19 +140,19 @@ for e in (-1, 1):
 c.box(px - pw - .6, px + pw + .6, -.92, 0, 7.85, 8.15, BL, bevel=.03); c.box(px - pw - .5, px + pw + .5, -.72, 0, 8.15, 8.6, BL, bevel=.02); c.box(px - pw - .75, px + pw + .75, -1.05, 0, 8.6, 8.8, BL, bevel=.04)
 for e in (-1, 1): a = np.linspace(0, 1.25, 12); c.tube([(np.c_[px + e * (2.1 - 1.7 * np.sin(a)), np.full(12, -.5), 8.85 + 1.5 * (1 - np.cos(a))], np.linspace(.2, .12, 12))], BL); lathe([(.12, 8.8), (.2, 8.95), (.1, 9.1), (.22, 9.4), (.05, 9.75), (.01, 9.8)], px + e * 2.05, -.5, BL)
 # pointed portal in the pink part
-gx = 20.4; gw = 1.25; c.hole(gx - gw, gx + gw, -.1, 3.0); c.box(gx - gw, gx + gw, .24, .28, 0, 5.3, iron.m); [c.box(gx + e * gw / 2 - gw * .46, gx + e * gw / 2 + gw * .46, .16, .22, .05, 3.0, wood.m) for e in (-1, 1)]
+gx = 15.4; gw = 1.25; c.hole(gx - gw, gx + gw, -.1, 3.0); c.box(gx - gw, gx + gw, .24, .28, 0, 5.3, iron.m); [c.box(gx + e * gw / 2 - gw * .46, gx + e * gw / 2 + gw * .46, .16, .22, .05, 3.0, wood.m) for e in (-1, 1)]
 def ogive(w, z0, rise, y, n=14): R_ = (w * w + rise * rise) / (2 * w); a1 = math.asin(rise / R_); a = np.linspace(0, a1, n); l = np.c_[gx + w - R_ + R_ * np.cos(a), np.full(n, y), z0 + R_ * np.sin(a)]; m = l.copy(); m[:, 0] = 2 * gx - m[:, 0]; return np.r_[l, m[::-1][1:]]
 O = ogive(gw, 3.0, 2.0, .0); mesh('tym', np.c_[O[:, 0], np.full(len(O), -.02), O[:, 2]], [tuple(range(len(O)))[::-1]], plaster((206, 176, 150)), root=c.o)
 for k, (w, y, r) in enumerate(((1.30, -.06, .08), (1.52, -.16, .10), (1.78, -.26, .11), (2.06, -.34, .12))): P = ogive(w, 3.0, 2.0 + (w - 1.25) * 1.3, y); c.tube([(P, r)] + [([(gx + e * w, y, .5), (gx + e * w, y, 1.8), (gx + e * w, y, 3.0)], r * .8) for e in (-1, 1)], BL); [c.box(gx + e * w - .15, gx + e * w + .15, y - .14, 0, 2.86, 3.08, BL, bevel=.03) for e in (-1, 1)]; [c.box(gx + e * w - .16, gx + e * w + .16, y - .15, 0, 0, .5, BL, bevel=.03) for e in (-1, 1)]
 c.tube([([(gx, -.4, 6.0), (gx, -.42, 6.6), (gx, -.4, 7.1)], [.12, .16, .03])], BL); lathe([(.05, 6.4), (.25, 6.55), (.1, 6.7), (.2, 6.85), (.02, 7.15)], gx, -.42, BL)
 for e in (-1, 1): # twisted columns
     t = np.linspace(0, 1, 60); c.tube([(np.c_[gx + e * 2.55 + .07 * np.cos(t * 26 + p), -.32 + .07 * np.sin(t * 26 + p), .6 + 3.6 * t], .085) for p in (0, 2.09, 4.19)], BL, 8); c.box(gx + e * 2.55 - .22, gx + e * 2.55 + .22, -.55, 0, 0, .6, BL, bevel=.03); lathe([(.15, 4.2), (.24, 4.45), (.26, 4.6), (.12, 4.7), (.1, 5.2), (.18, 5.35), (.02, 5.9)], gx + e * 2.55, -.32, BL)
-c.tube([([(q, .05, 0), (q, .05, 1.5), (q, .05, 3.)], .012) for q in np.arange(gx - gw + .1, gx + gw, .16)] + [([(gx - gw, .05, z), (gx, .05, z), (gx + gw, .05, z)], .014) for z in (.6, 1.6, 2.5)], iron.m, 5); c.box(17.3, 17.75, .02, .3, 0, 2.6, iron.m)
-c.build(.3); c.window(23.7, 6.2, 1., 2.1, bal=True, blinds=1., sur=False); c.box(0, CL, -.35, .3, CH, CH + .3, BL); c.box(0, CL, -.2, .3, CH - .3, CH, BL); c.cable(5.1); c.box(1.0, 1.35, -.14, 0, 3.6, 4.05, stone.m); c.tube([([(1.1, -.05, 4.05), (1.12, -.05, 7), (1.0, -.05, 12.9)], .02)], iron.m); c.box(0, 1.3, -.02, .02, 0, .8, stone.m)
+c.tube([([(q, .05, 0), (q, .05, 1.5), (q, .05, 3.)], .012) for q in np.arange(gx - gw + .1, gx + gw, .16)] + [([(gx - gw, .05, z), (gx, .05, z), (gx + gw, .05, z)], .014) for z in (.6, 1.6, 2.5)], iron.m, 5); c.box(12.3, 12.7, -.02, .3, 0, 2.6, iron.m)
+c.build(.3); c.window(18.9, 6.2, 1., 2.1, bal=True, blinds=1., sur=False); c.box(0, CL, -.35, .3, CH, CH + .3, BL); c.box(0, CL, -.2, .3, CH - .3, CH, BL); c.cable(5.1); c.box(1.0, 1.35, -.14, 0, 3.6, 4.05, stone.m); c.tube([([(1.1, -.05, 4.05), (1.12, -.05, 7), (1.0, -.05, 12.9)], .02)], iron.m); c.box(0, 1.3, -.02, .02, 0, .8, stone.m)
 # ------------------------------------------------------------------ the other houses; the street bends to the right far up and to the left behind
-OC, ROSE, GREY, CRE = (196, 160, 104), (186, 132, 108), (164, 160, 150), (216, 202, 170)
-house(28.2, LV - .3, -7, 9, 11, GREY, 11, .2); house(37.2, LV - 1.5, -14, 9, 12.5, OC, 12, .3); house(46, LV - 3.8, -24, 10, 11, CRE, 13, .3); house(55, LV - 8.2, -40, 12, 12, ROSE, 14, .35); house(64, -9, -75, 14, 12, OC, 15, .4)
-house(25.2, LV + 3.5, 90, 6, 12, GREY, 16, 0) # side lane beside the church
+OC, ROSE, GREY, CRE = (190, 164, 122), (182, 146, 128), (164, 160, 150), (208, 196, 170)
+house(23., LV - .3, -7, 9, 11, GREY, 11, .2); house(32., LV - 1.5, -14, 9, 12.5, OC, 12, .3); house(40.8, LV - 3.8, -24, 10, 11, CRE, 13, .3); house(50, LV - 8.0, -40, 12, 12, ROSE, 14, .35); house(59.3, -16, -75, 14, 12, OC, 15, .4)
+house(20.05, LV + 6.2, -90, 6, 12, GREY, 16, 0) # side lane beside the church
 for u, w, h, col, sd in ((-1.8, 8.6, 11.5, CRE, 21), (7.2, 9.0, 10.5, ROSE, 22), (15.8, 8.6, 12.5, OC, 23), (24.6, 8.8, 11, GREY, 24), (-10.8, 9., 12, OC, 25), (-20, 9.2, 10.5, ROSE, 26), (-29.6, 9.6, 12, CRE, 27)): house(u, RV, 180, w, h, col, sd, .26)
 house(33.6, RV - .9, 172, 9, 12, CRE, 28, .3); house(42.4, RV - 2.8, 164, 9, 11, OC, 29, .3); house(51, RV - 6.2, 156, 9, 12, ROSE, 30, .3); house(59, RV - 11, 148, 9.5, 11, GREY, 32, .3)
 house(-18.6, LV, 0, 9.4, 12, ROSE, 41, .3); house(-28.4, LV, 0, 9.8, 11, GREY, 42, .3); house(-38, LV - 1.0, 6, 9.8, 12.5, CRE, 43, .3); house(-47.5, LV - 2.6, 10, 9.8, 11, OC, 44, .3); house(-39, RV + 1.2 - 1.2, 186, 9.6, 11, OC, 45, .3); house(-48.4, RV + 1.1, 188, 9.6, 12, GREY, 46, .3); house(-58, 9, -95, 18, 12, CRE, 47, .45)
@@ -165,13 +165,13 @@ HANG = [(-31, .3), (-19.5, .1), (-8.6, .5), (4.2, .3), (14.5, .3), (26, .2), (38
 for u, v in HANG: # green lamps on wires
     z = 6.3; a = np.linspace(0, 2 * np.pi, 24, endpoint=False); P = [(.03, .42), (.07, .40), (.09, .26), (.16, .20), (.40, .02), (.42, 0), (.39, -.005), (.14, .16)]; n = 24; V = np.concatenate([np.c_[u + r * np.cos(a), v + r * np.sin(a), np.full(n, z + h)] for r, h in P]); i = (np.arange(7)[:, None] * n + np.arange(n)).ravel(); j = (np.arange(7)[:, None] * n + (np.arange(n) + 1) % n).ravel()
     mesh('hl', V, np.stack([i, j, j + n, i + n], 1), green.m, root=root, smooth=True); V = np.r_[[(u, v, z + .03)], np.c_[u + .27 * np.cos(a), v + .27 * np.sin(a), np.full(n, z + .03)]]; mesh('hd', V, [(0, 1 + (k + 1) % n, 1 + k) for k in range(n)], disc, root=root); mesh('wire', *tubes([(np.array([(u, RV, z + 1.1), (u, v - 2, z + .62), (u, v, z + .5), (u, v + 2, z + .62), (u, LV, z + 1.1)]), [.009] * 5)], 5), iron.m, root=root)
-    light('SPOT', (u, v, z - .02), 520, (.98, 1., .80), .16, (u, v, 0), 158, .35); LAMPS.append(((u, v, z), .42, (.98, 1., .82), 60))
-for u, k, col, e in ((1.6, 210, (1., .80, .42), 1.), (5.2, 300, (1., .80, .40), .8), (11.0, 270, (1., .78, .36), 1.), (13.2, 200, (1., .78, .38), 1.), (17.2, 330, (1., .50, .36), 1.), (19.8, 210, (1., .46, .36), 1.6), (23., 260, (1., .44, .34), 1.)): light('SPOT', (u, LV - 1.15 * e, 8.6), k * 2.2, col, .06, (u + .1, LV + .1, 1.6), 52, .8); box('spotb', u - .06, u + .06, LV - .3, LV, 8.7, 8.85, iron.m, root)
-def lantern(u, v, side, z=4.1, k=95, col=(1., .84, .58)): # wall lantern on a bracket
+    light('SPOT', (u, v, z - .02), 420, (.98, 1., .80), .16, (u, v, 0), 112, .7); LAMPS.append(((u, v, z), .42, (.98, 1., .82), 60))
+for u, k, col, e in ((-3.4, 120, (1., .84, .5), 1.), (1.5, 240, (1., .80, .42), 1.), (4.9, 330, (1., .80, .38), .8), (10.4, 330, (1., .76, .34), .9), (12.6, 420, (1., .43, .30), .9), (15.6, 330, (1., .40, .30), 1.7), (18.6, 380, (1., .38, .30), 1.), (7.6, 150, (1., .74, .4), 2.)): light('SPOT', (u, LV - 1.15 * e, 8.6), k * 3.9, col, .06, (u + .1, LV + .1, 1.6), 52, .8); box('spotb', u - .06, u + .06, LV - .3, LV, 8.7, 8.85, iron.m, root)
+def lantern(u, v, side, z=4.1, k=60, col=(1., .84, .58)): # wall lantern on a bracket
     o = v - side * .62; box('la', u - .13, u + .13, o - .13, o + .13, z, z + .36, lant, root); boxes('lf', [(u + a - .012, u + a + .012, o + b - .012, o + b + .012, z - .02, z + .4) for a in (-.14, .14) for b in (-.14, .14)] + [(u - .17, u + .17, o - .17, o + .17, z + .37, z + .42), (u - .1, u + .1, o - .1, o + .1, z + .42, z + .52), (u - .15, u + .15, o - .15, o + .15, z - .05, z - .01)], iron.m, root); mesh('br', *tubes([(np.array([(u, v, z + .1), (u, v - side * .3, z + .55), (u, o, z + .5)]), [.018] * 3)], 6), iron.m, root=root)
     light('POINT', (u, o - side * .2, z + .1), k, col, .12); LAMPS.append(((u, o, z + .18), .3, col, 34))
 for u, sd in ((-5.9, 1), (-15, -1), (-24, 1), (-34, -1), (9.4, -1), (22.5, -1), (33, 1), (45, -1), (-44, 1), (.4, -1)): lantern(u, (LV + .2 if u == -5.9 else LV) if sd > 0 else RV, sd)
-light('POINT', (57, -4, 4), 420, (1., .74, .46), .3); light('POINT', (-54, 0, 4), 420, (1., .72, .42), .3); light('POINT', (26.6, LV + 2.5, 3), 60, (1., .8, .55), .2)
+light('POINT', (57, -4, 4), 420, (1., .74, .46), .3); light('POINT', (-54, 0, 4), 420, (1., .72, .42), .3); light('POINT', (21.5, LV + 2.5, 3), 40, (1., .8, .55), .2)
 # strings of small lights
 BU = []
 def string(p, q, sag, n=None):
@@ -179,14 +179,14 @@ def string(p, q, sag, n=None):
 Z = 6.4
 for a, b, sg in (((-22, LV), (-15, RV), 1.1), ((-15, RV), (-9.4, LV + .1), 1.2), ((-9.2, LV + .1), (-3.6, RV), 1.1), ((-3.4, RV), (2.6, LV), 1.2), ((2.8, LV), (8.6, RV), 1.1), ((8.8, RV), (14.5, LV), 1.2), ((14.7, LV), (20.5, RV), 1.2), ((20.7, RV), (27, LV - .2), 1.2), ((27.2, LV - .3), (33, RV - .6), 1.2), ((33, RV - .6), (40, LV - 2), 1.2), ((9, RV), (24, LV), 2.3), ((-28, RV), (-22, LV), 1.1), ((-34, LV - .2), (-28, RV), 1.1)): string((*a, Z + .4 * math.sin(a[0])), (*b, Z + .4 * math.sin(b[0])), sg)
 B = np.array(BU); ico = np.array([(0, 0, 1), (.8, 0, .2), (0, .8, .2), (-.8, 0, .2), (0, -.8, .2), (0, 0, -.9)]) * .042; fi = np.array([(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4)]); mesh('bulbs', (B[:, None] + ico[None]).reshape(-1, 3), (fi[None] + 6 * np.arange(len(B))[:, None, None]).reshape(-1, 3), bulb, root=root); print('bulbs', len(B))
-for i in range(0, len(B), 7): light('POINT', B[i] - [0, 0, .1], 7, (1., .78, .48), .05)
+for i in range(0, len(B), 7): light('POINT', B[i] - [0, 0, .1], 3.5, (1., .78, .48), .05)
 # ------------------------------------------------------------------ planters
 PL = [(-6.0, 4.5, 0), (7.4, -4.1, 0), (9.6, -4.1, 0), (-9.6, -4.2, 0), (-13.5, 4.6, 0), (17, -4.1, 0), (-20, -4.2, 0), (22, 4.7, 0)]
 for u, v, _ in PL:
     g = np.random.default_rng(int(u * 10) % 99); box('pb', u - .62, u + .62, v - .3, v + .3, .03, .58, iron.m, root, .015); box('pe', u - .58, u + .58, v - .26, v + .26, .5, .57, dirt.m, root); n = 2600; q = g.integers(0, 4, n); cen = np.array([(-.35, 0, .72), (.38, .02, .75), (.0, 0, .70), (.05, 0, 1.15)])[q]; sc = np.array([(.17, .15, .10), (.17, .14, .13), (.2, .15, .1), (.24, .2, .24)])[q]
     c_ = cen + g.normal(0, 1, (n, 3)) * sc + [u, v, 0]; mesh('pf', *leafcards(g, c_, .045)[:2], leafy, attr={'rnd': np.repeat(g.random(n), 4)}, root=root); mesh('ps', *tubes([(np.array([(u + .05, v, .5), (u + .05 + a, v + b, .9), (u + .05 + 2 * a, v + 2 * b, 1.3)]), [.014, .01, .005]) for a, b in g.normal(0, .07, (6, 2))], 5), bark.m if 'bark' in globals() else frame.m, root=root)
 # ------------------------------------------------------------------ sky
-def sky(w=1024): d = world_dirs(w); e = np.clip(d[..., 2], 0, 1)[..., None]; c = np.array([.030, .024, .022]) * (1 - e) ** 2 + np.array([.0045, .0060, .0115]); c = c * (1 + .25 * np.clip(fbm(1024, 2.4, 5)[:w // 2, :, None], -2, 2) * (e > .02)); write_hdr(W + 'sky.hdr', np.maximum(c, .001))
+def sky(w=1024): d = world_dirs(w); e = np.clip(d[..., 2], 0, 1)[..., None]; c = np.array([.030, .024, .022]) * (1 - e) ** 2 + np.array([.0028, .0034, .0060]); c = c * (1 + .25 * np.clip(fbm(1024, 2.4, 5)[:w // 2, :, None], -2, 2) * (e > .02)); write_hdr(W + 'sky.hdr', np.maximum(c, .001))
 sky(); world_image(W + 'sky.hdr', 1.)
 # ------------------------------------------------------------------ proxy, picture
 def proxy():
@@ -201,10 +201,11 @@ def proxy():
     for o in P: m = o.matrix_world.copy(); o.parent = None; o.matrix_world = m
     kit.export_proxy(P, kit.ROOT + 'static/places/oldtown/place.glb'); print('proxy triangles', sum(len(p.vertices) - 2 for o in P for p in o.data.polygons)); [bpy.data.objects.remove(o) for o in P]
 def finish():
-    x = read_exr(W + f'r{width}.exr'); x = bloom(x, .10, (3, 14, 70), 30); x = lift(x, .5, .02); d = curve(x, 2.2, .0, .60, 9.); d = grade(d, .97, 1.08, .34, (1.0, 1., .98)); b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); save(W + 'pano.png', np.clip(d + (d - b) * .45, 0, 1), .010)
+    x = read_exr(W + f'r{width}.exr'); x = bloom(x, .10, (3, 14, 70), 30); d = curve(x, 2.1, .0015, .60, 9.); d = grade(d, .98, 1.16, .34, (1.0, 1., .98)); b = cv2.GaussianBlur(d, (0, 0), 1.0 * width / 4096 + .3); save(W + 'pano.png', np.clip(d + (d - b) * .45, 0, 1), .010)
     L = []; eye = np.array([0, 0, 1.5])
     for (p, r, col, k) in sorted(LAMPS, key=lambda l: np.hypot(l[0][0], l[0][1])): D = world(*p) - eye; n = np.linalg.norm(D); n < 48 and L.append(dict(dir=kit.app_dir(D / n), size=round(max(1.1, 2 * math.degrees(r / n)), 2), color=list(col), power=round(k * min(1.4, 9 / n + .35), 1)))
-    D = world(3, .2, 6.2); kit.finish('oldtown', W + 'pano.png', dict(id='oldtown', name='Old town, night', eye=[0, 1.5, 0], far=80, gain=1.5, shadow=.9, sun=dict(dir=kit.app_dir(D / np.linalg.norm(D)), color=[.98, 1, .84], intensity=.9), lights=L[:12], view=dict(pos=[4.7, 1.15, 5.0], target=[0, .62, 0]), start='light'))
+    D = world(3, .2, 6.2); kit.finish('oldtown', W + 'pano.png', dict(id='oldtown', name='Old town, night', eye=[0, 1.5, 0], far=80, gain=1.25, shadow=.9, sun=dict(dir=kit.app_dir(D / np.linalg.norm(D)), color=[.98, 1, .84], intensity=.9), lights=L[:12], view=dict(pos=[4.7, 1.15, 5.0], target=[0, .62, 0]), start='light'))
 if stage in ('all', 'proxy', 'render'): kit.pano_cam(); proxy()
+s.cycles.adaptive_threshold = .035; s.cycles.adaptive_min_samples = 8
 if stage in ('all', 'render'): kit.render(W + f'r{width}', width, spp, exr=True)
 if stage != 'proxy': finish()

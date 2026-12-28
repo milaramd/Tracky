@@ -2,6 +2,7 @@
 import sys; sys.path.insert(0, '/home/claude/e46/tools/places')
 from open_air import *
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 1024; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 24; COMP = 'comp' in sys.argv
+if not COMP or 'ground' in sys.argv: take()      # one turn in the queue for textures, scene, render and composite
 D = P + 'garraf/'; ph = load(P + 'photos/garraf.png'); YAW, F, CX, HY = 222., 1900., 594., 1055.; GLOW = 200.
 A, E = grid(W)
 
@@ -16,7 +17,7 @@ def sky(A, E, features=True):
     for x0, y0, x1, y1 in [(38, 978, 185, 1012), (480, 966, 615, 994), (702, 918, 740, 944), (726, 984, 912, 1014), (925, 984, 1000, 1016), (832, 914, 912, 936), (1005, 885, 1040, 899), (1152, 878, 1189, 906)]: m[y0:y1, x0:x1] = 1
     m = cv2.GaussianBlur(m, (0, 0), 3) * smooth(0, 6, np.arange(1056)[::-1])[:, None] * smooth(2, 14, np.arange(1189))[None] * (1 - smooth(1170, 1184, np.arange(1189)))[None]; ra = np.clip(1 + (ra - 1) * m[..., None], 0, 1)
     for yaw, f, flip, cut in [(YAW, F, 0, 0), (190, 2300, 1, 0), (163, 1500, 0, 0), (128, 2000, 1, 0), (96, 1500, 0, 0)]:
-        i = ra[:, ::-1] if flip else ra; v, x, y = project(i, A, E, yaw, f, CX, HY - 2, cv2.BORDER_CONSTANT); ok = (x > 1) & (x < 1187) & (y > 2) & (y < 1053); o = np.where(ok[..., None], o * np.clip(v, 0, 1), o)
+        i = ra[:, ::-1] if flip else ra; v, x, y = project(i, A, E, yaw, f, CX, HY - 2, cv2.BORDER_CONSTANT); ok = (x > 6) & (x < 1180) & (y > 2) & (y < 1053); o = np.where(ok[..., None], o * np.clip(v, 0, 1), o)
     for x0, y0, x1, y1 in [(187, 512, 212, 548), (488, 683, 505, 699)]:       # moon and evening star
         c = np.zeros_like(ph); q = ph[y0:y1, x0:x1]; c[y0:y1, x0:x1] = np.clip(q - np.median(q.reshape(-1, 3), 0) - .03, 0, 1) * 1.5; v, x, y = project(c, A, E, YAW, F, CX, HY, cv2.BORDER_CONSTANT); o = o + np.clip(v, 0, 1)
     r = np.random.default_rng(4); return o
@@ -36,8 +37,10 @@ def nz(X, Y, s, seed):
     for k in range(7): a = r.random() * 6.283; f = 2 * math.pi / s * (1 + 1.7 * r.random()); o += np.sin(X * math.cos(a) * f + Y * math.sin(a) * f + r.random() * 6.283)
     return o / 1.9
 def road_z(X, Y): return -.95 * smooth(8.2, 17, Y)
+def inland(X, Y):      # directions in which the hill stands (the rest is sea or photo)
+    a = deg(np.arctan2(-X, -Y)) % 360; return (a < 100) | (a > 236)
 def hill(X, Y):
-    d = foot_dist(X, Y); r = np.hypot(X, Y); a = (deg(np.arctan2(-X, -Y))) % 360; top = np.interp(a, TOP[:, 0], TOP[:, 1]); z0 = road_z(X, Y); lim = EYE + r * np.tan(rad(top)); cl = lambda v: np.clip(v, -1, 1); h1 = 2.6 + .8 * cl(nz(X, Y, 13, 1)); w1 = 1.25 + .3 * cl(nz(X, Y, 4, 2)); q = np.clip((d + .15 + .22 * nz(X, Y, 1.7, 11)) / w1, 0, 1); q = q + .055 * np.sin(q * 15 + 1.5 * nz(X, Y, 6, 12)) * (q > 0) * (q < 1); c = h1 * q ** .8 + (.22 * nz(X, Y, 1.9, 3) + .1 * nz(X, Y, .8, 4)) * smooth(.1, .8, d) * (1 - smooth(4, 9, d)); z = c + np.maximum(lim - 1.0 - c, 0) * smooth(1, 75, d) ** .8 + .5 * nz(X, Y, 14, 5) * smooth(3, 15, d) * np.clip(top / 8, 0, 1); z = np.minimum(z, np.maximum(lim - .3, z0 + .4)); return np.where(d < -.25, z0 - .4 - .3 * np.abs(d), z0 + np.maximum(z - z0, -.2))
+    d = foot_dist(X, Y); r = np.hypot(X, Y); a = (deg(np.arctan2(-X, -Y))) % 360; top = np.interp(a, TOP[:, 0], TOP[:, 1]); z0 = road_z(X, Y); lim = EYE + r * np.tan(rad(top)); cl = lambda v: np.clip(v, -1, 1); h1 = 2.6 + .8 * cl(nz(X, Y, 13, 1)); w1 = 1.25 + .3 * cl(nz(X, Y, 4, 2)); q = np.clip((d + .15 + .22 * nz(X, Y, 1.7, 11)) / w1, 0, 1); q = q + .055 * np.sin(q * 15 + 1.5 * nz(X, Y, 6, 12)) * (q > 0) * (q < 1); c = h1 * np.clip(q, 0, 1) ** .8 + (.13 * nz(X, Y, 2.4, 3) + .06 * nz(X, Y, .9, 4)) * smooth(.1, .8, d) * (1 - smooth(4, 9, d)); z = c + np.maximum(lim - 1.0 - c, 0) * smooth(1, 75, d) ** .8 + .5 * nz(X, Y, 14, 5) * smooth(3, 15, d) * np.clip(top / 8, 0, 1); z = np.minimum(z, np.maximum(lim - .3, z0 + .4)); return np.where(d < -.25, z0 - .4 - .3 * np.abs(d), z0 + np.maximum(z - z0, -.2))
 
 def ground_pictures():
     """lay-by asphalt, gravel at the edges, road with its lines; written as pictures so that Blender holds them as bytes"""
@@ -47,7 +50,10 @@ def ground_pictures():
         wob = F_(lambda X, Y: .5 * nz(X, Y, 1.6, 7) + .35 * nz(X, Y, .5, 8)); d = F_(foot_dist); isl = F_(lambda X, Y: np.where(X < -30, -1, np.minimum(np.minimum(Y - 5.75, 8.0 - Y), 5.6 - X)))
         soil = np.maximum(smooth(-1.7, -.5, d + wob), smooth(-.25, .15, isl + .5 * wob)); fi = fbm(n, n, .12 / px, 9, 4) if px < .01 else fbm(n, n, .5 / px, 9, 4); dust = np.exp(-np.maximum(-d - 1, 0) / 1.8) * .55 + .5 * np.exp(-np.maximum(-isl, 0) / .35)
         multi(img, F_(lambda X, Y: 1 - .4 * smooth(8.0, 8.3, Y) * (1 - smooth(16.5, 17, Y)))); c.blend(np.clip(dust * (.6 + .5 * fi), 0, .8), (.13, .1, .07)); c.blend(soil, (.105, .08, .052)); multi(img, np.where(soil > .5, np.exp(.3 * fi), 1))
-        if far is not None: c.blend(cracks(n, px, 3, 7, 5.) * .75 * (1 - soil), (.018, .017, .016))
+        for x_, y_, w_, h_, a_, v_ in [(-5.2, -3.8, 4.6, 1.3, .1, .62), (6.4, .8, 1.5, 5.2, -.06, .7), (2.2, -8.2, 6., 1.2, .03, 1.3), (-10, 1.5, 3, 4, .1, 1.25), (-3.5, 3.9, 2.6, 1.0, .0, .66)]:
+            p = np.array([(-w_ / 2, -h_ / 2), (w_ / 2, -h_ / 2), (w_ / 2, h_ / 2), (-w_ / 2, h_ / 2)]) @ np.array([[math.cos(a_), math.sin(a_)], [-math.sin(a_), math.cos(a_)]]) + [x_, y_]; multi(img, 1 + (v_ - 1) * c.mask([p]) * (1 - soil)); c.blend(c.mask([strip(np.r_[p[k:k + 1], p[(k + 1) % 4:(k + 1) % 4 + 1]], .04) for k in range(4)]) * .8 * (1 - soil), (.018, .017, .016))
+        c.paint([strip([(x_, 5.15), (x_ + 1.2, 5.15)], .1) for x_ in np.arange(-24, 5, 2.4)] + [strip([(x_, -8.4), (x_ + .9, -4.4)], .1) for x_ in np.arange(-10, 11, 2.9)], .42, wear=.6)
+        if far is not None: c.blend(cracks(n, px, 3, 16, 6.) * .75 * (1 - soil), (.018, .017, .016))
         l1, l2 = np.zeros((n, n), np.float32), np.zeros((n, n), np.float32); rr = np.random.default_rng(6)      # litter: small leaves and bits as in the photo's foreground
         for x, y in rr.random((2600 if far is not None else 5000, 2)) * size - size / 2:
             j, i = int((x + size / 2) / px), int((size / 2 - y) / px); den = math.exp(-max(0, -d[i, j] - .8) / 2.2) + .8 * math.exp(-max(0, -isl[i, j]) / .6) + .03
@@ -72,8 +78,8 @@ def build():
     def gz(X, Y): return road_z(X, Y) - np.where(Y > 17.4 + np.maximum(-X - 60, 0) * .13, 12., 0)      # behind the barrier the ground falls to the sea
     ground = terrain('ground', xs, ys, gz, gm.m, keep=lambda c: (c[:, 1] < 17.4 + np.maximum(-c[:, 0] - 60, 0) * .13) & ~((c[:, 0] > 15) & (c[:, 1] > 17)))
     # hill
-    hm = Mat('hill', .9, .1); g = hm.n('NewGeometry'); s = hm.n('SeparateXYZ'); hm.l(g.outputs['Normal'], s.inputs[0]); n1 = hm.n('TexNoise'); n1.inputs['Scale'].default_value = 1.3; n1.inputs['Detail'].default_value = 9; n1.inputs['Roughness'].default_value = .65; hm.l(g.outputs['Position'], n1.inputs['Vector']); cr = hm.n('ValToRGB'); cr.color_ramp.elements[0].position = .32; cr.color_ramp.elements[0].color = (.06, .045, .03, 1); cr.color_ramp.elements[1].position = .68; cr.color_ramp.elements[1].color = (.36, .30, .23, 1); hm.l(n1.outputs[0], cr.inputs[0]); mr = hm.n('MapRange'); mr.inputs[1].default_value = .72; mr.inputs[2].default_value = .9; hm.l(s.outputs[2], mr.inputs[0]); m = hm.n('Mix', data_type='RGBA'); hm.l(mr.outputs[0], m.inputs[0]); hm.l(cr.outputs[0], m.inputs[6]); m.inputs[7].default_value = (.075, .06, .035, 1); hm.base(m.outputs[2]); bp = hm.n('Bump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .25; hm.l(n1.outputs[0], bp.inputs['Height']); hm.l(bp.outputs[0], hm.b.inputs['Normal'])
-    kp = lambda lo, hi: (lambda c: (lambda d: (d > lo) & (d < hi))(foot_dist(c[:, 0], c[:, 1])))
+    hm = Mat('hill', .9, .1); g = hm.n('NewGeometry'); s = hm.n('SeparateXYZ'); hm.l(g.outputs['Normal'], s.inputs[0]); n1 = hm.n('TexNoise'); n1.inputs['Scale'].default_value = 1.3; n1.inputs['Detail'].default_value = 9; n1.inputs['Roughness'].default_value = .65; hm.l(g.outputs['Position'], n1.inputs['Vector']); cr = hm.n('ValToRGB'); cr.color_ramp.elements[0].position = .32; cr.color_ramp.elements[0].color = (.06, .045, .03, 1); cr.color_ramp.elements[1].position = .68; cr.color_ramp.elements[1].color = (.36, .30, .23, 1); hm.l(n1.outputs[0], cr.inputs[0]); mr = hm.n('MapRange'); mr.inputs[1].default_value = .72; mr.inputs[2].default_value = .9; hm.l(s.outputs[2], mr.inputs[0]); m = hm.n('Mix', data_type='RGBA'); hm.l(mr.outputs[0], m.inputs[0]); hm.l(cr.outputs[0], m.inputs[6]); m.inputs[7].default_value = (.075, .06, .035, 1); hm.base(m.outputs[2]); vo = hm.n('TexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 1.15; vm = hm.n('Mapping'); vm.inputs['Scale'].default_value = (1, 1, 1.7); dn = hm.n('MixRGB', _0=.16); hm.l(g.outputs['Position'], dn.inputs[1]); hm.l(n1.outputs[1], dn.inputs[2]); hm.l(dn.outputs[0], vm.inputs[0]); hm.l(vm.outputs[0], vo.inputs['Vector']); jm = hm.n('MapRange'); jm.inputs[1].default_value = .0; jm.inputs[2].default_value = .07; jm.inputs[3].default_value = .42; jm.inputs[4].default_value = 1; hm.l(vo.outputs[0], jm.inputs[0]); sc = hm.n('VectorMath', operation='SCALE'); hm.l(cr.outputs[0], sc.inputs[0]); hm.l(jm.outputs[0], sc.inputs['Scale']); hm.l(sc.outputs[0], m.inputs[6]); bp = hm.n('Bump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .25; hm.l(n1.outputs[0], bp.inputs['Height']); hm.l(bp.outputs[0], hm.b.inputs['Normal'])
+    kp = lambda lo, hi: (lambda c: (lambda d: (d > lo) & (d < hi) & inland(c[:, 0], c[:, 1]))(foot_dist(c[:, 0], c[:, 1])))
     terrain('hill1', np.arange(-60, 62, .3), np.arange(-40, 60, .3), hill, hm.m, keep=kp(-.6, 12)); terrain('hill2', np.arange(-520, 200, 4.), np.arange(-170, 130, 4.), lambda X, Y: hill(X, Y) - .25, hm.m, keep=kp(6, 400))
     # plants of the garrigue
     green = leafmat('shrub', [(.018, .024, .01), (.05, .062, .024), (.10, .105, .05)]); dry = leafmat('dry', [(.10, .075, .035), (.24, .18, .09), (.36, .29, .16)]); gr = leafmat('grass', [(.04, .055, .016), (.10, .115, .035), (.22, .19, .085)])
@@ -81,6 +87,7 @@ def build():
     def onhill(n, seed, lo, hi, X=(-62, 62), Y=(-75, 60)):
         q = np.random.default_rng(seed); p = np.stack([q.uniform(*X, n), q.uniform(*Y, n)], 1); d = foot_dist(p[:, 0], p[:, 1]); a = deg(np.arctan2(-p[:, 0], -p[:, 1])) % 360; k = (d > lo) & (d < hi) & (np.interp(a, TOP[:, 0], TOP[:, 1]) > 1.); p = p[k]; return np.c_[p, hill(p[:, 0], p[:, 1])]
     for k, b in enumerate(B1): p = onhill(1500, 20 + k, 1.6, 70); q = np.random.default_rng(k); w = np.hypot(p[:, 0], p[:, 1]); s = q.uniform(.5, 1.5, len(p)) * (1 + w / 70); scatter(f'sb{k}', b, p, s, k)
+    for k, (lo, hi, n_, s0, s1) in enumerate([(-.45, .7, 1500, .3, .95), (1.3, 3.2, 3400, .6, 1.25)]): p = onhill(n_, 80 + k, lo, hi, (-60, 42), (-26, 24)); q = np.random.default_rng(k + 5); keep = nz(p[:, 0], p[:, 1], 7, 21) > (.15 if k == 0 else -.6); p = p[keep]; scatter(f'edge{k}', bush(f'eb{k}', [dry, green][k], .7, 2200, .04, 70 + k, 8, .9), p, q.uniform(s0, s1, len(p)), k)
     p = onhill(5200, 40, 25, 330, (-420, 160), (-165, 110)); scatter('sbf', bush('bf', green, .9, 900, .12, 9), p, np.random.default_rng(3).uniform(1.2, 3.6, len(p)), 9)
     for k, c in enumerate(c1): p = onhill(3500, 60 + k, -.5, 7, (-40, 40), (-24, 24)); scatter(f'sg{k}', c, p, np.random.default_rng(k).uniform(.6, 1.5, len(p)), k)
     bark = Mat('bark', .9, .1, (.05, .035, .025)).m; pine = leafmat('pine', [(.012, .02, .008), (.035, .05, .02), (.07, .085, .035)])
@@ -121,7 +128,7 @@ d = np.abs(diff(A, GLOW)); w = np.exp(-(np.maximum(d - 30, 0) / 60) ** 2); SEA =
 # ---------- photo parts: the road with the bend, barrier, rock, hillside, and the painted block (continued to its left by its own mirror image)
 pad = 420; cv = np.concatenate([np.zeros((ph.shape[0], pad, 3), np.float32), ph], 1); m = np.zeros(cv.shape[:2], np.float32)
 def poly(p, v=1.): cv2.fillPoly(m, [np.round((np.array(p, float) + [pad, 0]) * 8).astype(np.int32)], v, cv2.LINE_AA, 3)
-poly([(566, 1139), (580, 1135), (584, 1118), (607, 1104), (632, 1104), (650, 1080), (670, 1112), (668, 1132), (722, 1115), (738, 1110), (800, 1106), (860, 1112), (870, 1102), (912, 1104), (915, 1117), (973, 1120), (974, 1085), (985, 1050), (1005, 1025), (1030, 988), (1075, 980), (1110, 975), (1150, 968), (1165, 952), (1189, 944), (1189, 1272), (1000, 1335), (640, 1396), (480, 1396), (330, 1300), (232, 1217), (380, 1206), (440, 1190), (520, 1168), (545, 1150)])
+poly([(566, 1139), (580, 1135), (584, 1118), (607, 1104), (632, 1104), (650, 1080), (670, 1112), (668, 1132), (722, 1115), (738, 1110), (800, 1106), (860, 1112), (870, 1102), (912, 1104), (915, 1117), (973, 1120), (974, 1085), (988, 1056), (1009, 1031), (1034, 995), (1075, 987), (1110, 982), (1152, 975), (1168, 960), (1189, 952), (1189, 1272), (1000, 1335), (640, 1396), (480, 1396), (330, 1300), (232, 1217), (380, 1206), (440, 1190), (520, 1168), (545, 1150)])
 soft = cv2.GaussianBlur(m, (0, 0), 1.2); edge = 1 - smooth(1105, 1188, np.arange(1189) + 0.)[None] * 1.; line = np.interp(np.arange(1189), [0, 480, 640, 1189], [1384, 1384, 1388, 1296]); low = 1 - smooth(-6, 14, np.arange(ph.shape[0])[:, None] - line[None]); soft[:, pad:] *= edge * low
 blk = np.array([(44, 1206), (150, 1199), (205, 1200), (240, 1216), (285, 1254), (330, 1298), (392, 1345), (392, 1372), (44, 1372)], float); bm = np.zeros(ph.shape[:2], np.float32); cv2.fillPoly(bm, [np.round(blk * 8).astype(np.int32)], 1., cv2.LINE_AA, 3); face = ph[:1420].copy()
 tag = np.zeros(face.shape[:2], np.uint8); cv2.fillPoly(tag, [np.array([(198, 1246), (236, 1246), (262, 1264), (280, 1256), (344, 1312), (330, 1362), (280, 1362), (236, 1310), (200, 1296)])], 255); clean = face.copy(); yy_, xx_ = np.mgrid[0:1420, 0:1189]; hole = (tag > 0) | (yy_ > 1322); cx_ = clean[1225:1318, 60:195].mean(1); cx_ = cv2.GaussianBlur(cx_[:, None], (1, 31), 9)[:, 0]
@@ -144,17 +151,17 @@ for _ in range(60):
     if not 97 < a < 124: continue
     j = int(((a + 180) % 360) / 360 * W) % W; i = int((90 - rr.uniform(-.12, .28)) / 180 * W / 2); pt[i, j] += np.array([[1, .72, .4], [1, .85, .65], [1, .55, .25]][rr.integers(3)]) * rr.uniform(.4, 1.6)
 O = O + (cv2.GaussianBlur(pt, (0, 0), .7 * W / 4096 + .25) * 3 * pk ** .5 + cv2.GaussianBlur(pt, (0, 0), 4 * W / 4096) * 5 * pk)
-al = np.clip(R[..., 3:], 0, 1); C = srgb(R[..., :3] / np.maximum(al, 1e-3)); O = O * (1 - al) + C * al; full = O.copy()
+al = np.clip(R[..., 3:], 0, 1); C = srgb(R[..., :3] / np.maximum(al, 1e-3)); C = C * (1 - .45 * smooth(233, 238, A) * (1 - smooth(243, 262, A)) * (E > -4.5))[..., None]; O = O * (1 - al) + C * al; full = O.copy()
 v, mm = lay(cv, soft); g = G * smooth(0, .6, G); fgk = 1 - g; O = mix(O, v, mm * fgk); v, mm = lay(bcol, bmask); O = mix(O, v, mm * fgk)
 # lamp halos
 for x, y, z in np.load(D + 'lamps.npy'):
     r3 = math.sqrt(x * x + y * y + (z - EYE) ** 2); a = deg(math.atan2(-x, -y)) % 360; e = deg(math.asin((z - .02 - EYE) / r3)); dd = np.hypot(diff(A, a) * math.cos(rad(e)), E - e); O = O + np.array([1, .62, .28]) * (.55 * np.exp(-(dd / (7 / r3 + .12)) ** 2) + .16 * np.exp(-dd / (22 / r3 + .3)))[..., None]
-O = polish(np.clip(O, 0, 1), .3, .006); save(D + f'pano_{W}.png', O); contact(O, D + 'look.jpg'); print('ok')
+O = polish(np.clip(O, 0, 1), .3, .006); save(D + f'pano_{W}.png', O); contact(O, D + 'look.jpg'); print('ok'); give()
 
 # ---------- simple geometry for the projection
 import bpy, kit; kit.reset(); xs = np.unique(np.r_[-130, np.linspace(-90, 48, 47)]); ys = np.unique(np.r_[-16, -8, 0, 8.2, np.linspace(9, 17, 9)]); far = 140
 g = terrain('g', xs, ys, road_z, smooth_=False); g2 = terrain('g2', np.linspace(15, 60, 24), np.linspace(17, 60, 24), lambda X, Y: road_z(X, Y), smooth_=False); X = np.unique(np.r_[np.linspace(-132, -40, 24), np.linspace(-40, 62, 70)]); Y = np.unique(np.r_[np.linspace(-120, -30, 22), np.linspace(-30, 60, 62)])
-h = terrain('h', X, Y, lambda X, Y: hill(X, Y) + .6 * smooth(2, 5, foot_dist(X, Y)), smooth_=False, keep=lambda c: (foot_dist(c[:, 0], c[:, 1]) > -1.2) & (np.hypot(c[:, 0], c[:, 1]) < 128))
+h = terrain('h', X, Y, lambda X, Y: hill(X, Y) + .6 * smooth(2, 5, foot_dist(X, Y)), smooth_=False, keep=lambda c: (foot_dist(c[:, 0], c[:, 1]) > -1.2) & inland(c[:, 0], c[:, 1]) & (np.hypot(c[:, 0], c[:, 1]) < 128))
 yb = lambda x: 16.45 + np.maximum(-x - 60, 0) * .13; bx = np.linspace(12, -120, 34); v = np.r_[np.c_[bx, yb(bx), 0 * bx - 1.0], np.c_[bx, yb(bx), 0 * bx - .1]]; n = len(bx); b = mesh('b', v, [[i + 1, i, i + n, i + n + 1] for i in range(n - 1)])
 o_ = lambda px, t: bdir(YAW + deg(math.atan((px - CX) / F)))[:2] * t; q0, q1 = o_(-290, 7.9), o_(385, 8.7); c = mesh('blk', [(*q1, 0), (*q0, 0), (*q0, .88), (*o_(-150, 8.05), .9), (*o_(225, 8.5), .88)], [[1, 0, 4, 3], [1, 3, 2, 1]][:1]); c2 = mesh('blk2', [(*q0, 0), (*o_(-150, 8.05), .9), (*q0, .15)], [[0, 1, 2]])
 objs = [g, g2, h, b, c]; os.makedirs(kit.ROOT + 'static/places/garraf', exist_ok=True)

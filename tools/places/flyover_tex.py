@@ -103,8 +103,8 @@ def soil(n=4096):
     cv2.imwrite(W + 'soil.png', np.clip(c, 0, 255).astype(np.uint8)); cv2.imwrite(W + 'soil_h.png', np.clip(h * 255, 0, 255).astype(np.uint8))
 def concrete(n=2048):
     """formwork boards for the deck underside: boards along x, 8 m; and a plain worn one, 4 m"""
-    g = np.random.default_rng(6); y = np.arange(n); bw = 32; q = y // bw; tone = 1 + .10 * g.normal(0, 1, n // bw + 1); grain = fbm(n, 1.1, 1, 8, ay=.045); v = tone[q][:, None] * (1 + .075 * grain + .10 * fbm(n, 2.2, 2) + .03 * fbm(n, .4, 3, 200)); e = (y % bw); v[e < 2] *= .72; v[e == 2] *= 1.12
-    for r in range(n // bw): x = g.integers(0, n); v[r * bw:(r + 1) * bw, x:x + 2] *= .65
+    g = np.random.default_rng(6); y = np.arange(n); bw = 32; q = y // bw; tone = 1 + .045 * g.normal(0, 1, n // bw + 1); grain = fbm(n, 1.1, 1, 8, ay=.045); v = tone[q][:, None] * (1 + .04 * grain + .10 * fbm(n, 2.2, 2) + .03 * fbm(n, .4, 3, 200)); e = (y % bw); v[e < 2] *= .84; v[e == 2] *= 1.06
+    for r in range(n // bw): x = g.integers(0, n); v[r * bw:(r + 1) * bw, x:x + 2] *= .8
     cv2.imwrite(W + 'board.png', rgb((132, 124, 112), v)); v = 1 + .10 * fbm(n, 2.1, 7) + .045 * fbm(n, .5, 8, 100) - .06 * np.clip(fbm(n, 1.5, 9, ax=.08), 0, 3); cv2.imwrite(W + 'conc.png', rgb((146, 140, 128), v))
     v = 1 + .10 * fbm(n, 1.9, 11) + .13 * fbm(n, .2, 12, 150); crack = np.abs(fbm(n, 2.6, 13)) < .012; v[crack] *= .75; cv2.imwrite(W + 'asph.png', rgb((88, 87, 86), v))
 if __name__ == '__main__':

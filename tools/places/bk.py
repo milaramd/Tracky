@@ -122,3 +122,56 @@ def covered(cx, cz, yaw, m, seed=0, sx=1, sy=1, sz=1, px=5):
     x, z, h = carshape((116, 256)); h = cv2.GaussianBlur(cv2.morphologyEx(h, cv2.MORPH_CLOSE, np.ones((31, 21))), (0, 0), 5); e = cv2.GaussianBlur((h > .3).astype(np.float32), (0, 0), 2.5); X, Z = np.meshgrid(x, z); n = noise(256, 116, 26, seed, 4) - .5; n2 = noise(256, 116, 9, seed + 1, 3) - .5; s = np.exp(-((h - .45) / .45) ** 2)
     H = np.where(e > .02, h * np.clip(e * 1.1, 0, 1), 0) + n * .035 * e + n2 * .012 * s * e; H = np.clip(H, 0, None); X = X * (1 + .02 * n) + n2 * .05 * s; Z = Z + n2 * .06 * s; X, Z, H = X * sx, Z * sz, H * sy; c, q = math.cos(yaw), math.sin(yaw); XX, ZZ = cx + X * c + Z * q, cz - X * q + Z * c
     H = np.where(H < .02, -.02, H); return grid(XX, H, ZZ, m, X, Z, px=px, flip=True, name='cover')
+def world_exr(p, strength=1):
+    """sky picture (sky.py, app azimuth) as the world"""
+    w = bpy.context.scene.world.node_tree; n = w.nodes; bg = n['Background']; t = n.new('ShaderNodeTexEnvironment'); t.image = bpy.data.images.load(p); m = n.new('ShaderNodeMapping'); c = n.new('ShaderNodeTexCoord'); m.inputs['Rotation'].default_value = (0, 0, math.pi / 2); w.links.new(c.outputs['Generated'], m.inputs[0]); w.links.new(m.outputs[0], t.inputs[0]); w.links.new(t.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = strength; return t
+def sun(d, col, e, angle=1.):
+    l = bpy.data.lights.new('sun', 'SUN'); l.energy = e; l.color = col; l.angle = math.radians(angle); o = bpy.data.objects.new('sun', l); o.rotation_euler = Vector(B(d)).to_track_quat('Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); return o
+def leaves(name, k):
+    r = np.random.default_rng(k)
+    return [mat(f'{name}{i}', tuple(np.array(c) * r.uniform(.8, 1.2)), rough=.6, spec=.25) for i, c in enumerate(((.040, .072, .014), (.060, .100, .018), (.100, .140, .032), (.024, .044, .011)))]
+def bush(c, prof, n, leaf, seed=0, lump=.10, px=True, name='leaf', flat=(1, 1), core=True):
+    """trimmed bush or tree crown around the axis c: prof [(radius, height)]; n leaf cards"""
+    r = np.random.default_rng(seed); prof = np.array(prof, float); y = prof[:, 1]; seg = np.linalg.norm(np.diff(prof, axis=0), axis=1); w = seg * (prof[1:, 0] + prof[:-1, 0]); i = r.choice(len(w), n, p=w / w.sum()); t = r.uniform(size=n); rr = prof[i, 0] * (1 - t) + prof[i + 1, 0] * t; hh = y[i] * (1 - t) + y[i + 1] * t; a = r.uniform(0, 2 * np.pi, n)
+    ph = r.uniform(0, 6.3, 6); lp = 1 + lump * (np.sin(3 * a + ph[0] + hh * 2.1) * .4 + np.sin(5 * a + ph[1] - hh * 3.3) * .3 + np.sin(9 * a + ph[2] + hh * 6) * .3); rr = rr * lp * (1 - .16 * r.uniform(size=n) ** 2); P = np.stack([c[0] + rr * np.cos(a) * flat[0], c[1] + hh, c[2] + rr * np.sin(a) * flat[1]], 1)
+    N = np.stack([np.cos(a), .35 * np.ones(n), np.sin(a)], 1) + r.normal(0, .55, (n, 3)); N /= np.linalg.norm(N, axis=1, keepdims=True); U = np.cross(N, r.normal(size=(n, 3))); U /= np.linalg.norm(U, axis=1, keepdims=True); W = np.cross(N, U); s = leaf * r.uniform(.6, 1.5, (n, 1)); V = np.stack([P - U * s * .35 - W * s, P + U * s * .35 - W * s, P + U * s * .5 + W * s * .3, P + W * s * 1.2, P - U * s * .5 + W * s * .3], 1).reshape(-1, 3); ms = leaves(name, 1); g = np.clip(r.normal(1.4 + 1.2 * (lp - 1) / max(lump, .01), .8, n).round().astype(int), 0, 3); F = np.arange(5 * n).reshape(-1, 5)
+    for k in range(4): sel = np.where(g == k)[0]; len(sel) and mesh('leaves', V[F[sel]].reshape(-1, 3), np.arange(5 * len(sel)).reshape(-1, 5), ms[k])
+    if core: lathe(c, [(p[0] * .86, p[1]) for p in prof], mat('leaf dark', (.008, .014, .004), rough=1), 20)
+    if px:
+        q = np.linspace(0, 2 * np.pi, 13)[:-1]; v = [(c[0] + p[0] * math.cos(b) * flat[0], c[1] + p[1], c[2] + p[0] * math.sin(b) * flat[1]) for p in prof for b in q]; proxy(v, [(i * 12 + (j + 1) % 12, i * 12 + j, (i + 1) * 12 + j, (i + 1) * 12 + (j + 1) % 12) for i in range(len(prof) - 1) for j in range(12)])
+def lamp(x, z, h, m, arm=(1.6, 0), head=None):
+    lathe((x, 0, z), [(.11, 0), (.10, .5), (.075, .55), (.05, h)], m, 14); tube([(x, h - .05, z), (x + arm[0] * .3, h + .15, z + arm[1] * .3), (x + arm[0], h + .22, z + arm[1])], .03, m, bend=.3); box((x + arm[0] - .3, h + .17, z + arm[1] - .12), (x + arm[0] + .3, h + .27, z + arm[1] + .12), head or m)
+def curtain(xz, y0, y1, reach=2.2, side=1, inset=.012):
+    """Proxy only: a face from an upright edge straight away from the eye. It hides the area that the eye cannot see behind a pillar
+    (which would show the pillar a second time) and shows the pillar's edge colour stretched: the pillar looks deeper. side: +1/-1 = which way is outside"""
+    p = np.array([xz[0], xz[1]], float); r = np.linalg.norm(p); t = np.array([-p[1], p[0]]) / r * side; p = p - t * inset; q = p * reach; h = lambda y: EYE[1] + (y - EYE[1]) * reach
+    v = [(p[0], y0, p[1]), (p[0], y1, p[1]), (q[0], max(h(y1), y1) if y1 > EYE[1] else y1, q[1]), (q[0], y0, q[1])]; a = np.array(v, float); n = np.cross(a[1] - a[0], a[2] - a[0]); f = (0, 1, 2, 3) if n @ np.array([t[0], 0, t[1]]) > 0 else (3, 2, 1, 0); PROXY.append((a, [f]))
+def curtains(x0, x1, z0, z1, y0, y1, reach=2.2):
+    """both visible outer edges of a box pillar"""
+    c = [(x, z) for x in (x0, x1) for z in (z0, z1)]; m = np.array([(x0 + x1) / 2, (z0 + z1) / 2]); a = [math.atan2(m[0] * z - m[1] * x, m[0] * x + m[1] * z) for x, z in c]; curtain(c[int(np.argmax(a))], y0, y1, reach, 1); curtain(c[int(np.argmin(a))], y0, y1, reach, -1)
+class outline:
+    """with outline(...): every proxy made inside gets faces along its outline as seen from the eye, running straight away from the eye. They cover what the eye cannot see
+    behind the object (the app would show the object there a second time). mrad > 0: with the colour just outside the outline (sky, wall behind), < 0: with the object's own edge colour"""
+    def __init__(s, reach=2, mrad=4, keep=None): s.reach, s.mrad, s.keep = reach, mrad, keep
+    def __enter__(s): s.i = len(PROXY); return s
+    def __exit__(s, *a):
+        V, F, idx = [], [], {}
+        def vi(p):
+            k = tuple(np.round(p, 3)); 
+            if k not in idx: idx[k] = len(V); V.append(np.array(p, float))
+            return idx[k]
+        for v, f in PROXY[s.i:]: F += [[vi(v[i]) for i in q] for q in f]
+        E = {}
+        for q in F:
+            for a, b in zip(q, q[1:] + q[:1]):
+                if a != b: E.setdefault((min(a, b), max(a, b)), []).append(q)
+        for (a, b), fs in E.items():
+            if len(fs) != 1: continue
+            p, q = V[a], V[b]
+            if max(p[1], q[1]) < .16: continue
+            ra, rb = p - EYE, q - EYE; n = np.cross(ra, rb); ln = np.linalg.norm(n)
+            if ln < 1e-6: continue
+            n /= ln; c = np.mean([V[i] for i in fs[0]], 0) - EYE; n = -n if n @ c > 0 else n                # n: away from the object
+            if s.keep and not s.keep(n, p, q): continue
+            d = s.mrad * 1e-3; e = (rb - ra) / np.linalg.norm(rb - ra); A, B_ = ra + (n * d - e * abs(d)) * np.linalg.norm(ra), rb + (n * d + e * abs(d)) * np.linalg.norm(rb); Q = np.array([A, B_, B_ * s.reach, A * s.reach]) + EYE
+            m = np.cross(Q[1] - Q[0], Q[2] - Q[0]); PROXY.append((Q, [(0, 1, 2, 3) if m @ n > 0 else (3, 2, 1, 0)]))

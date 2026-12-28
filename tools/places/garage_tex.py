@@ -83,4 +83,4 @@ if __name__ == '__main__':
     L += curve([(0, 1.9), (1.0, 1.35), (2.0, 1.12), (3.0, 1.45), (4.2, 1.62), (5.6, 1.4)], .26, .25, .30, .3, 5.4)
     for cu in (1.55, 2.9): L += .42 * np.exp(-((u - cu - .10 * (v - 1.2)) / .26) ** 2) * sstep(.55, 1.1, v) * np.exp(-np.maximum(v - 1.1, 0) / .75)      # the lamps mirrored in the paint
     edge = sstep(0, .3, v) * (1 - sstep(wz - .5, wz, v)); st_ = .8 + .4 * noise(h, w, 9, 77, 3); t = (fl / .5) ** 1.2; g = L * edge * st_
-    save(T + 'swirl.png', np.clip(g[..., None] * (.35 + .65 * t / t.mean()) * np.array([.45, .74, 1.], np.float32), 0, 1))
+    save(T + 'swirl.png', np.clip(g[..., None] * (.7 + .3 * t.mean(2, keepdims=True) / t.mean()) * np.array([.60, .82, 1.], np.float32), 0, 1))
