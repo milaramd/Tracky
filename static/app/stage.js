@@ -35,7 +35,7 @@ export class Stage extends EventTarget {
   constructor(canvas, labels) {
     super();
     this.canvas = canvas; this.labels = labels;
-    this.inset = { right: 0, bottom: 0 }; this.hidden = new Set(); this.showHidden = false; this.marks = true; this.behind = false;
+    this.inset = { right: 0, bottom: 0 }; this.hidden = new Set(); this.showHidden = false; this.showMarks = true; this.behind = false;
     this.layer = 'body'; this.ghost = false; this.shields = false; this.wheelsOff = false; this.showStatus = true;
     this.isolate = false; this.selected = null; this.hovered = null; this.pinMode = false;
     this.meshes = []; this.zoneMeshes = new Map(); this.pins = new Map(); this.markers = []; this.status = new Map(); this.callouts = [];
@@ -150,7 +150,7 @@ export class Stage extends EventTarget {
       else m.material = base;
     }
     for (const s of this.markers) s.visible = (this.layer === 'interior' || s.userData.zone === this.selected) && !(this.isolate && s.userData.zone !== this.selected);
-    for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = this.marks && p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
+    for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = this.showMarks && p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
     this.where = null; this.settle();
     this.placeCallouts(); this.draw();
   }

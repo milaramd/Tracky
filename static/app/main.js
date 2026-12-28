@@ -84,7 +84,7 @@ class App {
     set('t-ghost', s.ghost, s.layer !== 'body'); set('t-shield', s.shields, s.layer !== 'body' && s.layer !== 'interior'); set('t-wheels', s.wheelsOff, s.layer !== 'interior'); set('t-status', s.showStatus);
     $('views').replaceChildren(...(s.layer === 'wheels' ? Object.entries({ fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right' }).map(([k, l]) => h('button', { type: 'button', onclick: () => s.fly(CORNERS[k]) }, l))
       : Object.keys(VIEWS).map(k => h('button', { type: 'button', onclick: () => s.fly(VIEWS[k]) }, k[0].toUpperCase() + k.slice(1)))));
-    $('t-hidden').hidden = !s.hidden.size; $('t-hidden').textContent = `Hidden parts (${s.hidden.size})`; $('t-hidden').setAttribute('aria-pressed', String(s.showHidden)); $('t-marks').setAttribute('aria-pressed', String(s.marks));
+    $('t-hidden').hidden = !s.hidden.size; $('t-hidden').textContent = `Hidden parts (${s.hidden.size})`; $('t-hidden').setAttribute('aria-pressed', String(s.showHidden)); $('t-marks').setAttribute('aria-pressed', String(s.showMarks));
     $('isolate')?.setAttribute('aria-pressed', String(s.isolate));
   }
 
@@ -113,7 +113,7 @@ class App {
     const s = this.stage;
     $('layers').append(...LAYERS.map(l => h('button', { type: 'button', data: { layer: l.id }, onclick: () => { if (s.selected) this.clear(); this.layer(l.id); } }, l.label)));
     const toggle = (id, key) => $(id).addEventListener('click', () => { s[key] = !s[key]; s.apply(); this.press(); });
-    toggle('t-ghost', 'ghost'); toggle('t-shield', 'shields'); toggle('t-wheels', 'wheelsOff'); toggle('t-status', 'showStatus'); toggle('t-hidden', 'showHidden'); $('t-marks').addEventListener('click', () => { this.skin.set({ marks: !s.marks }); this.press(); }); this.press();
+    toggle('t-ghost', 'ghost'); toggle('t-shield', 'shields'); toggle('t-wheels', 'wheelsOff'); toggle('t-status', 'showStatus'); toggle('t-hidden', 'showHidden'); $('t-marks').addEventListener('click', () => { this.skin.set({ marks: !s.showMarks }); this.press(); }); this.press();
     s.addEventListener('pick', e => { const p = e.detail; if (p?.zone && ZONES[p.zone]) this.select(p.zone, { node: p.node }); else if (s.selected) this.clear(); });
     s.addEventListener('callout', e => { this.panel.open.add(e.detail.id); this.panel.show({ name: 'zone', zone: s.selected }); this.reveal(e.detail.node); this.sheet('half'); });
     s.addEventListener('pin', e => this.pinForm(e.detail)); s.addEventListener('pinpick', e => this.openPin(e.detail));

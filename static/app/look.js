@@ -12,7 +12,7 @@ export class Look {
     await this.go(this.now.place, true);
   }
   theme() {
-    const { glass, clear, mode, marks } = this.now; this.stage.marks = marks; root.toggleAttribute('data-glass', glass); root.style.setProperty('--solid', `${100 - clear}%`); root.style.colorScheme = mode === 'auto' ? '' : mode;
+    const { glass, clear, mode, marks } = this.now; this.stage.showMarks = marks; root.toggleAttribute('data-glass', glass); root.style.setProperty('--solid', `${100 - clear}%`); root.style.colorScheme = mode === 'auto' ? '' : mode;
     this.stage.behind = glass; this.stage.cache?.clear(); if (this.stage.ready) this.stage.apply(); this.stage.resize();
   }
   async go(id, first) {
