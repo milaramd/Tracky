@@ -544,10 +544,7 @@ async fn nobody_reaches_the_car_of_somebody_else() {
         .await
         .ok());
     let part = json!({"zone": "radio", "name": "SECRET"});
-    let custom_id = id(site
-        .post(&eva, "/api/custom-parts", part.clone())
-        .await
-        .ok());
+    let custom_id = id(site.post(&eva, "/api/custom-parts", part).await.ok());
     let plate = json!({"plate": "SECRET"});
     site.call(&eva, Method::PATCH, "/api/car", plate.clone())
         .await
@@ -664,7 +661,11 @@ async fn nobody_reaches_the_car_of_somebody_else() {
         ),
         (
             "/api/custom-parts",
-            vec![(Method::POST, "/api/custom-parts".into(), part)],
+            vec![(
+                Method::POST,
+                "/api/custom-parts".into(),
+                json!({"zone": "radio", "name": "Module"}),
+            )],
         ),
         (
             "/api/custom-parts/{*id}",
@@ -758,7 +759,7 @@ async fn nobody_reaches_the_car_of_somebody_else() {
         }
         let reply = site.call(&marcel, method.clone(), uri, body.clone()).await;
         assert!(
-            !reply.body.windows(6).any(|w| w == b"SECRET") || body.to_string().contains("SECRET"),
+            !reply.body.windows(6).any(|w| w == b"SECRET"),
             "{method} {uri}"
         );
         if of_eva.iter().any(|id| uri.contains(id)) {
