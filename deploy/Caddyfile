@@ -1,0 +1,5 @@
+# With compose, or as /etc/caddy/Caddyfile (then without E46_UPSTREAM in the environment).
+{$E46_SITE:sofreg.it} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy {$E46_UPSTREAM:127.0.0.1:8046}
+}

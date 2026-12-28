@@ -68,7 +68,7 @@ impl Catalog {
         Self::parse(json).context("invalid catalog.json")
     }
 
-    fn parse(json: Vec<u8>) -> anyhow::Result<Self> {
+    pub fn parse(json: Vec<u8>) -> anyhow::Result<Self> {
         let document: Document = serde_json::from_slice(&json)?;
         let mut shopping = HashMap::new();
         let mut shopping_zones = HashMap::new();
@@ -108,6 +108,11 @@ impl Catalog {
 
     pub fn shopping_category_of_zone(&self, zone: &str) -> Option<&str> {
         self.shopping_zones.get(zone).map(String::as_str)
+    }
+
+    #[cfg(test)]
+    pub fn json(&self) -> &[u8] {
+        &self.json
     }
 
     pub fn contains(&self, part_id: &str) -> bool {

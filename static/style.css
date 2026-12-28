@@ -128,3 +128,8 @@ body{--sheet:52dvh}body[data-sheet=peek]{--sheet:128px}body[data-sheet=full]{--s
 .choice{padding:10px 0 0 12px;border-top:1px solid var(--line);border-left:3px solid var(--select)}.choice>p{padding-bottom:8px}.choice>p small{display:block}.choice .buy:last-child{border-bottom:0}
 .buy[data-pick=other] .price{color:var(--soft);font-weight:400}.buy[data-pick=not_needed] .buy-main{opacity:.65}
 .shop-field{display:grid;gap:8px}.shop-field .shop-chips{margin:0 -18px;padding:2px 18px}.rows [data-action=exists]{opacity:.7}
+/* accounts */
+body.enter{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;height:auto;min-height:100dvh;padding:24px 20px;overflow:auto;background:var(--plate)}
+#enter{width:100%;max-width:360px;display:grid;gap:14px;padding:22px 20px 14px;border-radius:10px;background:var(--page)}#enter [role=alert],.model-error{min-height:1.45em;color:var(--todo);overflow-wrap:anywhere}
+.cars,.link{display:grid;gap:12px}.people li{flex-wrap:wrap}.people li>div:first-child{flex:1 1 150px}.people .tools{display:flex;flex-wrap:wrap;gap:6px}.people .tools button{min-height:40px;padding:6px 10px;font-size:15px}.people span{overflow-wrap:anywhere}
+.bar+.actions{margin-top:12px}

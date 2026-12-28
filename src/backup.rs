@@ -149,8 +149,10 @@ pub async fn import(
 
     let _permit = app.imaging.acquire().await?;
     let shared = app.clone();
-    let restored =
-        tokio::task::spawn_blocking(move || Restored::read(&shared.data_dir, archive)).await??;
+    let restored = tokio::task::spawn_blocking(move || {
+        Restored::read(&shared.data_dir, archive, shared.room(true)?)
+    })
+    .await??;
     let shared = app.clone();
     let imported = app
         .db
@@ -224,7 +226,7 @@ struct Manifest {
 }
 
 impl Restored {
-    fn read(data_dir: &Path, archive: File) -> ApiResult<Self> {
+    fn read(data_dir: &Path, archive: File, room: u64) -> ApiResult<Self> {
         // Photos hardly compress: an archive that unpacks to far more than its own
         // size is not one of ours.
         let mut budget = archive.metadata()?.len().saturating_mul(4) + MAX_MANIFEST;
@@ -259,7 +261,7 @@ impl Restored {
         };
         let mut photos = unique(manifest.photos, |photo: &Photo| photo.id.clone())?;
 
-        let staging = Staging::new(data_dir)?;
+        let staging = Staging::new(data_dir, room)?;
         for photo in &mut photos {
             let name = format!("{}/{}", photos::PHOTOS_DIR, photos::file_name(&photo.id));
             let content = read_entry(&mut zip, &name, photos::MAX_FILE as u64, &mut budget)?;

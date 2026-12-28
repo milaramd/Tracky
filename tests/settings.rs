@@ -1,0 +1,37 @@
+mod common;
+
+use axum::http::StatusCode;
+use common::TestApp;
+use serde_json::{Value, json};
+
+#[tokio::test]
+async fn look_and_tuning_survive_a_restart() {
+    let mut app = TestApp::new();
+    assert_eq!(app.state().await["look"], Value::Null);
+    let look =
+        json!({"place": "river-blue", "glass": true, "clear": 95, "mode": "dark", "marks": false});
+    app.put("/api/settings/look", look.clone()).await.ok();
+    for (key, value) in [
+        ("place", json!("../x")),
+        ("place", json!("")),
+        ("clear", json!(96)),
+        ("mode", json!("neon")),
+    ] {
+        let mut bad = look.clone();
+        bad[key] = value;
+        app.put("/api/settings/look", bad)
+            .await
+            .fails(StatusCode::BAD_REQUEST);
+    }
+    let tune = json!({"now": {"front": 35, "parts": {}}, "saved": [{"name": "Street", "set": {}}]});
+    app.put("/api/settings/tune", tune.clone()).await.ok();
+    for bad in [json!([1]), json!({"other": 1})] {
+        app.put("/api/settings/tune", bad)
+            .await
+            .fails(StatusCode::BAD_REQUEST);
+    }
+    app.restart(None);
+    let state = app.state().await;
+    assert_eq!(state["look"], look);
+    assert_eq!(state["tune"], tune);
+}

@@ -157,7 +157,7 @@ const MIGRATIONS: &[&str] = &[
 ];
 
 #[derive(Clone)]
-pub struct Db(Arc<Mutex<Connection>>);
+pub struct Db(pub(crate) Arc<Mutex<Connection>>);
 
 impl Db {
     pub fn open(path: &Path, seed: &Seed) -> anyhow::Result<Self> {

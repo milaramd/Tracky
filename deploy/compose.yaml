@@ -1,0 +1,49 @@
+# docker compose -f deploy/compose.yaml up -d --build
+name: e46
+
+services:
+  e46:
+    build: ..
+    restart: unless-stopped
+    environment:
+      E46_USERS: "1"
+      E46_URL: https://${E46_SITE:-sofreg.it}
+      E46_TRUSTED_PROXIES: 172.30.46.2
+      E46_QUOTA_MB: ${E46_QUOTA_MB:-2048}
+    volumes:
+      - data:/data
+      - backup:/backup
+    networks:
+      inside:
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Leave this out if the server has a web server already; see README.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      E46_SITE: ${E46_SITE:-sofreg.it}
+      E46_UPSTREAM: e46:8046
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks:
+      inside:
+        ipv4_address: 172.30.46.2
+
+networks:
+  inside:
+    ipam:
+      config:
+        - subnet: 172.30.46.0/24
+          ip_range: 172.30.46.128/25
+
+volumes:
+  data:
+  backup:
+  caddy:
