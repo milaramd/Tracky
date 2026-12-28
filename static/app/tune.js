@@ -10,7 +10,7 @@ const REFORM = { yes: ['Needs homologation', 'watch'], no: ['No homologation nee
 const PROOF = { OEM: ['BMW original', 'replaced'], 'TÜV': ['TÜV report', 'replaced'], ABE: ['ABE', 'replaced'], ECE: ['ECE', 'replaced'], none: ['No approval', 'todo'], unknown: ['No document found', 'watch'] };
 
 export class Tune {
-  constructor(app) { this.app = app; this.tab = 'paint'; this.now = { ...STOCK, parts: {} }; this.saved = []; this.inch = null; }
+  constructor(app) { this.app = app; this.tab = 'paint'; this.now = { ...STOCK, parts: {} }; this.saved = []; this.inch = null; this.open = new Set(); }
   async start(data) {
     const [kit, mods] = await Promise.all(['/kit/kit.json', '/kit/mods.json'].map(u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null)));
     this.kit = kit ?? []; this.mods = mods ?? { slots: {} }; for (const k of this.kit) this.app.stage.build.kit.set(k.id, k);
@@ -30,7 +30,7 @@ export class Tune {
   view() {
     const stock = JSON.stringify(this.now) === JSON.stringify({ ...STOCK, parts: {} });
     return [h('div', { class: 'head' }, h('h1', {}, 'Tuning'), h('div', { class: 'actions' }, h('button', { type: 'button', 'aria-pressed': String(!!this.off), disabled: stock, onclick: () => { this.off = !this.off; this.app.panel.render(true); this.wear(); } }, 'As it is'))),
-      h('nav', { class: 'chips scroll' }, TABS.map(([id, l]) => h('button', { type: 'button', 'aria-pressed': String(this.tab === id), onclick: () => { this.tab = id; this.app.panel.render(); } }, l))), ...this[this.tab]()];
+      h('nav', { class: 'chips scroll' }, TABS.map(([id, l]) => h('button', { type: 'button', 'aria-pressed': String(this.tab === id), onclick: () => { this.tab = id; this.app.panel.render(); document.querySelector('.scroll [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); } }, l))), ...this[this.tab]()];
   }
   swatch(list, value, set, none) { return h('div', { class: 'swatches' }, none && h('button', { type: 'button', 'aria-pressed': String(value == null), onclick: () => set(null) }, h('i', { class: 'none' }), h('span', {}, none)), list.map(([id, name, hex]) => h('button', { type: 'button', 'aria-pressed': String(value === id), onclick: () => set(id) }, h('i', { style: `background:${hex}` }), h('span', {}, name)))); }
   slide(label, key, min, max, unit, step = 1) { const out = h('output', {}, `${this.now[key]} ${unit}`); return h('label', { class: 'slide' }, h('span', {}, label), out, h('input', { type: 'range', id: `tn-${key}`, min, max, step, value: this.now[key], oninput: e => { out.textContent = `${e.target.value} ${unit}`; this.set({ [key]: +e.target.value }, false); } })); }
@@ -40,11 +40,11 @@ export class Tune {
   facts(...slots) {
     const list = slots.map(s => [s, this.mods.slots[s]]).filter(x => x[1]); if (!list.length) return [];
     return list.map(([slot, m]) => { const [l, c] = REFORM[m.reforma] ?? REFORM.depends;
-      return h('details', { class: 'facts' }, h('summary', {}, h('span', {}, `${m.title}: approval and products`), h('span', { class: 'proof', style: `--c:var(--${c})` }, l)),
+      return h('details', { class: 'facts', open: this.open.has(slot), ontoggle: e => this.open[e.target.open ? 'add' : 'delete'](slot) }, h('summary', {}, h('span', {}, `${m.title}: approval and products`), h('span', { class: 'proof', style: `--c:var(--${c})` }, l)),
         h('p', {}, h('b', {}, 'Spain. '), m.spain, m.code ? ` Code ${m.code}.` : ''), h('p', {}, h('b', {}, 'Germany. '), m.germany),
         h('ul', {}, m.products.map(p => h('li', { class: 'mod' }, h('div', { class: 'what' }, h('strong', {}, p.name), h('span', { class: 'where' }, [p.maker, p.ref].filter(Boolean).join(' · ')), this.proof(p), p.note && h('small', {}, p.note)),
-          h('div', { class: 'modside' }, h('span', { class: 'price', data: { none: String(p.price_eur == null) } }, p.price_eur == null ? 'No price' : euro(Math.round(p.price_eur * 100))), p.url && h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener noreferrer' }, 'Shop'),
-            h('button', { type: 'button', onclick: guard(async () => { await api.addPurchase({ name: p.name, brand: p.maker, ref: p.ref, url: p.url, unit_cents: p.price_eur == null ? null : Math.round(p.price_eur * 100), qty: /^wheels-/.test(slot) ? 4 : 1, category: 'Tuning', optional: true, note: PROOF[p.approval?.type]?.[0] ?? '' }); toast('Added to the shopping list as optional'); }) }, 'Add'))))),
+          h('div', { class: 'modside' }, h('span', { class: 'price', data: { none: String(p.price_eur == null) } }, p.price_eur == null ? 'No price' : euro(Math.round(p.price_eur * 100)), p.price_eur != null && p.qty > 1 ? h('small', {}, ' each') : null), p.url && h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener noreferrer' }, 'Shop'),
+            h('button', { type: 'button', onclick: guard(async () => { await api.addPurchase({ name: p.name, brand: p.maker, ref: p.ref, url: p.url, unit_cents: p.price_eur == null ? null : Math.round(p.price_eur * 100), qty: p.qty ?? 1, category: 'Tuning', optional: true, note: PROOF[p.approval?.type]?.[0] ?? '' }); toast('Added to the shopping list as optional'); }) }, 'Add'))))),
         m.sources?.length ? h('p', { class: 'where' }, 'Sources: ', m.sources.flatMap((s, i) => [i ? ', ' : '', h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title)])) : null); });
   }
 
@@ -72,7 +72,7 @@ export class Tune {
   versions() {
     const name = h('input', { id: 'tn-name', placeholder: 'Name of this version', maxLength: 40 });
     return [h('form', { class: 'picker', onsubmit: e => { e.preventDefault(); const t = name.value.trim() || `Version ${this.saved.length + 1}`; this.saved = [{ name: t, set: structuredClone(this.now) }, ...this.saved.filter(x => x.name !== t)].slice(0, 30); this.keep(); this.app.panel.render(true); toast(`${t} saved`); } }, name, h('button', { type: 'submit', class: 'primary' }, 'Save what is on the car')),
-      this.saved.length ? h('div', { class: 'list' }, this.saved.map(s => h('div', { class: 'offer' }, h('button', { type: 'button', onclick: () => this.set({ ...STOCK, ...structuredClone(s.set) }) }, h('span', {}, h('strong', {}, s.name)), icon('chevron')), h('button', { type: 'button', class: 'plain', 'aria-label': `Delete ${s.name}`, onclick: () => { this.saved = this.saved.filter(x => x !== s); this.keep(); this.app.panel.render(true); } }, icon('trash'))))) : h('p', { class: 'empty' }, 'Save a version to compare it with another one later.'),
+      this.saved.length ? h('div', {}, this.saved.map(s => h('div', { class: 'version' }, h('button', { type: 'button', onclick: () => this.set({ ...STOCK, ...structuredClone(s.set) }) }, h('span', {}, h('strong', {}, s.name)), icon('chevron')), h('button', { type: 'button', class: 'plain', 'aria-label': `Delete ${s.name}`, onclick: () => { this.saved = this.saved.filter(x => x !== s); this.keep(); this.app.panel.render(true); } }, icon('trash'))))) : h('p', { class: 'empty' }, 'Save a version to compare it with another one later.'),
       h('button', { type: 'button', class: 'danger', onclick: () => this.set({ ...STOCK, parts: {} }) }, 'Back to standard')];
   }
 }
