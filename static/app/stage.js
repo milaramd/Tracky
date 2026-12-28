@@ -46,7 +46,7 @@ export class Stage extends EventTarget {
     this.places = new Places(this.r); this.studio = this.places.fromShader(studio); this.scene.environment = this.studio.texture; this.ground = new T.Group(); this.scene.add(this.ground); this.build = new Build(this);
     const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(3, 6, 4);
     const low = new T.DirectionalLight(0xffffff, 2.2); low.position.set(-1, -5, 1.5); this.scene.add(key, low); this.lamps = { key, low };
-    this.cam = new T.PerspectiveCamera(32, 1, .05, 60);
+    this.cam = new T.PerspectiveCamera(32, 1, .05, 320);
     this.ctl = new T.OrbitControls(this.cam, canvas);
     Object.assign(this.ctl, { enableDamping: true, dampingFactor: .09, minDistance: .35, maxDistance: 11, zoomToCursor: true, rotateSpeed: .8 });
     this.ctl.addEventListener('change', () => this.draw());
@@ -73,7 +73,7 @@ export class Stage extends EventTarget {
         m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1);
         m.geometry.computeBoundsTree();
         m.userData = { zone, detail, node: name, base: m.material, mat: m.material.name };
-        if (m.material.name === 'paint' && !m.material.isMeshPhysicalMaterial) m.material = this.lacquer ??= this.paint(m.material);
+        if (m.material.name === 'paint' && !m.material.isMeshPhysicalMaterial) m.material = m.userData.base = this.lacquer ??= this.paint(m.material);
         if (!m.material.userData.surface) surface(m.material, mech);
         this.scene.add(m); this.meshes.push(m);
         if (!this.zoneMeshes.has(zone)) this.zoneMeshes.set(zone, []);
@@ -94,7 +94,7 @@ export class Stage extends EventTarget {
     this.floorShadow(); this.apply(); this.ready = true;
   }
   /** Colour under clear lacquer: the lacquer is what mirrors the surroundings. */
-  paint(base) { const m = new T.MeshPhysicalMaterial({ color: base.color, metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7 }); m.name = 'paint'; return m; }
+  paint(base) { const m = new T.MeshPhysicalMaterial({ color: base.color, metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.15 }); m.name = 'paint'; return m; }
   floorShadow() {
     this.shade = new T.TextureLoader().load('/models/shadow.webp', () => this.draw());
     this.shadow = new T.Mesh(new T.PlaneGeometry(3.4, 6.8), new T.MeshBasicMaterial({ color: 0, alphaMap: this.shade, transparent: true, opacity: .8, depthWrite: false }));

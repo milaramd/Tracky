@@ -5,10 +5,10 @@ import { surface } from './grime.js';
 
 export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, debadge: false, parts: {} };
 export const FINISH = {
-  gloss: ['Gloss', { metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7 }],
-  metallic: ['Metallic', { metalness: .72, roughness: .36, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.35 }],
-  pearl: ['Pearl', { metalness: .45, roughness: .3, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.4, iridescence: .85, iridescenceIOR: 1.6 }],
-  satin: ['Satin', { metalness: .25, roughness: .42, specularIntensity: .8, clearcoat: .35, clearcoatRoughness: .38, envMapIntensity: 1.2 }],
+  gloss: ['Gloss', { metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.45 }],
+  metallic: ['Metallic', { metalness: .72, roughness: .36, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.1 }],
+  pearl: ['Pearl', { metalness: .45, roughness: .3, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.1, iridescence: .85, iridescenceIOR: 1.6 }],
+  satin: ['Satin', { metalness: .25, roughness: .42, specularIntensity: .8, clearcoat: .35, clearcoatRoughness: .38, envMapIntensity: 1 }],
   matte: ['Matte', { metalness: 0, roughness: .82, specularIntensity: .5, clearcoat: 0, clearcoatRoughness: 1, envMapIntensity: 1 }],
   chrome: ['Chrome', { metalness: 1, roughness: .04, specularIntensity: 1, clearcoat: 0, clearcoatRoughness: 0, envMapIntensity: 1.2 }],
 };
@@ -24,10 +24,10 @@ export class Build {
   async dress(state) {
     const b = this.now = { ...STOCK, ...state, parts: { ...state.parts } }, ticket = this.ticket = {}, wheel = this.kit.get(b.wheel), parts = Object.values(b.parts).map(id => this.kit.get(id)).filter(Boolean);
     const need = [...(wheel ? [wheel.id, wheel.rear?.file] : []), ...parts.map(p => p.id)].filter(Boolean), scenes = new Map(await Promise.all(need.map(async id => [id, await this.load(id)]))); if (ticket !== this.ticket) return;
-    const key = JSON.stringify([b.wheel, b.parts]);
+    const key = JSON.stringify([b.wheel, b.parts, b.debadge]);
     if (key !== this.fittedKey) {
       this.fittedKey = key; for (const m of this.fitted) { m.removeFromParent(); this.s.meshes.splice(this.s.meshes.indexOf(m), 1); const z = this.s.zoneMeshes.get(m.userData.zone); z?.splice(z.indexOf(m), 1); m.userData.own && m.geometry.dispose(); } this.fitted = [];
-      this.replaced = new Set(parts.flatMap(p => p.replaces ?? [])); if (wheel) { this.replaced.add('wheel'); this.replaced.add('tyre'); this.mount(wheel, scenes.get(wheel.id), scenes.get(wheel.rear?.file)); }
+      this.replaced = new Set(parts.flatMap(p => p.replaces ?? [])); if (b.debadge) this.replaced.add('badges'); if (wheel) { this.replaced.add('wheel'); this.replaced.add('tyre'); this.mount(wheel, scenes.get(wheel.id), scenes.get(wheel.rear?.file)); }
       for (const p of parts) this.fit(scenes.get(p.id));
     }
     this.materials(); this.stance(); this.s.cache?.clear(); this.s.apply();
@@ -102,10 +102,12 @@ export class Build {
   lamps(on) {
     if (on && !this.glow) {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,250,235,.75)'); g.addColorStop(.35, 'rgba(255,240,210,.18)'); g.addColorStop(1, 'rgba(255,235,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-      const map = new T.CanvasTexture(c), beam = document.createElement('canvas'); beam.width = 128; beam.height = 256; const y = beam.getContext('2d'), q = y.createRadialGradient(64, 236, 4, 64, 150, 120); q.addColorStop(0, 'rgba(255,246,225,.0)'); q.addColorStop(.25, 'rgba(255,246,225,.5)'); q.addColorStop(1, 'rgba(255,246,225,0)'); y.fillStyle = q; y.fillRect(0, 0, 128, 256);
-      this.glow = new T.Group(); const spot = (z, node, size, color) => { const ms = this.s.meshes.filter(m => m.userData.zone === node && !m.userData.kit), b = new T.Box3(); ms.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); }); if (b.isEmpty()) return; const p = b.getCenter(new T.Vector3()); p.z = z > 0 ? b.max.z + .03 : b.min.z - .03; const s = new T.Sprite(new T.SpriteMaterial({ map, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.position.copy(p); s.scale.setScalar(size); s.renderOrder = 4; this.glow.add(s); };
+      const map = new T.CanvasTexture(c), beam = document.createElement('canvas'); beam.width = 96; beam.height = 192; const y = beam.getContext('2d'), I = y.createImageData(96, 192);
+      for (let i = 0; i < 96 * 192; i++) { const u = (i % 96 + .5) / 48 - 1, v = 1 - (Math.floor(i / 96) + .5) / 192, w = .22 + .5 * v, lobe = c => Math.exp(-(((u - c) / w) ** 2) * 2.2), t = Math.min(1, v / .16); I.data.set([255, 243, 218, 255 * Math.min(1, .75 * (lobe(-.28) + lobe(.28))) * t * t * (1 - v) ** 1.6 * Math.max(0, 1 - Math.abs(u) ** 6)], i * 4); }
+      y.putImageData(I, 0, 0);
+      this.glow = new T.Group(); const spot = (z, node, size, color) => { const ms = this.s.meshes.filter(m => m.userData.zone === node && !m.userData.kit), b = new T.Box3(); ms.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); }); if (b.isEmpty()) return; const p = b.getCenter(new T.Vector3()); p.z = z > 0 ? b.max.z - .09 : b.min.z + .05; p.x *= .93; const s = new T.Sprite(new T.SpriteMaterial({ map, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.position.copy(p); s.scale.setScalar(size); s.renderOrder = 4; this.glow.add(s); };
       spot(1, 'headlight-l', .75, 0xfff1d6); spot(1, 'headlight-r', .75, 0xfff1d6); spot(-1, 'taillight-l', .5, 0xff2a14); spot(-1, 'taillight-r', .5, 0xff2a14); this.s.scene.add(this.glow);
-      this.beam = new T.Mesh(new T.PlaneGeometry(4.6, 9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(beam), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); this.beam.rotation.set(-Math.PI / 2, 0, Math.PI); this.beam.position.set(0, .006, 6.4); this.beam.raycast = () => {}; this.s.ground.add(this.beam);
+      this.beam = new T.Mesh(new T.PlaneGeometry(5.6, 9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(beam), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 })); this.beam.rotation.set(-Math.PI / 2, 0, Math.PI); this.beam.position.set(0, .006, 6.6); this.beam.raycast = () => {}; this.s.ground.add(this.beam);
     }
     if (this.glow) { this.glow.visible = this.beam.visible = !!on; }
   }

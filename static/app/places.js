@@ -24,8 +24,8 @@ void main(){ float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.14159265
 // the photo studio when no place is chosen: one long soft light above, a strip along each side, a bright horizon at the ends
 export const studio = `varying vec2 vUv; float box(vec2 p, vec2 c, vec2 s, float f){ vec2 d = abs(p - c) - s; return smoothstep(f, 0., max(d.x, d.y)); }
 void main(){ float a = (vUv.x - .5) * 6.283185307, e = (vUv.y - .5) * 3.141592654; vec3 d = vec3(cos(a) * cos(e), sin(e), sin(a) * cos(e));
-  vec3 c = mix(vec3(.16, .165, .175), vec3(.30, .31, .33), smoothstep(-.5, .5, d.y)); c += vec3(.35) * exp(-pow(d.y * 9., 2.));
-  if (d.y > .05) { vec2 p = d.xz / d.y; c += vec3(5.2, 5.3, 5.5) * box(p, vec2(0.), vec2(.42, 1.9), .10); c += vec3(3.4, 3.5, 3.8) * (box(p, vec2(2.7, 0.), vec2(.28, 3.2), .12) + box(p, vec2(-2.7, 0.), vec2(.28, 3.2), .12)); }
+  vec3 c = mix(vec3(.05, .052, .056), vec3(.13, .135, .145), smoothstep(-.4, .6, d.y)); c += vec3(.30, .31, .33) * exp(-pow((d.y - .02) * 11., 2.));
+  if (d.y > .05) { vec2 p = d.xz / d.y; c += vec3(4.6, 4.7, 4.9) * box(p, vec2(0.), vec2(.24, 2.2), .05); c += vec3(3.6, 3.7, 4.) * (box(p, vec2(1.9, 0.), vec2(.13, 3.4), .05) + box(p, vec2(-1.9, 0.), vec2(.13, 3.4), .05)); }
   gl_FragColor = vec4(c, 1.); }`;
 
 export class Places {

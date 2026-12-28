@@ -24,7 +24,7 @@ export class Look {
     } catch (e) { toast('This place could not be loaded'); console.error(e); } finally { if (ticket === this.ticket) document.body.classList.remove('placing'); }
   }
   set(change) {
-    Object.assign(this.now, change); if ('place' in change) this.go(change.place); else this.theme();
+    Object.assign(this.now, change); if ('place' in change) this.go(change.place); if (Object.keys(change).some(k => k !== 'place')) this.theme();
     clearTimeout(this.timer); this.timer = setTimeout(() => api.saveLook(this.now).catch(e => toast(e.message)), 400);
   }
   view() {
