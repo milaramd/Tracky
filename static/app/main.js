@@ -19,7 +19,7 @@ class App {
       this.nodes = models.nodes;
       this.panel.show({ name: 'work' }); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
-      await this.skin.start(store.state.look); this.sync(true); $('loading').remove();
+      await this.skin.start(store.state.look); this.sync(true); this.press(); $('loading').remove();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
     this.route(); addEventListener('hashchange', () => this.route());
   }
@@ -68,6 +68,14 @@ class App {
   focus(z) { if (!this.stage.zoneMeshes.get(z)?.some(m => m.visible) && ZONES[z].layer !== this.stage.layer) this.layer(ZONES[z].layer, false); this.stage.select(z); this.stage.focus(z); }
   isolate() { this.stage.isolate = !this.stage.isolate; this.stage.apply(); this.press(); if (this.stage.isolate) this.stage.focus(this.stage.selected); }
   openPin(p) { const l = ZONES[p.zone]?.layer; if (l && !this.stage.zoneMeshes.get(p.zone)?.some(m => m.visible)) this.layer(l, false); this.stage.flyToPin(p); this.panel.show({ name: 'pin', id: p.id }); this.sheet('half'); }
+  /** What the hide button is about: the part that was tapped, or the whole section. */
+  hideKey(zone) { const s = this.stage; return s.selected === zone && s.selectedNode ? s.selectedNode : zone; }
+  isHidden(zone) { const s = this.stage; return s.hidden.has(zone) || s.hidden.has(this.hideKey(zone)); }
+  hide(zone) {
+    const s = this.stage, key = this.hideKey(zone);
+    if (this.isHidden(zone)) { s.hidden.delete(zone); s.hide(key, false); this.panel.render(true); this.press(); return; }
+    s.hide(key); this.clear(); toast(key === zone ? `${zoneName(zone)} hidden` : 'Part hidden', { label: 'Undo', run: () => { s.hide(key, false); this.press(); } });
+  }
   layer(id, fly = true) { this.stage.setLayer(id, fly); this.press(); }
   press() {
     const s = this.stage;
@@ -76,6 +84,7 @@ class App {
     set('t-ghost', s.ghost, s.layer !== 'body'); set('t-shield', s.shields, s.layer !== 'body' && s.layer !== 'interior'); set('t-wheels', s.wheelsOff, s.layer !== 'interior'); set('t-status', s.showStatus);
     $('views').replaceChildren(...(s.layer === 'wheels' ? Object.entries({ fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right' }).map(([k, l]) => h('button', { type: 'button', onclick: () => s.fly(CORNERS[k]) }, l))
       : Object.keys(VIEWS).map(k => h('button', { type: 'button', onclick: () => s.fly(VIEWS[k]) }, k[0].toUpperCase() + k.slice(1)))));
+    $('t-hidden').hidden = !s.hidden.size; $('t-hidden').textContent = `Hidden parts (${s.hidden.size})`; $('t-hidden').setAttribute('aria-pressed', String(s.showHidden)); $('t-marks').setAttribute('aria-pressed', String(s.marks));
     $('isolate')?.setAttribute('aria-pressed', String(s.isolate));
   }
 
@@ -104,7 +113,7 @@ class App {
     const s = this.stage;
     $('layers').append(...LAYERS.map(l => h('button', { type: 'button', data: { layer: l.id }, onclick: () => { if (s.selected) this.clear(); this.layer(l.id); } }, l.label)));
     const toggle = (id, key) => $(id).addEventListener('click', () => { s[key] = !s[key]; s.apply(); this.press(); });
-    toggle('t-ghost', 'ghost'); toggle('t-shield', 'shields'); toggle('t-wheels', 'wheelsOff'); toggle('t-status', 'showStatus'); this.press();
+    toggle('t-ghost', 'ghost'); toggle('t-shield', 'shields'); toggle('t-wheels', 'wheelsOff'); toggle('t-status', 'showStatus'); toggle('t-hidden', 'showHidden'); $('t-marks').addEventListener('click', () => { this.skin.set({ marks: !s.marks }); this.press(); }); this.press();
     s.addEventListener('pick', e => { const p = e.detail; if (p?.zone && ZONES[p.zone]) this.select(p.zone, { node: p.node }); else if (s.selected) this.clear(); });
     s.addEventListener('callout', e => { this.panel.open.add(e.detail.id); this.panel.show({ name: 'zone', zone: s.selected }); this.reveal(e.detail.node); this.sheet('half'); });
     s.addEventListener('pin', e => this.pinForm(e.detail)); s.addEventListener('pinpick', e => this.openPin(e.detail));

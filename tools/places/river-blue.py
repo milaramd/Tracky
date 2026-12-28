@@ -23,17 +23,20 @@ main, block, side, rome, conc = (photo(n, n, .95, .25) for n in ('main', 'block'
 pw('main', (-2.5, 27), (10, 25), Z, 5.2, main); pw('block', (-4.9, 26.6), (-2.5, 27), Z, 5.2, block); pw('side', (-6.2, 28.8), (-4.9, 26.6), Z, 5.2, side)
 band('cop', [(-6.3, 28.9), (-4.95, 26.5), (-2.5, 26.9), (10, 24.9), (22, 24)], [(0, 5.12), (-.08, 5.12), (-.08, 5.32), (.6, 5.32)], cop, 10, smooth=False)
 pw('upper', (-28, 37), (-6, 31), 2, 5.2, photo('upper', 'upper', .92, .2)); wall('ledge', (-28, 37), (-6, 31), -.1, 2.02, plain('dark', (.02, .02, .02))); band('cop2', [(-60, 46), (-28, 36.9), (-6, 30.9)], [(0, 5.12), (-.1, 5.12), (-.1, 5.3), (.6, 5.3)], cop, 10, smooth=False); pw('upper2', (-60, 46), (-28, 37), Z, 5.2, conc, .3, .75)
-LO = [(-16.2, 20.2), (-6, 28.4)]; pw('rome', *LO, Z, 2.2, rome); band('cop3', [(-21.9, 20.6), (-16.2, 20.1), (-6, 28.3)], [(0, 2.16), (-.05, 2.16), (-.05, 2.3), (.45, 2.3)], cop, 10, smooth=False); mesh('fill', [(-16.2, 20.2, 2.2), (-6, 28.4, 2.2), (-6, 31, 2.1), (-28, 37, 2.1), (-60, 46, 2.1), (-60, 25, 2.2), (-22, 20.7, 2.2)], [(0, 1, 2, 3, 4, 5, 6)], plain('soil', (.05, .045, .035), .95, var=.4, scale=1.5))
-pw('nuest', (-21.8, 20.7), (-16.2, 20.2), Z, 2.2, photo('nuest', 'nuest', .92, .2)); far = curve([(-150, 60), (-100, 38), (-60, 26), (-40, 22), (-21.8, 20.7)], 4); P.append((band('left', far, [(0, Z), (0, 2.2)], conc, 100), True)); band('left', far, [(0, 2.16), (-.05, 2.16), (-.05, 2.3), (.45, 2.3)], cop, 10, smooth=False)
-for (a, b), n, k in zip([((-34.2, 21.45), (-30, 21.2)), ((-29.3, 21.15), (-25.5, 20.9)), ((-45, 22.9), (-39.5, 21.95))], ('n_ma', 'n_tk', 'n_al'), (3.2, 3.4, 3.)): wall('g', (a[0], a[1] - .04), (b[0], b[1] - .04), Z, 2.14, photo(n + 'd', n, k, 0, (.66, .95, 1.5)))
+LO = [(-16.8, 23.4), (-6, 28.4)]; pw('rome', *LO, Z, 2.2, rome); band('cop3', [(-22.5, 22.9), (-16.8, 23.3), (-6, 28.3)], [(0, 2.16), (-.05, 2.16), (-.05, 2.3), (.45, 2.3)], cop, 10, smooth=False); mesh('fill', [(-16.8, 23.4, 2.2), (-6, 28.4, 2.2), (-6, 31, 2.1), (-28, 37, 2.1), (-60, 46, 2.1), (-60, 29, 2.2), (-22.4, 23, 2.2)], [(0, 1, 2, 3, 4, 5, 6)], plain('soil', (.05, .045, .035), .95, var=.4, scale=1.5))
+pw('nuest', (-22.4, 23), (-16.8, 23.4), Z, 2.2, photo('nuest', 'nuest', .92, .2)); far = curve([(-150, 60), (-100, 38), (-60, 29), (-40, 24.6), (-22.4, 23)], 4); P.append((band('left', far, [(0, Z), (0, 2.2)], conc, 100), True)); band('left', far, [(0, 2.16), (-.05, 2.16), (-.05, 2.3), (.45, 2.3)], cop, 10, smooth=False)
+for x0, x1, n, k in ((-30, -25.8, 'n_ma', 3.2), (-35.6, -31.8, 'n_tk', 3.4), (-45, -39.5, 'n_al', 3.)): yy = lambda x: np.interp(x, far[:, 0], far[:, 1]) - .06; wall('g', (x0, yy(x0)), (x1, yy(x1)), Z, 2.14, photo(n + 'd', n, k, 0, (.66, .95, 1.5)))
 # right bank: stairs, sloped lining with dead grass, bushes (photo)
-B = curve([(6.2, 22.5), (9, 20.6), (14, 17), (20.5, 11), (24, 3), (24.6, -5), (21.5, -12), (14, -15.2), (4, -16.3), (-6, -16.6)], .8)[::-1]      # walking left to right seen from the car = away on its left hand
+B = curve([(6.2, 22.5), (9, 20.6), (14, 17), (20.5, 11), (24, 3), (24.6, -5), (21.5, -12), (14, -15.2), (4, -16.3), (-4, -16.7), (-7.4, -17.3)], .8)[::-1]      # walking left to right seen from the car = away on its left hand
 B = B[::-1]; bank = photo('bank', 'bank', .6, .6); bush = photo('bush', 'bush', .95, 1.2, alpha=True); bush2 = photo('bush2', 'bush', .7, .8, alpha=True)
 SL = [(0, Z), (1.4, .75), (3.2, 1.75), (5.2, 2.7), (7.5, 3.1), (16, 3.6)]; P.append((band('bank', B, SL, bank, 95, .02, v=[0, .27, .6, .97, .99, .995]), True))
-def hedge(line, off, z, h, mat, u, ul=70): L = band('hedge', line, [(off, z), (off + .6, z + h)], mat, ul, u); return L
+def hedge(line, off, z, h, mat, u, ul=70, amp=.45):
+    L = band('hedge', line, [(off, z), (off + .6, z + h)], mat, ul, u); n = len(line); f = fbm(np.linspace(0, n / 5, n)[None].astype(np.float32), np.full((1, n), off, np.float32), 9, 4)[0]
+    for i in range(n): L.data.vertices[2 * i + 1].co.z += h * amp * 4 * (f[i] - .5)
+    return L
 P.append((hedge(B, 5.6, 2.1, 4.6, bush, .1), True)); hedge(B, 8.5, 2.6, 5.4, bush2, .45, 80)
 S0, S1 = np.array([6., 22.3, 0]), np.array([12.6, 28.6, 5.2]); d = S1 - S0
-for off in ((-.35, .25), (.75, -.65)): o = np.array([*off, 0]); railing([(S0 + o)[:2], (S1 + o)[:2]], .15, rail, 1.05, .16, .016, 5.3)
+for off in ((-.35, .25), (.75, -.65)): o = np.array([*off, 0]); railing([(S0 + o)[:2], (S1 + o)[:2]], .15, rail, 1.05, .2, .028, 5.3)
 stp = plain('steps', (.12, .13, .15), .9, var=.3, scale=3)
 for i in range(26): c = S0 + d * (i + .5) / 26; box('st', c + [.2, -.2, -.08], (1.5, .36, .22), stp, math.atan2(d[1], d[0]) - math.pi / 2)
 mesh('stbank', [(6, 22.3, 0), (12.6, 28.6, 5.1), (24, 24, 3.6), (9, 20.6, 0)], [(0, 1, 2), (0, 2, 3)], plain('stb', (.03, .03, .028), .95, var=.5, scale=2))
@@ -44,7 +47,7 @@ for ln_, z in (([(-6, 29.6), (-2.5, 28), (14, 25.6)], 5.0), ([(-60, 47.5), (-28,
 reeds([(-12 + i * 1.1, 27.5 - i * .1 + rng.uniform(0, 3), 2.1) for i in range(6)] + [(-16.5, 30, 2.1), (-17.2, 30.5, 2.1), (-22, 26, 2.1), (-30, 27, 2.1)], dry, (1.2, 2.6), 60, spread=.6)
 # far side: sheds, blank container stacks, trees, palms
 shed = plain('shed', (.3, .32, .36), .7, var=.15, scale=.3, ribs=.5); roof = plain('roof', (.16, .17, .2), .6, var=.2, scale=.4); white = plain('white', (.52, .55, .6), .6, var=.12, scale=.4, ribs=.45); cont = [white, plain('c1', (.05, .08, .17), .6, var=.2, ribs=.45), plain('c2', (.25, .1, .07), .6, var=.2, ribs=.45), plain('c3', (.2, .23, .25), .6, var=.2, ribs=.45), plain('c4', (.3, .2, .1), .6, var=.2, ribs=.45)]
-def hall(x, y, L, W_, h, rot=0): box('hall', (x, y, 2 + h / 2), (L, W_, h), shed, rot); o = mesh('roof', [(-L / 2 - .4, -W_ / 2 - .5, 0), (L / 2 + .4, -W_ / 2 - .5, 0), (L / 2 + .4, 0, W_ * .13), (-L / 2 - .4, 0, W_ * .13), (L / 2 + .4, W_ / 2 + .5, 0), (-L / 2 - .4, W_ / 2 + .5, 0)], [(0, 1, 2, 3), (3, 2, 4, 5)], roof); o.location = (x, y, 2 + h); o.rotation_euler.z = rot
+def hall(x, y, L, W_, h, rot=0, zb=4.6): box('hall', (x, y, zb + h / 2), (L, W_, h), shed, rot); o = mesh('roof', [(-L / 2 - .4, -W_ / 2 - .5, 0), (L / 2 + .4, -W_ / 2 - .5, 0), (L / 2 + .4, 0, W_ * .13), (-L / 2 - .4, 0, W_ * .13), (L / 2 + .4, W_ / 2 + .5, 0), (-L / 2 - .4, W_ / 2 + .5, 0)], [(0, 1, 2, 3), (3, 2, 4, 5)], roof); o.location = (x, y, zb + h); o.rotation_euler.z = rot
 def stack(x, y, nx, nz, rot=0, z0=2, seed=0):
     g = np.random.default_rng(seed); c, s_ = math.cos(rot), math.sin(rot)
     for i in range(nx):
@@ -54,14 +57,14 @@ lf = plain('leaf', (.32, .2, .05), .8, emit=.05, ecol=(.8, .5, .12)); lg = plain
 for i, (x, y, h) in enumerate([(-13, 38, 9), (-17.5, 41, 11), (-10, 42, 7.5), (-40, 50, 9), (-52, 40, 8), (30, 24, 8)]): tree((x, y, 4.2), h, bark, i + 3, depth=8)
 tree((-7.5, 36, 4.5), 5, bark, 31, lf, depth=6, leaves=.8); tree((-9.6, 35.5, 4.5), 4.2, bark, 32, lf, depth=6, leaves=.7)
 for i, (x, y, h) in enumerate([(-1.5, 47, 3.4), (1.5, 50, 2.6), (5, 48, 2.2), (16, 40, 4), (19, 43, 3), (-48, 60, 6), (-70, 48, 7)]): palm((x, y, 3), h, bark, dk, i)
-for i in range(26): shrub((-24 - i * 4.6 + rng.normal(0, 1), 23.5 + i * i * .045 + rng.uniform(0, 3), 1.9), rng.uniform(.9, 2.3), dk, i, 1800)
+for i in range(26): shrub((-24 - i * 4.6 + rng.normal(0, 1), 25.5 + i * i * .045 + rng.uniform(0, 3), 1.9), rng.uniform(.9, 2.3), dk, i, 1800)
 # bank behind the car: river wall with the pieces of the night photo, street, lamps, halls
 wl = [(-6, -16.6), (-40, -17.4)]; P.append((mesh('back', [(*wl[0], Z), (*wl[1], Z), (*wl[1], 3.4), (*wl[0], 3.4)], [(0, 1, 2, 3)], conc, [(.1, 0), (.42, 0), (.42, 1), (.1, 1)]), True)); bl = curve([(-40, -17.4), (-60, -19), (-100, -30), (-160, -60)], 4); P.append((band('back2', bl, [(0, Z), (0, 3.4)], conc, 100, .42), True))
 band('cop4', [(-5.8, -16.5), (-40, -17.3), (-60, -18.9), (-100, -29.9)], [(-.02, 3.3), (-.1, 3.3), (-.1, 3.5), (.6, 3.5)], cop, 10, smooth=False)
 dx = -(17.4 - 16.6) / 34
 for x0, w, n, k in ((-9.6, 3.9, 'n_tk', 3.3), (-15.6, 4.1, 'n_ma', 3.2), (-21.8, 4.5, 'n_al', 2.7), (-31, 8, 'n_low', 3.2)): y = lambda x: -16.6 + (x + 6) * -dx * -1 + .05; wall('g', (x0, -16.6 + (x0 + 6) * .0235 + .05), (x0 - w, -16.6 + (x0 - w + 6) * .0235 + .05), Z, 3.3, photo(n + 'b', n, k, .8, (.66, .95, 1.5)))
 for x in (-7.2, -13.6, -19.9, -26.6, -30.2): o = box('pier', (x, -16.6 + (x + 6) * .0235 + .22, 1.7), (1.3, .7, 3.5), plain('pierm', (.24, .25, .27), .9, var=.35, scale=1.2)); P.append((o, True))
-P.append((mesh('deck', [(-6, -16.6, 3.42), (-160, -60, 3.42), (-160, -160, 3.6), (40, -160, 3.6), (30, -30, 3.6)], [(0, 1, 2, 3, 4)], plain('deck', (.1, .1, .085), .95, var=.4, scale=.6)), False))
+P.append((mesh('deck', [(-6, -16.7, 3.42), (-40, -17.5, 3.42), (-160, -60, 3.42), (-160, -160, 3.6), (40, -160, 3.6), (-6, -30, 3.6)], [(0, 1, 2, 3, 4, 5)], plain('deck', (.1, .1, .085), .95, var=.4, scale=.6)), False))
 railing([(-6, -17), (-40, -17.9), (-60, -19.6)], 3.45, rail, 1.1, .16, .014); L2 = curve([(-4, -21), (-40, -22), (-90, -32), (-150, -60)], 1); hedge(L2[::-1][::-1], 1.2, 3.2, 3.2, bush, .3); hedge(L2, 5, 3.2, 4.6, bush2, .7)
 hall(-30, -52, 46, 18, 8, .06); hall(28, -58, 40, 18, 7, -.1); stack(-76, -44, 3, 4, .2, 3.4, 9); stack(-6, -46, 2, 3, 0, 3.4, 11)
 for i, (x, y, h) in enumerate([(-12, -24, 8), (3, -27, 9), (-36, -25, 9), (-50, -27, 7), (18, -25, 8)]): tree((x, y, 3.3), h, bark, i + 13, depth=8)
@@ -73,6 +76,8 @@ for f in FL:
 LP = [lamp((-3.5, -19, 3.4), 6.2, rail, glow('sodium', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 700, .16), lamp((-28, -19.6, 3.4), 6.2, rail, glow('sodium2', (1, .55, .2), 60), (0, 1.4), (1, .58, .24), 700, .16)]
 farl = glow('farl', (1, .75, .45), 30); farw = glow('farw', (.9, .95, 1), 26); g = np.random.default_rng(3)
 for i in range(46): a = math.radians(g.uniform(150, 215)); r = g.uniform(150, 260); bpy.ops.mesh.primitive_ico_sphere_add(radius=g.uniform(.12, .3), location=(r * math.cos(a), r * math.sin(a), g.uniform(3, 11)), subdivisions=1); bpy.context.object.data.materials.append(farl if g.random() < .7 else farw)
+sil = glow('sil', lin([50, 58, 86]), 1)
+for i in range(60): a = math.radians(145 + i * 1.3 + g.normal(0, .5)); r = 265 + g.normal(0, 12); h = g.choice([5, 7, 9, 13, 18], p=[.3, .3, .2, .13, .07]) + g.uniform(0, 2); box('sil', (r * math.cos(a), r * math.sin(a), h / 2), (g.uniform(8, 26), g.uniform(8, 26), h), sil, a)
 # road bridge far downriver
 br = plain('bridge', (.13, .14, .17), .8)
 for i in range(9): box('pile', (-175, -75 + i * 22, 3), (2.4, 2.4, 7), br)

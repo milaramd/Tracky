@@ -35,7 +35,7 @@ export class Stage extends EventTarget {
   constructor(canvas, labels) {
     super();
     this.canvas = canvas; this.labels = labels;
-    this.inset = { right: 0, bottom: 0 }; this.behind = false;
+    this.inset = { right: 0, bottom: 0 }; this.hidden = new Set(); this.showHidden = false; this.marks = true; this.behind = false;
     this.layer = 'body'; this.ghost = false; this.shields = false; this.wheelsOff = false; this.showStatus = true;
     this.isolate = false; this.selected = null; this.hovered = null; this.pinMode = false;
     this.meshes = []; this.zoneMeshes = new Map(); this.pins = new Map(); this.markers = []; this.status = new Map(); this.callouts = [];
@@ -108,8 +108,8 @@ export class Stage extends EventTarget {
   /** From below, the ground would be in the way: there the car always hangs in the studio. */
   settle() {
     const p = this.place && this.cam.position.y > .04 && this.layer !== 'under' ? this.place : null; if (this.where === (p ?? 'studio')) return;
-    this.where = p ?? 'studio'; if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
-    this.scene.environment = (p?.env ?? this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p ? 0 : 1.1; this.lamps.low.intensity = p ? .25 : 2.2;
+    this.where = p ?? 'studio'; const work = p && this.layer !== 'body';   // under the bonnet and in the cabin: the place stays, but with a work light if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
+    this.scene.environment = ((!work && p?.env) || this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p && !work ? 0 : 1.1; this.lamps.low.intensity = p ? .25 : 2.2;
     if (this.shadow) this.shadow.visible = !p && this.layer !== 'under';
   }
 
@@ -117,6 +117,7 @@ export class Stage extends EventTarget {
   visibility(m) {
     const { zone, detail } = m.userData, L = this.layer, body = BODY_ZONES.has(zone), roofish = ROOFISH.has(zone);
     const mine = this.selected && (zone === this.selected || m.userData.node === this.selectedNode);
+    if (!this.showHidden && (this.hidden.has(zone) || this.hidden.has(m.userData.node))) return 'hidden';
     if (this.isolate && this.selected) return zone === this.selected ? 'solid' : 'ghost';
     if (mine) return 'solid';
     if (zone === 'underbody-shield' && !this.shields && L !== 'body') return 'hidden';
@@ -149,7 +150,7 @@ export class Stage extends EventTarget {
       else m.material = base;
     }
     for (const s of this.markers) s.visible = (this.layer === 'interior' || s.userData.zone === this.selected) && !(this.isolate && s.userData.zone !== this.selected);
-    for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
+    for (const p of this.pins.values()) { const z = p.userData.pin.zone; p.visible = this.marks && p.userData.pin.status !== 'fixed' && !(this.isolate && z !== this.selected) && !!this.zoneMeshes.get(z)?.some(m => m.visible && m.userData.pick); }
     this.where = null; this.settle();
     this.placeCallouts(); this.draw();
   }
@@ -293,6 +294,8 @@ export class Stage extends EventTarget {
   }
   flyToPin(pin) { const p = new T.Vector3(...pin.pos), n = new T.Vector3(...pin.normal); this.fly([p.clone().addScaledVector(n, 1.3).add(new T.Vector3(.12, .12, .12)).toArray(), pin.pos]); }
   /** Back to the opening view, the one a place was composed for. */
+  /** Hides one part or a whole section, or shows it again. */
+  hide(key, on = true) { this.hidden[on ? 'add' : 'delete'](key); if (on) this.showHidden = false; this.apply(); }
   home(fly) { const v = this.where?.info?.view ?? this.place?.info.view, c = v ? [v.pos, v.target] : CAM.body; if (fly) this.fly(c); else { this.jump(c); this.draw(); } }
   jump([p, t]) { this.cam.position.set(...p); this.ctl.target.set(...t); this.fit(); this.ctl.update(); }
   fit() {   // presets assume a wide stage: step back on a narrow one

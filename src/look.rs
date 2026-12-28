@@ -28,6 +28,13 @@ pub struct Look {
     /// Transparency of the glass in percent.
     clear: u8,
     mode: Mode,
+    /// Damage marks on the model.
+    #[serde(default = "yes")]
+    marks: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 impl Validate for Look {

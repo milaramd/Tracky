@@ -34,6 +34,7 @@ export class Panel {
       h('div', { class: 'actions' },
         h('button', { type: 'button', onclick: () => this.app.focus(zone) }, icon('target'), 'Go to'),
         h('button', { type: 'button', id: 'isolate', 'aria-pressed': String(this.app.stage.isolate), onclick: () => this.app.isolate() }, icon('layers'), 'Isolate'),
+        h('button', { type: 'button', id: 'hide', onclick: () => this.app.hide(zone) }, this.app.isHidden(zone) ? 'Show' : 'Hide'),
         this.photoButton('zone', zone),
         h('button', { type: 'button', onclick: () => this.app.startPin() }, icon('pin'), 'Mark damage')),
       Zn?.related.length ? h('div', { class: 'chips' }, Zn.related.map(z => h('button', { type: 'button', onclick: () => this.app.select(z, { fly: true }) }, zoneName(z)))) : null,

@@ -3,7 +3,7 @@
 import { h, toast } from './ui.js';
 import * as api from './api.js';
 
-const DEFAULT = { place: 'garage', glass: true, clear: 60, mode: 'auto' }, root = document.documentElement;
+const DEFAULT = { place: 'garage', glass: true, clear: 60, mode: 'auto', marks: true }, root = document.documentElement;
 export class Look {
   constructor(stage) { this.stage = stage; this.now = { ...DEFAULT }; this.list = []; }
   async start(saved) {
@@ -12,7 +12,7 @@ export class Look {
     await this.go(this.now.place, true);
   }
   theme() {
-    const { glass, clear, mode } = this.now; root.toggleAttribute('data-glass', glass); root.style.setProperty('--solid', `${100 - clear}%`); root.style.colorScheme = mode === 'auto' ? '' : mode;
+    const { glass, clear, mode, marks } = this.now; this.stage.marks = marks; root.toggleAttribute('data-glass', glass); root.style.setProperty('--solid', `${100 - clear}%`); root.style.colorScheme = mode === 'auto' ? '' : mode;
     this.stage.behind = glass; this.stage.cache?.clear(); if (this.stage.ready) this.stage.apply(); this.stage.resize();
   }
   async go(id, first) {

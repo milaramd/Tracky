@@ -97,7 +97,7 @@ def slab(size=(8., 7.2), rad=2.5, wob=.55, seed=5, n=1024, ext=12.):
     x = (np.arange(n) + .5) / n * 2 * ext - ext; X, Y = np.meshgrid(x, x); qx, qy = np.abs(X) - size[0] + rad, np.abs(Y) - size[1] + rad; d = -(np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - rad)
     d = d + wob * 4 * (fbm(X * .22, Y * .22, seed, 7, .52) - .5); m = (d > 0).astype(np.uint8); c = max(cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len); c = cv2.approxPolyDP(c, 2.2, True)[:, 0]; im = bpy.data.images.new('sdf', n, n, alpha=False, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
     k = np.clip(d / 6 + .5, 0, 1).astype(np.float32); im.pixels.foreach_set(np.dstack([k, k, k, np.ones_like(k)]).ravel()); im.update(); im.pack(); return im, ext, [((p[0] + .5) / n * 2 * ext - ext, (p[1] + .5) / n * 2 * ext - ext) for p in c]
-def ground(sdf, ext, water_tint=(.012, .018, .028), conc=(.17, .17, .165), power=3., puddle=.35, ripple=.0015, rough_w=.0, wet=1., top=.97, mirror=(.97, .985, 1)):
+def ground(sdf, ext, water_tint=(.012, .018, .028), conc=(.21, .21, .2), power=3., puddle=.14, ripple=.0015, rough_w=.0, wet=1., top=.97, mirror=(.97, .985, 1)):
     """one plane: wet concrete slab in still water"""
     m, t, o = nodes('ground'); g = N(t, 'NewGeometry'); P = g.outputs['Position']; sx = N(t, 'SeparateXYZ'); ln(t, P, sx.inputs[0]); u, v = sx.outputs[0], sx.outputs[1]
     mp = N(t, 'Mapping'); mp.inputs['Scale'].default_value = (.5 / ext,) * 3; mp.inputs['Location'].default_value = (.5, .5, 0); ln(t, P, mp.inputs[0]); im = N(t, 'TexImage', _interpolation='Cubic', _extension='EXTEND'); im.image = sdf; ln(t, mp.outputs[0], im.inputs[0]); d = mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', im.outputs[0], .5), 6)
@@ -109,11 +109,11 @@ def ground(sdf, ext, water_tint=(.012, .018, .028), conc=(.17, .17, .165), power
     warp = N(t, 'VectorMath', _operation='ADD'); ln(t, P, warp.inputs[0]); wn = N(t, 'TexNoise', Scale=1.1, Detail=5); ln(t, P, wn.inputs[0]); ln(t, wn.outputs[1], warp.inputs[1]); vo = N(t, 'TexVoronoi', _feature='DISTANCE_TO_EDGE', Scale=.36); ln(t, warp.outputs[0], vo.inputs[0])
     crack = mth(t, 'MAXIMUM', ramp(t, vo.outputs[0], .0015, .006), ramp(t, mid, .46, .54)); line = mth(t, 'MINIMUM', j, crack)
     pud = mth(t, 'MULTIPLY', ramp(t, h, .02, -.03), wet); edge = ramp(t, d, .9, .05)        # standing water; the slab gets wetter towards its edge
-    damp = mth(t, 'MULTIPLY', mth(t, 'MAXIMUM', ramp(t, h, .30, .0), edge), wet)
+    damp = mth(t, 'MULTIPLY', mth(t, 'MAXIMUM', ramp(t, h, .24, .0), edge), wet)
     alb = mix(t, ramp(t, mid, .3, .7), tuple(np.array(conc) * .72), tuple(np.array(conc) * 1.18)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, grit, .52, .72), .55), alb, tuple(np.array(conc) * 1.7)); alb = mix(t, mth(t, 'MULTIPLY', ramp(t, vf, .55, .7), .6), alb, tuple(np.array(conc) * .35))
     alb = mix(t, mth(t, 'MULTIPLY', ramp(t, fine, .6, .75), .5), alb, tuple(np.array(conc) * np.array([.62, .55, .45]))); alb = mix(t, mth(t, 'MULTIPLY', damp, .5), alb, tuple(np.array(conc) * .2)); alb = mix(t, line, tuple(np.array(conc) * .12), alb)
     bh = mth(t, 'ADD', mth(t, 'MULTIPLY', grit, .5), mth(t, 'ADD', mth(t, 'MULTIPLY', vf, .3), mth(t, 'MULTIPLY', line, .8))); bp = N(t, 'Bump', Strength=.5, Distance=.006); ln(t, bh, bp.inputs['Height'])
-    b = N(t, 'BsdfPrincipled'); b.inputs['IOR'].default_value = 1.4; ln(t, alb, b.inputs['Base Color']); ln(t, ramp(t, damp, .0, 1., .65, .26), b.inputs['Roughness']); ln(t, bp.outputs[0], b.inputs['Normal'])
+    b = N(t, 'BsdfPrincipled'); b.inputs['IOR'].default_value = 1.4; ln(t, alb, b.inputs['Base Color']); ln(t, ramp(t, damp, .0, 1., .7, .34), b.inputs['Roughness']); ln(t, bp.outputs[0], b.inputs['Normal'])
     # water: dark body + mirror, mirror share rises towards grazing angles (a little stronger than physical, as in the long-exposure photos)
     lw = N(t, 'LayerWeight', Blend=.5); f = mth(t, 'ADD', .02, mth(t, 'MULTIPLY', mth(t, 'POWER', lw.outputs[1], power), top - .02)); rp = N(t, 'TexNoise', Scale=.9, Detail=3); st = N(t, 'Mapping'); st.inputs['Scale'].default_value = (1, 1.6, 1); ln(t, P, st.inputs[0]); ln(t, st.outputs[0], rp.inputs[0])
     bw = N(t, 'Bump', Strength=1., Distance=ripple); ln(t, rp.outputs[0], bw.inputs['Height']); gl = N(t, 'BsdfGlossy', Roughness=rough_w); ln(t, bw.outputs[0], gl.inputs['Normal']); gl.inputs[0].default_value = (*mirror, 1)
