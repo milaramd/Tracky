@@ -7,10 +7,16 @@ void main(){ vec4 w = modelMatrix * vec4(position, 1.); vPos = (sink * w).xyz; v
 // azimuth 0 = where the car points (+z), growing to the right of someone looking that way (-x)
 const LOOKUP = `vec2 panoUv(vec3 d){ d = normalize(d); return vec2(atan(-d.x, d.z) / 6.283185307 + .5, asin(clamp(d.y, -1., 1.)) / 3.141592654 + .5); }`;
 const FRAG = `varying vec3 vDir; varying vec3 vPos; uniform sampler2D pano; uniform sampler2D shade; uniform float shadow; uniform float dim; ${LOOKUP}
+uniform vec3 eye; uniform vec3 cam; uniform float far; uniform float below; uniform float sky;
+// where the ground was: the place mirrored at the horizon, softer and darker further down
+vec3 nothing(vec3 d){ float k = smoothstep(0., .35, -d.y); d.y = abs(d.y); return textureLod(pano, panoUv(d), 5.5 * k).rgb * (1. - .5 * k); }
 void main(){ vec2 uv = panoUv(vDir), g = vec2(fract(uv.x + .5) - .5, uv.y);   // two versions of u: the seam of one is smooth in the other
   vec2 dx = dFdx(uv), dy = dFdy(uv), gx = dFdx(g), gy = dFdy(g); if (abs(gx.x) + abs(gy.x) < abs(dx.x) + abs(dy.x)) { dx = gx; dy = gy; }
   vec3 c = textureGrad(pano, uv, dx, dy).rgb;
   if (vPos.y < .02) { vec2 s = vec2(vPos.x / 3.4 + .5, .5 - vPos.z / 6.8); if (all(greaterThan(s, vec2(0.))) && all(lessThan(s, vec2(1.)))) c *= 1. - shadow * texture(shade, s).r; }
+  if (below > 0. && vPos.y < (sky > 0. ? eye.y : .05)) {   // the same colour for ground and sky along one line of sight, so nothing jumps when the ground goes
+    if (below == 1. && sky == 0.) discard;
+    c = mix(c, nothing(normalize(vPos - cam) * far + cam - eye), below); }
   gl_FragColor = vec4(c * dim, 1.);
   #include <colorspace_fragment>
 }`;
@@ -36,12 +42,18 @@ export class Places {
     const [pano, gltf] = await Promise.all([this.tex.loadAsync(base + 'pano.webp'), this.load.loadAsync(base + 'place.glb')]);
     pano.colorSpace = T.SRGBColorSpace; pano.wrapS = T.RepeatWrapping; pano.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy()); pano.generateMipmaps = true; pano.minFilter = T.LinearMipmapLinearFilter;
     const mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: T.FrontSide, toneMapped: false,
-      uniforms: { pano: { value: pano }, shade: { value: shade }, eye: { value: new T.Vector3(...info.eye) }, sink: { value: new T.Matrix4() }, shadow: { value: info.shadow ?? .8 }, dim: { value: 1 } } });
+      uniforms: { pano: { value: pano }, shade: { value: shade }, eye: { value: new T.Vector3(...info.eye) }, sink: { value: new T.Matrix4() }, shadow: { value: info.shadow ?? .8 }, dim: { value: 1 }, cam: { value: new T.Vector3() }, far: { value: info.far ?? 45 }, below: { value: 0 }, sky: { value: 0 } } });
     const group = new T.Group(); group.name = 'place'; gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(o => { if (!o.isMesh) return; const m = new T.Mesh(o.geometry, mat); m.applyMatrix4(o.matrixWorld); m.raycast = () => {}; m.renderOrder = -1; group.add(m); });
-    const sky = new T.Mesh(new T.SphereGeometry(info.far ?? 45, 48, 32), mat.clone()); sky.material.side = T.BackSide; sky.material.uniforms.pano.value = pano; sky.material.depthWrite = false; sky.position.set(...info.eye); sky.renderOrder = -2; sky.raycast = () => {}; group.add(sky);
+    const sky = new T.Mesh(new T.SphereGeometry(info.far ?? 45, 48, 32), mat.clone()); sky.material.side = T.BackSide; sky.material.uniforms.pano.value = pano; sky.material.uniforms.sky.value = 1; sky.material.depthWrite = false; sky.position.set(...info.eye); sky.renderOrder = -2; sky.raycast = () => {}; group.add(sky);
     const sun = new T.DirectionalLight(new T.Color(...(info.sun?.color ?? [1, 1, 1])), info.sun?.intensity ?? 0); sun.position.set(...(info.sun?.dir ?? [0, 1, 0])).multiplyScalar(10);
-    return { info, group, mats: [mat, sky.material], pano, sun, env: this.light(info, pano) };
+    return { info, eye: new T.Vector3(...info.eye), group, mats: [mat, sky.material], pano, sun, env: this.light(info, pano) };
+  }
+  /** c: the camera, seen from the ground. Below it only the ground goes; the point of projection follows the camera down, so that no gap opens under the walls. */
+  look({ eye, mats }, c) {
+    const below = 1 - T.MathUtils.smoothstep(c.y, .01, .1);
+    for (const { uniforms: u } of mats) { u.cam.value.copy(c); u.eye.value.lerpVectors(eye, c, T.MathUtils.smoothstep(-c.y, 0, .5)); u.below.value = below; }
+    return below;
   }
   light(info, pano) {
     const L = info.lights ?? [], v4 = f => ({ value: Array.from({ length: 12 }, (_, i) => L[i] ? f(L[i]) : new T.Vector4()) });

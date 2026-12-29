@@ -83,15 +83,21 @@ class App {
     const s = this.stage;
     document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === s.layer)));
     const set = (id, on, show = true) => { const b = $(id); b.hidden = !show; b.setAttribute('aria-pressed', String(on)); };
-    set('t-ghost', s.ghost, s.layer !== 'body'); set('t-shield', s.shields, s.layer !== 'body' && s.layer !== 'interior'); set('t-wheels', s.wheelsOff, s.layer !== 'interior'); set('t-status', s.showStatus);
-    $('views').replaceChildren(...(s.layer === 'wheels' ? Object.entries({ fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right' }).map(([k, l]) => h('button', { type: 'button', onclick: () => s.fly(CORNERS[k]) }, l))
+    set('t-ghost', s.ghost); set('t-wire', s.wire, s.ghost); set('t-panels', s.toggling); set('t-shield', s.shields, s.layer !== 'body' && s.layer !== 'interior'); set('t-wheels', s.wheelsOff, s.layer !== 'interior'); set('t-status', s.showStatus);
+    $('viewlist').replaceChildren(...(s.layer === 'wheels' ? Object.entries({ fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right' }).map(([k, l]) => h('button', { type: 'button', onclick: () => s.fly(CORNERS[k]) }, l))
       : Object.keys(VIEWS).map(k => h('button', { type: 'button', onclick: () => s.fly(VIEWS[k]) }, k[0].toUpperCase() + k.slice(1)))));
-    $('t-hidden').hidden = !s.hidden.size; $('t-hidden').textContent = `Hidden parts (${s.hidden.size})`; $('t-hidden').setAttribute('aria-pressed', String(s.showHidden)); $('t-marks').setAttribute('aria-pressed', String(s.showMarks));
+    $('t-hidden').hidden = !s.hidden.size; $('t-all').hidden = !s.hidden.size; $('t-hidden').textContent = `Hidden parts (${s.offCount})`; $('t-hidden').setAttribute('aria-pressed', String(s.showHidden)); $('t-marks').setAttribute('aria-pressed', String(s.showMarks));
     $('isolate')?.setAttribute('aria-pressed', String(s.isolate));
   }
 
+  /** Panel toggle: a tap takes a panel off or puts it back, nothing opens. */
+  panels(on) {
+    const s = this.stage; if (on && s.selected) this.clear(); s.toggling = on; s.hover(null); s.apply(); this.press(); $('tip').hidden = true;
+    if (on) { this.sheet('peek'); toast('Tap a panel to hide it. Tap its outline to show it again.'); }
+  }
+
   // damage marking
-  startPin() { this.stage.pinMode = true; $('pinbar').hidden = false; document.body.classList.add('pinning'); this.sheet('peek'); }
+  startPin() { if (this.stage.toggling) this.panels(false); this.stage.pinMode = true; $('pinbar').hidden = false; document.body.classList.add('pinning'); this.sheet('peek'); }
   stopPin() { this.stage.pinMode = false; $('pinbar').hidden = true; document.body.classList.remove('pinning'); }
   pinForm(hit) {
     this.stopPin(); const zone = ZONES[hit.zone] ? hit.zone : 'floor';
@@ -115,16 +121,20 @@ class App {
     const s = this.stage;
     $('layers').append(...LAYERS.map(l => h('button', { type: 'button', data: { layer: l.id }, onclick: () => { if (s.selected) this.clear(); this.layer(l.id); } }, l.label)));
     const toggle = (id, key) => $(id).addEventListener('click', () => { s[key] = !s[key]; s.apply(); this.press(); });
-    toggle('t-ghost', 'ghost'); toggle('t-shield', 'shields'); toggle('t-wheels', 'wheelsOff'); toggle('t-status', 'showStatus'); toggle('t-hidden', 'showHidden'); $('t-marks').addEventListener('click', () => { this.skin.set({ marks: !s.showMarks }); this.press(); }); this.press();
-    s.addEventListener('pick', e => { const p = e.detail; if (p?.zone && ZONES[p.zone]) this.select(p.zone, { node: p.node }); else if (s.selected) this.clear(); });
+    $('t-ghost').addEventListener('click', () => { s.wire = false; });
+    $('t-panels').addEventListener('click', () => this.panels(!s.toggling)); $('t-all').addEventListener('click', () => { s.hidden.clear(); s.apply(); this.press(); if (this.panel.view.name === 'zone') this.panel.render(true); });
+    toggle('t-ghost', 'ghost'); toggle('t-wire', 'wire'); toggle('t-shield', 'shields'); toggle('t-wheels', 'wheelsOff'); toggle('t-status', 'showStatus'); toggle('t-hidden', 'showHidden'); $('t-marks').addEventListener('click', () => { this.skin.set({ marks: !s.showMarks }); this.press(); }); this.press();
+    s.addEventListener('pick', e => { const p = e.detail; if (s.toggling) { if (p) { s.flip(p); this.press(); $('tip').hidden = true; } } else if (p?.zone && ZONES[p.zone]) this.select(p.zone, { node: p.node }); else if (s.selected) this.clear(); });
     s.addEventListener('callout', e => { this.panel.open.add(e.detail.id); this.panel.show({ name: 'zone', zone: s.selected }); this.reveal(e.detail.node); this.sheet('half'); });
     s.addEventListener('pin', e => this.pinForm(e.detail)); s.addEventListener('pinpick', e => this.openPin(e.detail));
-    const tip = $('tip'); s.addEventListener('hover', e => { const d = e.detail; tip.hidden = !d; if (d) { tip.textContent = d.pin ? d.pin.title || DAMAGE[d.pin.kind] : zoneName(d.zone); tip.style.transform = `translate(${d.x + 14}px,${d.y + 16}px)`; } });
+    const tip = $('tip'); s.addEventListener('hover', e => { const d = e.detail; tip.hidden = !d; if (d) { tip.textContent = s.toggling ? `${d.off ? 'Show' : 'Hide'} ${/^(wheel|tyre)$/.test(d.zone) ? 'this wheel' : zoneName(d.zone).toLowerCase()}` : d.pin ? d.pin.title || DAMAGE[d.pin.kind] : zoneName(d.zone); tip.style.transform = `translate(${d.x + 14}px,${d.y + 16}px)`; } });
     $('pincancel').addEventListener('click', () => this.stopPin());
     $('tabs').append(...[['work', 'Work list'], ['shopping', 'Shopping'], ['damage', 'Damage'], ['catalog', 'Catalogue'], ['car', 'Car']].map(([t, l]) => h('button', { type: 'button', data: { tab: t }, onclick: () => { this.panel.show({ name: t }); if (document.body.dataset.sheet === 'peek') this.sheet('half'); } }, l)));
+    const menu = $('views-open'), open = on => menu.setAttribute('aria-expanded', String(on)); menu.append(icon('chevron')); menu.addEventListener('click', () => open(menu.ariaExpanded !== 'true'));
+    $('views').addEventListener('keydown', e => { if (e.key === 'Escape' && menu.ariaExpanded === 'true') { e.stopPropagation(); open(false); menu.focus(); } });
     let timer; $('q').addEventListener('input', e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => { if (q.length > 1) { this.panel.show({ name: 'search', q }); this.sheet('half'); } else if (this.panel.view.name === 'search') this.closeSearch(); }, 140); });
     $('searchform').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); });
-    addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === '/') { e.preventDefault(); $('q').focus(); } else if (e.key === 'Escape') { if (s.pinMode) this.stopPin(); else if (s.selected) this.clear(); } else if (e.key === 'i' && s.selected) this.isolate(); });
+    addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === '/') { e.preventDefault(); $('q').focus(); } else if (e.key === 'Escape') { if (s.pinMode) this.stopPin(); else if (s.toggling) this.panels(false); else if (s.selected) this.clear(); } else if (e.key === 'i' && s.selected) this.isolate(); });
     this.bottom = new Sheet(s, $('side'), [$('grip'), $('tabs')]); $('grip').addEventListener('click', () => this.bottom.next()); s.home();
     this.tune = new Tune(this); $('t-tune').addEventListener('click', () => { if (s.layer !== 'body') this.layer('body'); this.panel.show({ name: 'tune' }); this.sheet('half'); });
     this.skin = new Look(s); $('t-look').addEventListener('click', () => { this.panel.show({ name: 'look' }); this.sheet('half'); });
