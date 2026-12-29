@@ -8,7 +8,7 @@ Endpoints
 GET  /healthz
 GET  /api/catalog            catalogue as is (ETag, gzip)
 GET  /api/state              {car:{}, parts:{part_id:State}, custom_parts:[], pins:[], photos:[], purchases:[], part_categories:{part_id:category} (parts that have a state), shopping_view:{}, counts:{}, version}
-PATCH /api/car               merge of arbitrary small JSON (name, vin7, km, plate, colour...)
+PATCH /api/car               merge of arbitrary small JSON (name, vin, vin7, built (a date, or old free text), km, plate, colour...)
 PUT  /api/parts/{*part_id}   partial State: {status, priority, note, oem_override, ref_checked, chosen_brand, chosen_ref}; returns State
      status in: none, ok, watch, todo, ordered, replaced. priority 0..3
      setting status=replaced does not create an event by itself
@@ -62,7 +62,7 @@ DELETE /api/account/google   disconnects it and ends all other sessions; 409 wit
 POST /api/logout, /api/logout-everywhere
 POST /api/links/open         {token} -> {name|null}; name = whose password the link sets
 POST /api/links/use          {token, name?, password}: creates the invited account or sets the password; logs in. Links work once
-GET  /api/account            {name, admin, has_password, google:true|false|null (not offered), cars:[{id,name}], car, max_cars, used, quota, model}
+GET  /api/account            {name, admin, since, has_password, google:true|false|null (not offered), cars:[{id, name, info:{model, body, built, type_code, engine, gearbox, steering, vin, vin7, plate, km}, todo, damage}] (parts to replace, open damage marks), car, max_cars, used, quota, model}
 PUT  /api/account/password   {current, new}: ends all other sessions, disconnects Google (so does a password link)
 POST /api/cars {name}, PATCH /api/cars/{id} {name}, DELETE /api/cars/{id}?confirm=<name>, POST /api/cars/{id}/open (this session only). At most 10
 GET/POST/DELETE /api/model   own 3D model of the open car. POST multipart: body, mech (GLB), links (models.json), catalog (catalog.json), only_body=1 (leave out the built-in mech.glb). All or nothing; returns {nodes, linked, dropped}. 400 says what is wrong. DELETE goes back to the built-in one

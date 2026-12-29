@@ -13,18 +13,22 @@ use std::{
 
 use anyhow::Context;
 use axum::{Json, Router, extract::State, http::StatusCode};
+use rusqlite::{Connection, OpenFlags};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::sync::{OnceCell, Semaphore};
 
 use super::{Shared, login::User, model, people::Confirmation, store};
 use crate::{
     app::{self, App},
-    assets,
+    assets, car,
     catalog::Catalog,
     config::EbayConfig,
     error::{ApiError, ApiResult},
-    input::{Body, Path, Query},
+    input::{Body, Object, Path, Query},
+    parts::PartStatus,
     photos,
+    pins::PinStatus,
     quota::{self, Quota},
     seed::Seed,
 };
@@ -36,10 +40,26 @@ const REQUESTS_AT_ONCE: usize = 16;
 const DECODES_AT_ONCE: usize = 2;
 /// In between, the size of what is written is added to the last measurement.
 const MEASURE_EVERY: Duration = Duration::from_secs(30);
+/// What the list of cars shows of each.
+const SHOWN: [&str; 11] = [
+    "model",
+    "body",
+    "built",
+    "type_code",
+    "engine",
+    "gearbox",
+    "steering",
+    "vin",
+    "vin7",
+    "plate",
+    "km",
+];
 
 pub struct Garages {
     dir: PathBuf,
     catalog: Arc<Catalog>,
+    /// The car that `catalog` describes.
+    described: Object,
     ebay: EbayConfig,
     /// Shared by everybody: decoding is what takes the memory.
     imaging: Arc<Semaphore>,
@@ -75,9 +95,47 @@ fn neutral_catalog(data_dir: &FsPath) -> anyhow::Result<Catalog> {
     let text = String::from_utf8(json)?.replace(", the month this car was built", "");
     let mut catalog: Value = serde_json::from_str(&text).context("invalid catalog.json")?;
     if let Some(car) = catalog.get_mut("car").and_then(Value::as_object_mut) {
-        car.retain(|key, _| !matches!(key.as_str(), "vin7" | "built" | "production" | "plate"));
+        car.retain(|key, _| {
+            !matches!(
+                key.as_str(),
+                "vin" | "vin7" | "built" | "production" | "plate"
+            )
+        });
     }
     Catalog::parse(serde_json::to_vec(&catalog)?).context("invalid catalog.json")
+}
+
+/// The part of a catalogue about the car itself.
+#[derive(Deserialize)]
+struct Described {
+    #[serde(default)]
+    car: Object,
+}
+
+/// What the owner recorded: about the car, parts to replace, open damage marks.
+fn recorded(db: &FsPath) -> anyhow::Result<(Object, u32, u32)> {
+    if !db.exists() {
+        // Nobody has opened this car yet.
+        return Ok(Default::default());
+    }
+    let conn = Connection::open_with_flags(
+        db,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )?;
+    conn.busy_timeout(Duration::from_secs(1))?;
+    Ok((
+        car::load(&conn)?,
+        conn.query_row(
+            "SELECT count(*) FROM part_states WHERE status = ?",
+            [PartStatus::Todo],
+            |row| row.get(0),
+        )?,
+        conn.query_row(
+            "SELECT count(*) FROM pins WHERE status = ?",
+            [PinStatus::Open],
+            |row| row.get(0),
+        )?,
+    ))
 }
 
 impl Garages {
@@ -95,8 +153,10 @@ impl Garages {
                 fs::remove_dir_all(entry.path())?;
             }
         }
+        let catalog = neutral_catalog(data_dir)?;
         Ok(Self {
-            catalog: Arc::new(neutral_catalog(data_dir)?),
+            described: serde_json::from_slice::<Described>(catalog.json())?.car,
+            catalog: Arc::new(catalog),
             dir,
             ebay,
             imaging: Arc::new(Semaphore::new(DECODES_AT_ONCE)),
@@ -159,6 +219,23 @@ impl Garages {
         };
         let app = Arc::new(app);
         Ok(app::router(app.clone()).merge(model::routes(app)))
+    }
+
+    /// For the list of cars, read from the files: an opened car stays in memory.
+    fn summary(&self, user: &str, car: &store::Car) -> Value {
+        let dir = self.car_dir(user, &car.id);
+        let own = fs::read(dir.join("catalog.json"))
+            .ok()
+            .and_then(|json| serde_json::from_slice::<Described>(&json).ok());
+        let mut info = own.map_or_else(|| self.described.clone(), |own| own.car);
+        // One broken car must not hide the others.
+        let (data, todo, damage) = recorded(&dir.join("e46.db")).unwrap_or_else(|err| {
+            tracing::error!("{}: {err:#}", dir.display());
+            Default::default()
+        });
+        info.extend(data);
+        info.retain(|key, _| SHOWN.contains(&key.as_str()));
+        json!({ "id": car.id, "name": car.name, "info": info, "todo": todo, "damage": damage })
     }
 
     /// The next request opens the car again, with whatever is in its folder by then.
@@ -266,21 +343,27 @@ impl Account {
 
 pub async fn account(State(server): State<Shared>, user: User) -> ApiResult<Json<Value>> {
     let id = user.id.clone();
-    let (cars, has_password, connected): (_, bool, bool) = server
+    let (cars, since, has_password, connected): (Vec<_>, String, bool, bool) = server
         .db
         .call(move |conn| {
-            let (has_password, connected) = conn.query_row(
-                "SELECT password IS NOT NULL, google IS NOT NULL FROM users WHERE id = ?",
+            let (since, has_password, connected) = conn.query_row(
+                "SELECT created_at, password IS NOT NULL, google IS NOT NULL FROM users WHERE id = ?",
                 [&id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )?;
-            Ok((store::cars(conn, &id)?, has_password, connected))
+            Ok((store::cars(conn, &id)?, since, has_password, connected))
         })
         .await?;
+    let (garages, id) = (server.garages.clone(), user.id.clone());
+    let cars: Vec<Value> = tokio::task::spawn_blocking(move || {
+        cars.iter().map(|car| garages.summary(&id, car)).collect()
+    })
+    .await?;
     let model = model::info(server.garages.car_dir(&user.id, &user.car.id)).await?;
     Ok(Json(json!({
         "name": user.name,
         "admin": user.admin,
+        "since": since,
         "has_password": has_password,
         // null: this server does not offer it.
         "google": server.settings.google.as_ref().map(|_| connected),
@@ -410,6 +493,7 @@ mod tests {
             .unwrap();
         let mut own: Value = serde_json::from_slice(&own).unwrap();
         own["car"]["vin7"] = "XY12345".into();
+        own["car"]["vin"] = "WBAAM11050XY12345".into();
         own["car"]["production"] = serde_json::json!({"total_no": 1});
         fs::write(dir.path().join("catalog.json"), own.to_string()).unwrap();
         let neutral = neutral_catalog(dir.path()).unwrap();
@@ -419,7 +503,7 @@ mod tests {
         }
         let neutral: Value = serde_json::from_str(text).unwrap();
         assert_eq!(neutral["car"]["type_code"], own["car"]["type_code"]);
-        for key in ["vin7", "built", "production"] {
+        for key in ["vin", "vin7", "built", "production"] {
             assert!(neutral["car"].get(key).is_none(), "{key}");
         }
         assert_eq!(
