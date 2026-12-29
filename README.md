@@ -31,7 +31,7 @@ E46_BIND=0.0.0.0:8046 E46_PASSWORD=something-long ./target/release/e46
 The Shopping tab holds everything bought or still to buy, with prices and links; its totals are the only place money is counted.
 Import CSV shows a preview first. **Only add** leaves everything that is there alone, **Update and add** also changes matching rows. `optional` (yes/no) is for nice-to-have things, rows with the same `choice` are alternatives and only the cheapest counts. `old_ref` finds a row whose number was corrected. Columns (any order, English or Spanish headers): `part, part_id, oem, side, kind, brand, ref, shop, link, qty, unit_price, status, date, priority, note, category, optional, choice`.
 `status` is `to_buy`, `bought` or `fitted`. Rows are matched to the car by `part_id` or by part number. Download CSV gives the same format, so a list can be edited in a spreadsheet and imported again.
-"Find prices" uses the eBay API with your own developer keys (Car > Price search).
+"Find prices" uses the eBay API with your own developer keys (Settings > Price search).
 
 
 ## Tuning and places
@@ -47,7 +47,7 @@ Import CSV shows a preview first. **Only add** leaves everything that is there a
 
 `android/` wraps the same server and page in an APK. It works offline: the server runs inside the app, on a port only the
 phone can reach, and the data stays in the app's own storage. Phone and server are separate copies: move data with
-Car > Download backup / Restore backup (a restore replaces everything).
+Settings > Download backup / Restore backup (a restore replaces everything).
 
 ```sh
 export ANDROID_HOME=~/Android/Sdk          # platform 36, build-tools 36.0.0, an NDK (r28 or newer)
@@ -98,7 +98,7 @@ only need a page reload.
 
 One program for several people. Each has an account, each account has one or more cars, and each car has its own database, photos,
 settings, 3D model and catalogue. In the app nobody sees the cars of others, not even the admin. A new car starts empty, as an E46 sedan.
-People log in with email and password, or with Google. The admin sends invitation links (Car > People); with `E46_SIGNUP=1` anybody can
+People log in with email and password, or with Google. The admin sends invitation links (Profile > People); with `E46_SIGNUP=1` anybody can
 create an account. There are no emails: whoever forgets the password asks the admin for a password link.
 
 The app speaks plain HTTP on port 8046 and needs a reverse proxy with HTTPS in front. The examples use `sofreg.it`; replace it if the
@@ -151,7 +151,7 @@ did not start. Delete `failed-image` to try the same image again.
 3. Put its id and secret into `E46_GOOGLE_ID` and `E46_GOOGLE_SECRET` (on sofreg.it: `/opt/stack/tracky/tracky.env`) and restart.
 
 An account with a password is not opened by a Google account with the same address, because nobody has checked who created it. Log in with
-the password first, then Car > Account > Connect Google.
+the password first, then Profile > Connect Google.
 
 ### With systemd
 
@@ -190,11 +190,11 @@ from `e46`, and set `E46_TRUSTED_PROXIES` to `172.30.46.1`, the address under wh
 
 ### Move the data from the phone
 
-1. Phone: Car > Download backup.
-2. Server: log in, Car > Restore backup, choose the zip. It replaces everything in the car that is open.
+1. Phone: Settings > Download backup.
+2. Server: log in, Settings > Restore backup, choose the zip. It replaces everything in the car that is open.
 
 Phone and server stay separate copies. The other direction works the same way. The number and build date of the car are
-not in a backup: enter them under Car > Details. eBay keys and an own 3D model are not in it either.
+not in a backup: enter them under Car > Edit details. eBay keys and an own 3D model are not in it either.
 
 ### Back up the server
 

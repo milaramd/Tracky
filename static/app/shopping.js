@@ -230,7 +230,7 @@ function offers(query, oem, pick) {
   } }, icon('link'), n));
   return h('div', { class: 'finder' }, h('div', { class: 'actions' }, h('button', { type: 'button', onclick: go }, icon('search'), 'Find prices'), links), list);
 }
-/** For the Car tab: the owner's eBay developer keys. */
+/** For the settings page: the owner's eBay developer keys. */
 export function priceSettings() {
   const box = h('section', {}, h('h2', {}, 'Price search'));
   const draw = on => {

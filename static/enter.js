@@ -7,7 +7,7 @@ const PAGES = {
   '/reset': { title: 'New password', button: 'Save password', fields: ['password', 'again'], url: '/api/links/use' },
 };
 const GOOGLE = {
-  taken: 'There is already an account with this email. Log in with its password, then connect Google under Car > Account.',
+  taken: 'There is already an account with this email. Log in with its password, then connect Google under Profile.',
   connected: 'Another Google account is connected to this account. Disconnect it first.',
   other: 'This Google account already belongs to another account here.',
   closed: 'There is no account for this Google account, and new ones are by invitation only.',
