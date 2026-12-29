@@ -8,12 +8,15 @@ const THEMES = { frost: 'Frosted', liquid: 'Liquid', dark: 'Dark', light: 'Light
 const DEFAULT = { place: 'garage', theme: 'liquid', clear: 60, clear_buttons: 60, mode: 'auto', marks: true }, root = document.documentElement;
 export class Look {
   constructor(stage) { this.stage = stage; this.now = { ...DEFAULT }; this.list = []; lenses(); }
-  async start(saved) {
+  /** The saved look, before the car is there. */
+  restore(saved) {
     if (saved && !saved.theme) {   // from before there were themes
       const { glass, ...old } = saved, light = old.mode === 'light' || old.mode === 'auto' && !matchMedia('(prefers-color-scheme: dark)').matches;
       saved = { ...old, theme: glass ? 'frost' : light ? 'light' : 'dark', clear_buttons: Math.min(old.clear, 66) };
     }
-    this.now = { ...DEFAULT, ...saved }; this.theme();
+    this.now = { ...DEFAULT, ...saved }; this.restored = true; this.theme();
+  }
+  async start() {
     this.list = await fetch('/places/index.json').then(r => r.ok ? r.json() : []).catch(() => []);
     await this.go(this.now.place, true);
   }
@@ -34,9 +37,10 @@ export class Look {
     } catch (e) { toast('This place could not be loaded'); console.error(e); } finally { if (ticket === this.ticket) document.body.classList.remove('placing'); }
   }
   /** the theme button */
-  cycle() { const all = Object.keys(THEMES), theme = all[(all.indexOf(this.now.theme) + 1) % all.length]; this.set({ theme }); toast(`Theme: ${THEMES[theme]}`); }
+  cycle() { if (!this.restored) return; const all = Object.keys(THEMES), theme = all[(all.indexOf(this.now.theme) + 1) % all.length]; this.set({ theme }); toast(`Theme: ${THEMES[theme]}`); }
   get icon() { return this.now.theme; }
   set(change) {
+    if (!this.restored) return;   // it would save the defaults over the saved look
     Object.assign(this.now, change); if ('place' in change) this.go(change.place); if (Object.keys(change).some(k => k !== 'place')) this.theme(); if (change.theme || change.mode) this.redraw?.();
     clearTimeout(this.timer); this.timer = setTimeout(() => api.saveLook(this.now).catch(e => toast(e.message)), 400);
   }

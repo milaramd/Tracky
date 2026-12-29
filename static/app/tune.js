@@ -23,7 +23,10 @@ export class Tune {
     if (this.wearing) { this.again = true; return; } this.wearing = true;
     this.wear().finally(() => { this.wearing = false; if (this.again) { this.again = false; this.set({}, false); } });
   }
-  keep() { clearTimeout(this.timer); this.timer = setTimeout(() => api.saveTune({ now: this.now, saved: this.saved }).catch(e => toast(e.message)), 500); }
+  keep() {
+    if (!this.kit) return;   // not loaded yet: it would save an empty list over the saved versions
+    clearTimeout(this.timer); this.timer = setTimeout(() => api.saveTune({ now: this.now, saved: this.saved }).catch(e => toast(e.message)), 500);
+  }
 
   /** A lip belongs to one bumper: the original one, or the one it names. */
   fits(k, parts = this.now.parts) { if (k.slot === 'exhaust') return parts.rear !== 'rear-m3'; return k.needs ? Object.values(parts).includes(k.needs) : k.slot !== 'lip' || !parts.front; }

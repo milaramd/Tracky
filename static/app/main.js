@@ -19,9 +19,9 @@ class App {
       const [, models] = await Promise.all([api.load(groupOf), fetch('/models/models.json').then(r => r.json())]);
       for (const [node, ids] of Object.entries(models.nodes)) for (const id of ids) this.nodeMap.set(id, [...(this.nodeMap.get(id) ?? []), node]);
       this.nodes = models.nodes;
-      this.panel.show({ name: 'work' }); this.settings.start(); this.sync(); api.onChange(() => this.sync());
+      this.skin.restore(store.state.look); this.panel.show({ name: 'work' }); this.settings.start(); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
-      await this.skin.start(store.state.look); this.settings.start(store.state.prefs); this.sync(true); $('loading').remove(); await this.tune.start(store.state.tune); this.press();
+      await this.skin.start(); this.settings.start(); this.sync(true); $('loading').remove(); await this.tune.start(store.state.tune); this.press();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
     this.route(); addEventListener('hashchange', () => this.route());
   }
@@ -130,8 +130,8 @@ class App {
     const tip = $('tip'); s.addEventListener('hover', e => { const d = e.detail; tip.hidden = !d; if (d) { tip.textContent = s.toggling ? `${d.off ? 'Show' : 'Hide'} ${/^(wheel|tyre)$/.test(d.zone) ? 'this wheel' : zoneName(d.zone).toLowerCase()}` : d.pin ? d.pin.title || DAMAGE[d.pin.kind] : zoneName(d.zone); tip.style.transform = `translate(${d.x + 14}px,${d.y + 16}px)`; } });
     $('pincancel').addEventListener('click', () => this.stopPin());
     $('tabs').append(...[['work', 'Work list'], ['shopping', 'Shopping'], ['damage', 'Damage'], ['catalog', 'Catalogue'], ['car', 'Car']].map(([t, l]) => h('button', { type: 'button', data: { tab: t }, onclick: () => { this.panel.show({ name: t }); if (document.body.dataset.sheet === 'peek') this.sheet('half'); } }, l)));
-    const menu = $('views-open'), open = on => menu.setAttribute('aria-expanded', String(on)); menu.append(icon('chevron')); menu.addEventListener('click', () => open(menu.ariaExpanded !== 'true'));
-    $('views').addEventListener('keydown', e => { if (e.key === 'Escape' && menu.ariaExpanded === 'true') { e.stopPropagation(); open(false); menu.focus(); } });
+    const menu = $('views-open'), open = on => menu.setAttribute('aria-expanded', String(on)); menu.append(icon('chevron')); menu.addEventListener('click', () => open(menu.getAttribute('aria-expanded') !== 'true'));
+    $('views').addEventListener('keydown', e => { if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { e.stopPropagation(); open(false); menu.focus(); } });
     let timer; $('q').addEventListener('input', e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => { if (q.length > 1) { this.panel.show({ name: 'search', q }); this.sheet('half'); } else if (this.panel.view.name === 'search') this.closeSearch(); }, 140); });
     $('searchform').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); });
     addEventListener('keydown', e => { if (e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === '/') { e.preventDefault(); $('q').focus(); } else if (e.key === 'Escape') { if (s.pinMode) this.stopPin(); else if (s.toggling) this.panels(false); else if (s.selected) this.clear(); } else if (e.key === 'i' && s.selected) this.isolate(); });

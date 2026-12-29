@@ -193,8 +193,8 @@ from `e46`, and set `E46_TRUSTED_PROXIES` to `172.30.46.1`, the address under wh
 1. Phone: Settings > Download backup.
 2. Server: log in, Settings > Restore backup, choose the zip. It replaces everything in the car that is open.
 
-Phone and server stay separate copies. The other direction works the same way. The number and build date of the car are
-not in a backup: enter them under Car > Edit details. eBay keys and an own 3D model are not in it either.
+Phone and server stay separate copies. The other direction works the same way. What you entered under Car > Edit details
+is in the backup; what the phone knows from its own catalogue, such as the build date, is not. eBay keys and an own 3D model are not in it either.
 
 ### Back up the server
 
