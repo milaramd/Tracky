@@ -38,7 +38,7 @@ export class Stage extends EventTarget {
     this.canvas = canvas; this.labels = labels;
     this.inset = { right: 0, bottom: 0 }; this.hidden = new Set(); this.showHidden = false; this.showMarks = true; this.behind = false;
     this.layer = 'body'; this.ghost = false; this.shields = false; this.wheelsOff = false; this.showStatus = true;
-    this.isolate = false; this.selected = null; this.hovered = null; this.pinMode = false;
+    this.calm = false; this.isolate = false; this.selected = null; this.hovered = null; this.pinMode = false;
     this.meshes = []; this.zoneMeshes = new Map(); this.pins = new Map(); this.markers = []; this.status = new Map(); this.callouts = [];
     this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = T.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05;
@@ -307,7 +307,7 @@ export class Stage extends EventTarget {
     if (this.cam.aspect > 1 && Math.abs(p[1]) > 5 && !p[0]) p = [.01, p[1], 0];   // straight above or below: lay the car along the wide side
     const to = new T.Vector3(...p), tt = new T.Vector3(...t);
     if (this.shape < 1.25 && to.distanceTo(tt) > 3) to.sub(tt).multiplyScalar(1.25 / this.shape).add(tt);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.cam.position.copy(to); this.ctl.target.copy(tt); this.ctl.update(); return this.draw(); }
+    if (this.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.cam.position.copy(to); this.ctl.target.copy(tt); this.ctl.update(); return this.draw(); }
     // interpolate around the target, not through the car
     const s0 = new T.Spherical().setFromVector3(this.cam.position.clone().sub(this.ctl.target)), s1 = new T.Spherical().setFromVector3(to.clone().sub(tt)), t0 = this.ctl.target.clone();
     let dth = s1.theta - s0.theta; dth -= Math.round(dth / (2 * Math.PI)) * 2 * Math.PI;

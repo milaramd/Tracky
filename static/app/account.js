@@ -10,7 +10,7 @@ const mb = n => n < 1e9 ? `${Math.ceil(n / 1048576)} MB` : `${(n / 1073741824).t
 const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 let fetched = 0, me = null, people = null, links = null, panel = null;
 
-const redraw = () => { if (panel?.view.name === 'car') panel.render(true); };
+const redraw = () => { if (['car', 'profile'].includes(panel?.view.name)) panel.render(true); };
 async function reload() {
   fetched = Date.now(); me = await get('/api/account');
   if (me.admin) [people, links] = await Promise.all([get('/api/people'), get('/api/links')]);
@@ -27,7 +27,7 @@ export const carName = () => me?.cars.find(c => c.id === me.car)?.name;
 /** below the title: which car is shown */
 export function switcher(p) {
   if (!accounts) return null;
-  panel = p; if (Date.now() - fetched > 2e4) { fetched = Date.now(); reload().catch(e => toast(e.message)); }
+  watch(p);
   if (!me) return null;
   return h('div', { class: 'cars' },
     me.cars.length > 1 && field('Car', h('select', { id: 'car-open', onchange: guard(async e => { await send('POST', `/api/cars/${e.target.value}/open`); leave('/'); }) }, me.cars.map(c => h('option', { value: c.id, selected: c.id === me.car }, c.name)))),
@@ -46,13 +46,19 @@ function detailsForm() {
   f.addEventListener('submit', guard(async () => { await api.patchCar(Object.fromEntries(Object.keys(F).map(k => [k, f.querySelector(`#det-${k}`).value.trim() || null]))); d.close(); }));
 }
 
-/** the rest, at the end of the tab */
-export function sections() {
-  if (!me) return [];
+/** at the end of the car tab */
+export function model() {
+  if (!me) return null;
   const m = me.model, own = [m.body && 'body.glb', m.mech && 'mech.glb', m.catalog && 'catalogue'].filter(Boolean);
-  return [
-    h('section', {}, h('h2', {}, '3D model'), h('p', { class: 'muted' }, own.length ? `Your own: ${own.join(', ')}.${m.only_body || own.length === 3 ? '' : ' The rest is the built-in E46.'}` : m.links ? 'The built-in E46, with your own links to parts.' : 'The built-in E46 sedan. Another car can have its own model and parts.'),
-      h('div', { class: 'actions' }, button('Upload a model', modelForm), m.links || m.catalog ? button('Back to the built-in E46', async () => { if (await confirmBox('Remove your model and catalogue from this car? Status, photos and purchases stay.', 'Remove model')) { await api.call('DELETE', '/api/model'); leave('/'); } }, 'danger') : null)),
+  return h('section', {}, h('h2', {}, '3D model'), h('p', { class: 'muted' }, own.length ? `Your own: ${own.join(', ')}.${m.only_body || own.length === 3 ? '' : ' The rest is the built-in E46.'}` : m.links ? 'The built-in E46, with your own links to parts.' : 'The built-in E46 sedan. Another car can have its own model and parts.'),
+      h('div', { class: 'actions' }, button('Upload a model', modelForm), m.links || m.catalog ? button('Back to the built-in E46', async () => { if (await confirmBox('Remove your model and catalogue from this car? Status, photos and purchases stay.', 'Remove model')) { await api.call('DELETE', '/api/model'); leave('/'); } }, 'danger') : null));
+}
+function watch(p) { panel = p; if (Date.now() - fetched > 2e4) { fetched = Date.now(); reload().catch(e => toast(e.message)); } }
+/** the page behind the profile button */
+export function profile(p) {
+  if (accounts) watch(p);
+  if (!me) return [h('h1', {}, 'Profile'), h('p', { class: 'empty' }, accounts ? 'Loading' : 'This copy of the app has no accounts.')];
+  return [h('h1', {}, 'Profile'),
     h('section', {}, h('h2', {}, 'Account'), h('p', {}, 'Logged in as ', h('b', {}, me.name)),
       h('div', { class: 'bar' }, h('p', {}, `${mb(me.used)} of ${mb(me.quota)} used`), h('div', {}, h('i', { style: `width:${Math.min(100, me.used / me.quota * 100)}%` }))),
       h('div', { class: 'actions' }, me.has_password && button('Change password', passwordForm), me.google === false && h('a', { class: 'btn', href: '/api/google/start' }, 'Connect Google'), me.google && me.has_password && button('Disconnect Google', async () => { if (await confirmBox('Log in only with your password from now on? Your other devices are logged out.', 'Disconnect Google')) { await api.call('DELETE', '/api/account/google'); await reload(); } }), button('Log out', () => out('/api/logout')), button('Log out everywhere', async () => { if (await confirmBox('Log out on all your devices?', 'Log out everywhere')) await out('/api/logout-everywhere'); }))),

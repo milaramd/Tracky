@@ -15,11 +15,11 @@ export class Panel {
   render(keep = false) {
     if (!store.state) return;
     const top = this.root.scrollTop, focus = keep ? document.activeElement?.id : null;
-    const f = { zone: () => this.zone(this.view.zone), work: () => this.work(), shopping: () => shopping.view(this), catalog: () => this.catalogue(this.view.mg), diagram: () => this.diagramPage(this.view.id), damage: () => this.damage(), pin: () => this.pin(this.view.id), car: () => this.car(), look: () => this.app.skin.view(), tune: () => this.app.tune.view(), search: () => this.search(this.view.q) }[this.view.name];
+    const f = { zone: () => this.zone(this.view.zone), work: () => this.work(), shopping: () => shopping.view(this), catalog: () => this.catalogue(this.view.mg), diagram: () => this.diagramPage(this.view.id), damage: () => this.damage(), pin: () => this.pin(this.view.id), car: () => this.car(), look: () => this.app.skin.view(), tune: () => this.app.tune.view(), settings: () => this.app.settings.view(), profile: () => account.profile(this), search: () => this.search(this.view.q) }[this.view.name];
     this.root.replaceChildren(...f().flat(9).filter(Boolean)); if (keep) { this.root.scrollTop = top; if (focus) document.getElementById(focus)?.focus({ preventScroll: true }); }
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === this.tab())));
   }
-  tab() { return { zone: '', pin: 'damage', diagram: 'catalog', search: '', look: '', tune: '' }[this.view.name] ?? this.view.name; }
+  tab() { return { zone: '', pin: 'damage', diagram: 'catalog', search: '', look: '', tune: '', settings: '', profile: '' }[this.view.name] ?? this.view.name; }
 
   // ---------- zone ----------
   rowsFor(zone) {
@@ -220,11 +220,11 @@ export class Panel {
         field('Notes', h('textarea', { id: 'car-notes', rows: 3, maxLength: 4000, value: c.notes ?? '', onchange: e => save({ notes: e.target.value }) }))),
       h('section', {}, h('div', { class: 'dhead' }, h('h2', {}, 'Photos of the car'), this.photoButton('car', 'car')), this.gallery('car', 'car')),
       h('section', {}, h('h2', {}, 'Service history'), log),
-      shopping.priceSettings(),
-      h('section', {}, h('h2', {}, 'Backup'), h('p', { class: 'muted' }, 'One zip with every status, history entry, mark and photo.'), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/api/export', download: '' }, 'Download backup'),
-        h('label', { class: 'btn' }, 'Restore backup', h('input', { type: 'file', accept: '.zip', class: 'vh', onchange: guard(async e => { const f = e.target.files[0]; if (f && await confirmBox('Replace everything here with this backup?', 'Replace everything')) { await api.importBackup(f); toast('Backup restored'); } }) })))),
-      account.sections(),
-      h('p', { class: 'muted', id: 'version' }, `App version ${store.state.version.replace(/\.0$/, '')}`)];
+      account.model()];
+  }
+  backup() {
+    return h('section', {}, h('h2', {}, 'Backup'), h('p', { class: 'muted' }, 'One zip with every status, history entry, mark and photo.'), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/api/export', download: '' }, 'Download backup'),
+        h('label', { class: 'btn' }, 'Restore backup', h('input', { type: 'file', accept: '.zip', class: 'vh', onchange: guard(async e => { const f = e.target.files[0]; if (f && await confirmBox('Replace everything here with this backup?', 'Replace everything')) { await api.importBackup(f); toast('Backup restored'); } }) }))));
   }
 }
 

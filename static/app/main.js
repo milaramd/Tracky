@@ -4,6 +4,7 @@ import { ZONES, LAYERS, DAMAGE, groupOf, sideOf, zoneName } from './zones.js';
 import { Sheet } from './sheet.js';
 import { Look } from './look.js';
 import { Tune } from './tune.js';
+import { Settings } from './settings.js';
 import * as api from './api.js';
 import { h, icon, toast, guard, dialog, field, select, today } from './ui.js';
 
@@ -20,7 +21,7 @@ class App {
       this.nodes = models.nodes;
       this.panel.show({ name: 'work' }); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
-      await this.skin.start(store.state.look); this.sync(true); $('loading').remove(); await this.tune.start(store.state.tune); this.press();
+      await this.skin.start(store.state.look); this.settings.start(store.state.prefs); this.sync(true); $('loading').remove(); await this.tune.start(store.state.tune); this.press();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
     this.route(); addEventListener('hashchange', () => this.route());
   }
@@ -127,6 +128,11 @@ class App {
     this.bottom = new Sheet(s, $('side'), [$('grip'), $('tabs')]); $('grip').addEventListener('click', () => this.bottom.next()); s.home();
     this.tune = new Tune(this); $('t-tune').addEventListener('click', () => { if (s.layer !== 'body') this.layer('body'); this.panel.show({ name: 'tune' }); this.sheet('half'); });
     this.skin = new Look(s); $('t-look').addEventListener('click', () => { this.panel.show({ name: 'look' }); this.sheet('half'); });
+    this.settings = new Settings(this);
+    const page = name => () => { this.panel.show({ name }); this.sheet('half'); };
+    $('b-settings').append(icon('gear')); $('b-settings').addEventListener('click', page('settings'));
+    $('b-profile').append(icon('user')); $('b-profile').addEventListener('click', page('profile'));
+    const theme = () => $('b-theme').replaceChildren(icon(this.skin.icon)); theme(); $('b-theme').addEventListener('click', () => this.skin.cycle()); this.skin.onTheme = theme;
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.skin.theme());
   }
 }

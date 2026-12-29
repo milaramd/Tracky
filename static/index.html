@@ -18,7 +18,7 @@
   <nav id="layers" aria-label="Part of the car"></nav>
   <div id="toggles">
     <button type="button" id="t-tune">Tuning</button>
-    <button type="button" id="t-look">Look</button>
+    <button type="button" id="t-look">Background</button>
     <button type="button" id="t-ghost" aria-pressed="false">See through body</button>
     <button type="button" id="t-wheels" aria-pressed="false">Wheels off</button>
     <button type="button" id="t-shield" aria-pressed="false">Splash guards</button>
@@ -31,7 +31,12 @@
 </main>
 <aside id="side" aria-label="Parts">
   <button type="button" id="grip" aria-label="Resize panel"></button>
-  <form id="searchform" role="search"><input id="q" type="search" placeholder="Part name or number" aria-label="Search parts" autocomplete="off"></form>
+  <div id="topbar">
+    <form id="searchform" role="search"><input id="q" type="search" placeholder="Part name or number" aria-label="Search parts" autocomplete="off"></form>
+    <button type="button" id="b-theme" aria-label="Change theme" title="Change theme"></button>
+    <button type="button" id="b-settings" aria-label="Settings" title="Settings"></button>
+    <button type="button" id="b-profile" aria-label="Profile" title="Profile"></button>
+  </div>
   <nav id="tabs" aria-label="Views"></nav>
   <div id="panel"></div>
 </aside>

@@ -10,7 +10,7 @@ cargo run --release                    # http://127.0.0.1:8046, data in ./data-d
 ```
 
 A new data folder starts with the work list from `data/seed.json`. To bring your own data along, use Download backup on the phone
-and Restore backup here (Car tab).
+and Restore backup here (Settings).
 
 To open it from a phone on the same network, set a password:
 

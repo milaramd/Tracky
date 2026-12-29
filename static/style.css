@@ -41,7 +41,7 @@ a{color:var(--select)}.icon{width:20px;height:20px;fill:none;stroke:currentColor
 
 /* side panel */
 #side{position:fixed;right:0;top:0;bottom:0;width:var(--panel);display:grid;grid-template-rows:auto auto auto minmax(0,1fr);border-left:1px solid var(--line);background:var(--page);min-height:0}
-#grip{display:none}#searchform{padding:12px 16px 0}
+#grip{display:none}#topbar{display:flex;gap:6px;padding:12px 16px 0}#searchform{flex:1}#topbar button{flex:none;width:44px;padding:0;border-radius:50%}
 #tabs{display:flex;padding:4px 8px 0;border-bottom:1px solid var(--line)}#tabs button{flex:1 1 auto;border:0;border-radius:0;background:none;padding:8px 6px;color:var(--soft);border-bottom:3px solid transparent;font-size:15px}#tabs button[aria-current=true]{color:var(--ink);border-color:var(--ink)}
 #panel{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}#panel>*{flex:none}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.sub{color:var(--soft);margin-top:4px}
@@ -87,7 +87,7 @@ body{--panel:0px}
 #side{left:0;top:auto;width:auto;height:calc(var(--sheet) + 12px);border:0;border-radius:14px 14px 0 0;box-shadow:0 -4px 22px rgb(0 0 0/.22);grid-template-rows:auto auto auto minmax(0,1fr);overflow:clip}
 body{--sheet:52dvh}body[data-sheet=peek]{--sheet:128px}body[data-sheet=full]{--sheet:calc(100dvh - 120px)}
 #tabs{touch-action:pan-x}#grip{display:block;min-height:30px;width:100%;border:0;background:none;padding:0;touch-action:none}#grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:11px auto 0}
-#searchform{padding:2px 14px 0}#views{bottom:calc(var(--sheet) + 22px)}#pinbar{bottom:calc(var(--sheet) + 72px)}#loading{bottom:var(--sheet)}body[data-sheet=full] #toggles,body[data-sheet=full] #views{display:none}}
+#topbar{padding:2px 14px 0}#views{bottom:calc(var(--sheet) + 22px)}#pinbar{bottom:calc(var(--sheet) + 72px)}#loading{bottom:var(--sheet)}body[data-sheet=full] #toggles,body[data-sheet=full] #views{display:none}}
 /* look: places and glass (recipe of rodiride.sofreg.it: blur 22px, saturate 180%, pale gradient, thin bright edge, pills, Inter) */
 .places{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.places button{display:grid;justify-content:stretch;gap:0;padding:0;overflow:hidden;align-content:start;border-radius:10px;text-align:left}.places img,.places i{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;background:radial-gradient(ellipse at 50% 30%,var(--plate),var(--plate2))}.places span{padding:7px 9px 8px;font-size:14px;line-height:1.2}.places [aria-pressed=true]{outline:3px solid var(--select);outline-offset:-3px;background:var(--field);color:var(--ink);border-color:transparent}
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--field)}.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;padding:6px 8px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--page)}
@@ -135,3 +135,19 @@ body.enter{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;h
 #enter{width:100%;max-width:360px;display:grid;gap:14px;padding:22px 20px 14px;border-radius:10px;background:var(--page)}#enter [role=alert],.model-error{min-height:1.45em;color:var(--todo);overflow-wrap:anywhere}
 .cars,.link{display:grid;gap:12px}.people li{flex-wrap:wrap}.people li>div:first-child{flex:1 1 150px}.people .tools{display:flex;flex-wrap:wrap;gap:6px}.people .tools button{min-height:40px;padding:6px 10px;font-size:15px}.people span{overflow-wrap:anywhere}
 .bar+.actions{margin-top:12px}
+
+/* == themes: frost, liquid, dark, light == */
+
+/* == end of themes == */
+
+/* == controls on the 3D view == */
+
+/* == end of controls == */
+
+/* == settings page == */
+
+/* == end of settings == */
+
+/* == profile and cars == */
+
+/* == end of profile == */
