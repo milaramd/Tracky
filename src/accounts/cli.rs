@@ -16,8 +16,8 @@ use crate::{config::var, error::ApiError};
 
 const USAGE: &str = "usage:
   e46                          run the server
-  e46 user add NAME [--admin]  create an account and print the link that sets its password
-  e46 user reset NAME          print a link that sets a new password
+  e46 user add EMAIL [--admin] create an account and print the link that sets its password
+  e46 user reset EMAIL         print a link that sets a new password
   e46 user list
   e46 copy FOLDER              copy the data folder, safe while the server runs
 

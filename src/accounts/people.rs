@@ -18,7 +18,7 @@ pub async fn list(State(server): State<Shared>, _: Admin) -> ApiResult<Json<Valu
         .call(|conn| {
             Ok(conn
                 .prepare(
-                    "SELECT id, name, admin, disabled, created_at, password IS NOT NULL,
+                    "SELECT id, name, admin, disabled, created_at, password IS NOT NULL, google IS NOT NULL,
                             (SELECT count(*) FROM cars WHERE user_id = users.id)
                      FROM users ORDER BY created_at, name",
                 )?
@@ -31,7 +31,8 @@ pub async fn list(State(server): State<Shared>, _: Admin) -> ApiResult<Json<Valu
                         "disabled": row.get::<_, bool>(3)?,
                         "created_at": row.get::<_, String>(4)?,
                         "has_password": row.get::<_, bool>(5)?,
-                        "cars": row.get::<_, i64>(6)?,
+                        "google": row.get::<_, bool>(6)?,
+                        "cars": row.get::<_, i64>(7)?,
                     });
                     Ok((id, value))
                 })?

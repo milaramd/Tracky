@@ -16,7 +16,8 @@ use crate::{
 };
 
 /// Each entry moves the schema one `user_version` forward. Append only.
-const MIGRATIONS: &[&str] = &["
+const MIGRATIONS: &[&str] = &[
+    "
     CREATE TABLE users (
         id         TEXT PRIMARY KEY,
         name       TEXT NOT NULL,
@@ -50,11 +51,18 @@ const MIGRATIONS: &[&str] = &["
         note       TEXT NOT NULL,
         expires_at INTEGER NOT NULL
     ) WITHOUT ROWID;
-"];
+",
+    "
+    -- Google's id of the person. Not the email address: that can change hands.
+    ALTER TABLE users ADD COLUMN google TEXT;
+    CREATE UNIQUE INDEX users_by_google ON users (google);
+",
+];
 
 pub const FILE: &str = "accounts.db";
 pub const FIRST_CAR: &str = "BMW E46";
 pub const MAX_CARS: usize = 10;
+pub const MAX_EMAIL: usize = 254;
 pub const SESSION_SECONDS: i64 = 90 * 24 * 60 * 60;
 const INVITE_SECONDS: i64 = 7 * 24 * 60 * 60;
 const RESET_SECONDS: i64 = 24 * 60 * 60;
@@ -107,15 +115,25 @@ pub fn name_key(name: &str) -> String {
     name.trim().to_lowercase()
 }
 
-pub fn check_name(name: &str) -> ApiResult<String> {
-    let name = name.trim();
-    let allowed = |c: char| c.is_alphanumeric() || matches!(c, '.' | '_' | '-');
-    if !(2..=32).contains(&name.chars().count()) || !name.chars().all(allowed) {
-        return Err(ApiError::bad_request(
-            "a name has 2 to 32 letters, digits, dots, dashes or underscores",
-        ));
+/// The name of an account is an email address. Nobody has checked that it is theirs.
+pub fn check_email(email: &str) -> ApiResult<String> {
+    let email = email.trim();
+    // ASCII only: look-alike letters would make two accounts look the same.
+    let allowed =
+        |c: char| c.is_ascii_graphic() && !matches!(c, '"' | '<' | '>' | '\\' | ',' | ';');
+    let valid = email.len() <= MAX_EMAIL
+        && email.chars().all(allowed)
+        && email.split_once('@').is_some_and(|(local, domain)| {
+            !local.is_empty()
+                && domain.contains('.')
+                && domain
+                    .split('.')
+                    .all(|label| !label.is_empty() && !label.contains('@'))
+        });
+    if !valid {
+        return Err(ApiError::bad_request("this is not an email address"));
     }
-    Ok(name.to_owned())
+    Ok(email.to_owned())
 }
 
 pub fn car_name(mut name: String) -> ApiResult<String> {
@@ -134,14 +152,14 @@ pub fn create_user(
     password: Option<&str>,
     admin: bool,
 ) -> ApiResult<String> {
-    let name = check_name(name)?;
+    let name = check_email(name)?;
     let taken = conn
         .prepare("SELECT 1 FROM users WHERE name_key = ?")?
         .exists([name_key(&name)])?;
     if taken {
         return Err(ApiError::new(
             axum::http::StatusCode::CONFLICT,
-            "this name is taken",
+            "there is already an account with this email",
         ));
     }
     let id = new_id()?;
@@ -260,23 +278,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn names() {
-        for good in ["marcel", "Núria", "a.b-c_1", " padded "] {
-            assert!(check_name(good).is_ok(), "{good}");
+    fn emails() {
+        for good in [
+            "a@b.es",
+            "First.Last+cars@mail.example.com",
+            " padded@b.es ",
+        ] {
+            assert!(check_email(good).is_ok(), "{good}");
         }
         for bad in [
             "",
-            "a",
-            "a b",
-            "../x",
-            "a/b",
-            "a\0b",
-            "<b>",
-            &"x".repeat(33),
+            "marcel",
+            "@b.es",
+            "a@b",
+            "a@.es",
+            "a@b.",
+            "a@b@c.es",
+            "a b@c.es",
+            "a\0@b.es",
+            "<a@b.es>",
+            "а@b.es", // a Cyrillic letter
+            &format!("{}@b.es", "x".repeat(250)),
         ] {
-            assert!(check_name(bad).is_err(), "{bad}");
+            assert!(check_email(bad).is_err(), "{bad}");
         }
-        assert_eq!(name_key(" Núria"), "núria");
+        assert_eq!(name_key(" A@B.es"), "a@b.es");
     }
 
     #[test]
@@ -284,7 +310,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let db = open(dir.path()).unwrap();
         let conn = db.0.lock().unwrap();
-        let user = create_user(&conn, "a1", None, false).ok().unwrap();
+        let user = create_user(&conn, "a@b.es", None, false).ok().unwrap();
         let first = create_link(&conn, Some(&user), "").ok().unwrap();
         let second = create_link(&conn, Some(&user), "").ok().unwrap();
         let token = |link: &str| link.split_once('#').unwrap().1.to_owned();

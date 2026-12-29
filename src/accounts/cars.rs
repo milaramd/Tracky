@@ -266,14 +266,24 @@ impl Account {
 
 pub async fn account(State(server): State<Shared>, user: User) -> ApiResult<Json<Value>> {
     let id = user.id.clone();
-    let cars = server
+    let (cars, has_password, connected): (_, bool, bool) = server
         .db
-        .call(move |conn| Ok(store::cars(conn, &id)?))
+        .call(move |conn| {
+            let (has_password, connected) = conn.query_row(
+                "SELECT password IS NOT NULL, google IS NOT NULL FROM users WHERE id = ?",
+                [&id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?;
+            Ok((store::cars(conn, &id)?, has_password, connected))
+        })
         .await?;
     let model = model::info(server.garages.car_dir(&user.id, &user.car.id)).await?;
     Ok(Json(json!({
         "name": user.name,
         "admin": user.admin,
+        "has_password": has_password,
+        // null: this server does not offer it.
+        "google": server.settings.google.as_ref().map(|_| connected),
         "cars": cars,
         "car": user.car.id,
         "max_cars": store::MAX_CARS,

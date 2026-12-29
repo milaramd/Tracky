@@ -2,6 +2,7 @@
 
 use std::{
     collections::HashMap,
+    net::IpAddr,
     sync::{Arc, Mutex, PoisonError},
     time::{Duration, Instant},
 };
@@ -18,7 +19,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use chrono::Utc;
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
@@ -36,7 +37,9 @@ use crate::{
 };
 
 const WINDOW: Duration = Duration::from_secs(15 * 60);
-const PER_ADDRESS: u32 = 10;
+pub const PER_ADDRESS: u32 = 10;
+/// Each new account may fill the disk up to the quota.
+const SIGNUPS_PER_ADDRESS: u32 = 5;
 /// Higher, because whoever knows a name can use this up to keep its owner from
 /// logging in. Running sessions are not affected.
 const PER_ACCOUNT: u32 = 20;
@@ -47,7 +50,7 @@ const MANY_ENTRIES: usize = 10_000;
 const HASHES_AT_ONCE: usize = 2;
 const HASHES_WAITING: usize = 32;
 
-const MIN_PASSWORD: usize = 10;
+const MIN_PASSWORD: usize = 13;
 const MAX_PASSWORD: usize = 256;
 
 pub struct Passwords {
@@ -119,9 +122,21 @@ fn check_password(password: &str, name: &str) -> ApiResult<()> {
             "a password has {MIN_PASSWORD} to {MAX_PASSWORD} characters"
         )));
     }
-    if store::name_key(password).contains(&store::name_key(name)) && length < 2 * MIN_PASSWORD {
+    let has = |kind: fn(char) -> bool| password.chars().any(kind);
+    if !(has(char::is_uppercase)
+        && has(char::is_lowercase)
+        && has(char::is_numeric)
+        && has(|c| !c.is_alphanumeric() && !c.is_whitespace()))
+    {
         return Err(ApiError::bad_request(
-            "the password must not contain the name",
+            "a password needs an upper and a lower case letter, a number and a symbol",
+        ));
+    }
+    let name = store::name_key(name);
+    let local = name.split('@').next().unwrap_or_default();
+    if local.len() > 3 && store::name_key(password).contains(local) && length < 2 * MIN_PASSWORD {
+        return Err(ApiError::bad_request(
+            "the password must not contain the email address",
         ));
     }
     Ok(())
@@ -143,7 +158,7 @@ pub struct Attempt<'a> {
 }
 
 impl Throttle {
-    fn begin(&self, limits: &[(String, u32)]) -> ApiResult<Attempt<'_>> {
+    pub fn begin(&self, limits: &[(String, u32)]) -> ApiResult<Attempt<'_>> {
         let mut entries = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         if entries.len() > MANY_ENTRIES {
             entries.retain(|_, failures| failures.last.elapsed() < WINDOW);
@@ -155,7 +170,7 @@ impl Throttle {
             {
                 return Err(ApiError::new(
                     StatusCode::TOO_MANY_REQUESTS,
-                    "too many failed attempts, try again in 15 minutes",
+                    "too many attempts, try again in 15 minutes",
                 ));
             }
         }
@@ -180,7 +195,7 @@ impl Throttle {
 impl Attempt<'_> {
     /// Takes back this attempt only: logging in to an own account in between must not
     /// buy more guesses at another one.
-    fn succeeded(self) {
+    pub fn succeeded(self) {
         let mut entries = self
             .throttle
             .0
@@ -276,13 +291,16 @@ fn password(body: &Object, field: &str) -> ApiResult<String> {
 }
 
 fn signed_in(server: &Shared, token: &str) -> Response {
-    let cookie = server.set_cookie(token, SESSION_SECONDS);
+    let cookie = server.set_cookie(server.cookie_name(), token, SESSION_SECONDS);
     ([(header::SET_COOKIE, cookie)], Json(json!({ "ok": true }))).into_response()
 }
 
 fn signed_out(server: &Shared) -> Response {
     let headers = [
-        (header::SET_COOKIE, server.set_cookie("", 0)),
+        (
+            header::SET_COOKIE,
+            server.set_cookie(server.cookie_name(), "", 0),
+        ),
         // Photos are cached for a year; the next person at this browser is not to find them.
         (
             header::HeaderName::from_static("clear-site-data"),
@@ -299,8 +317,8 @@ pub async fn login(
     Body(body): Body,
 ) -> ApiResult<Response> {
     let name = store::name_key(&text(&body, "name")?);
-    if name.chars().count() > 64 {
-        return Err(ApiError::bad_request("the name is too long"));
+    if name.len() > store::MAX_EMAIL {
+        return Err(ApiError::bad_request("the email address is too long"));
     }
     let password = password(&body, "password")?;
     let address = server.settings.proxies.client(&headers, &extensions);
@@ -384,7 +402,7 @@ pub async fn setup(
     }
     attempt.succeeded();
 
-    let name = store::check_name(&text(&body, "name")?)?;
+    let name = store::check_email(&text(&body, "name")?)?;
     let password = password(&body, "password")?;
     check_password(&password, &name)?;
     let hash = server.passwords.hash(password).await?;
@@ -402,6 +420,64 @@ pub async fn setup(
         })
         .await?;
     server.setup_done();
+    Ok(signed_in(&server, &token))
+}
+
+/// What the page for logging in offers.
+pub async fn options(State(server): State<Shared>) -> Json<Value> {
+    Json(json!({
+        "signup": server.settings.signup,
+        "google": server.settings.google.is_some(),
+    }))
+}
+
+pub fn signup_limit(address: IpAddr) -> (String, u32) {
+    (
+        format!("signup {}", throttle_key(address)),
+        SIGNUPS_PER_ADDRESS,
+    )
+}
+
+/// The first account belongs to whoever has the setup code.
+pub fn check_signup(server: &Shared, conn: &Connection) -> ApiResult<()> {
+    if server.settings.signup && store::has_users(conn)? {
+        return Ok(());
+    }
+    Err(ApiError::new(
+        StatusCode::FORBIDDEN,
+        "new accounts are by invitation only",
+    ))
+}
+
+/// Without an invitation. The email address is not verified.
+pub async fn register(
+    State(server): State<Shared>,
+    headers: HeaderMap,
+    extensions: Extensions,
+    Body(body): Body,
+) -> ApiResult<Response> {
+    let name = store::check_email(&text(&body, "name")?)?;
+    let password = password(&body, "password")?;
+    check_password(&password, &name)?;
+    let gate = server.clone();
+    server
+        .db
+        .call(move |conn| check_signup(&gate, conn))
+        .await?;
+    let address = server.settings.proxies.client(&headers, &extensions);
+    // Never taken back: the limit is on accounts, not on failures.
+    let _ = server.throttle.begin(&[signup_limit(address)])?;
+    let hash = server.passwords.hash(password).await?;
+    let token = server
+        .db
+        .call(move |conn| {
+            let tx = conn.transaction()?;
+            let id = store::create_user(&tx, &name, Some(&hash), false)?;
+            let token = store::start_session(&tx, &id)?;
+            tx.commit()?;
+            Ok(token)
+        })
+        .await?;
     Ok(signed_in(&server, &token))
 }
 
@@ -427,7 +503,7 @@ pub async fn use_link(State(server): State<Shared>, Body(body): Body) -> ApiResu
         .await?;
     let name = match link.user_name {
         Some(name) => name,
-        None => store::check_name(&text(&body, "name")?)?,
+        None => store::check_email(&text(&body, "name")?)?,
     };
     check_password(&password, &name)?;
     let hash = server.passwords.hash(password).await?;
@@ -558,9 +634,20 @@ mod tests {
 
     #[test]
     fn weak_passwords() {
-        assert!(check_password("correct horse", "marcel").is_ok());
-        assert!(check_password("short", "marcel").is_err());
-        assert!(check_password("Marcel12345", "marcel").is_err());
-        assert!(check_password(&"x".repeat(257), "marcel").is_err());
+        let check = |password: &str| check_password(password, "marcel@b.es");
+        assert!(check("Correct horse 1!").is_ok());
+        assert!(check("Exactly-13-ch").is_ok());
+        for bad in [
+            "Only-12-char",
+            "correct horse 1!",
+            "CORRECT HORSE 1!",
+            "Correct horse!!",
+            "Correct horse 11",
+            "Marcel-1234567",
+            &"Aa1!".repeat(65),
+        ] {
+            assert!(check(bad).is_err(), "{bad}");
+        }
+        assert!(check_password("Correct horse 1!", "or@b.es").is_ok());
     }
 }

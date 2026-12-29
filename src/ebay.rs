@@ -1,5 +1,6 @@
-//! Live prices from the eBay Browse API, with the owner's own developer keys. The only
-//! place that talks to the outside, and only when asked to. Offers are not stored.
+//! Live prices from the eBay Browse API, with the owner's own developer keys. Besides
+//! logging in with Google the only place that talks to the outside, and only when asked
+//! to. Offers are not stored.
 
 use std::{
     sync::{Mutex, PoisonError},
@@ -82,25 +83,28 @@ impl From<Failure> for ApiError {
     }
 }
 
+pub fn agent() -> Agent {
+    // Built-in root certificates: those of an Android system cannot be read.
+    let tls = TlsConfig::builder().root_certs(RootCerts::WebPki).build();
+    Agent::config_builder()
+        .timeout_global(Some(TIMEOUT))
+        .http_status_as_error(false)
+        .max_redirects(0)
+        .user_agent("e46")
+        .tls_config(tls)
+        .build()
+        .into()
+}
+
 impl Ebay {
     pub fn new(config: EbayConfig) -> Self {
-        // Built-in root certificates: those of an Android system cannot be read.
-        let tls = TlsConfig::builder().root_certs(RootCerts::WebPki).build();
-        let agent = Agent::config_builder()
-            .timeout_global(Some(TIMEOUT))
-            .http_status_as_error(false)
-            .max_redirects(0)
-            .user_agent("e46")
-            .tls_config(tls)
-            .build()
-            .into();
         Self {
             url: config.url,
             fixed_keys: config.keys.map(|(client_id, client_secret)| Keys {
                 client_id,
                 client_secret,
             }),
-            agent,
+            agent: agent(),
             token: Mutex::new(None),
         }
     }

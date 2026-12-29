@@ -1,23 +1,31 @@
 mod common;
 
-use std::{collections::BTreeMap, fs, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::PathBuf,
+    sync::{Arc, Mutex},
+};
 
 use axum::{
-    Router,
+    Form, Json, Router,
     body::Body,
     http::{Method, Request, StatusCode, header},
+    routing::post,
 };
+use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
 use common::{PART, Reply, TestApp, jpeg};
 use e46::{
-    accounts::{self, Settings, cli},
+    accounts::{self, Google, Settings, cli},
     config::{Config, EbayConfig},
 };
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 use tower::ServiceExt;
 
-const PASSWORD: &str = "correct horse";
+const PASSWORD: &str = "Correct horse 1!";
 const IMPORT: &str = "/api/import?confirm=replace";
 
 struct Site {
@@ -230,13 +238,13 @@ async fn the_first_account_needs_the_code_from_the_log() {
     assert_eq!(reply.header("location"), "/setup");
     assert_eq!(site.get("", "/setup").await.status, StatusCode::OK);
 
-    let body = |code: &str| json!({"code": code, "name": "marcel", "password": PASSWORD});
+    let body = |code: &str| json!({"code": code, "name": "marcel@b.es", "password": PASSWORD});
     for code in ["", "0000-0000-0000-0000"] {
         let reply = site.post("", "/api/setup", body(code)).await;
         reply.fails(StatusCode::UNAUTHORIZED);
     }
     let code = site.code.clone().unwrap();
-    let weak = json!({"code": code, "name": "marcel", "password": "short"});
+    let weak = json!({"code": code, "name": "marcel@b.es", "password": "short"});
     site.post("", "/api/setup", weak)
         .await
         .fails(StatusCode::BAD_REQUEST);
@@ -249,7 +257,7 @@ async fn the_first_account_needs_the_code_from_the_log() {
         .await;
     let admin = cookie(&reply);
     let account = site.get(&admin, "/api/account").await.ok();
-    assert_eq!(account["name"], "marcel");
+    assert_eq!(account["name"], "marcel@b.es");
     assert_eq!(account["admin"], true);
 
     site.post("", "/api/setup", body(&code))
@@ -269,8 +277,8 @@ async fn the_first_account_needs_the_code_from_the_log() {
 #[tokio::test]
 async fn sessions() {
     let site = Site::new();
-    let admin = site.setup("Marcel").await;
-    let reply = site.login(" marcel ", PASSWORD, "").await;
+    let admin = site.setup("Marcel@b.es").await;
+    let reply = site.login(" marcel@b.es ", PASSWORD, "").await;
     let set = reply.header("set-cookie").to_owned();
     for attribute in [
         "__Host-e46_session=",
@@ -303,14 +311,24 @@ async fn sessions() {
     site.get(&admin, "/api/state").await.ok();
 
     // A new password ends the other sessions.
-    let other = cookie(&site.login("marcel", PASSWORD, "").await);
+    let other = cookie(&site.login("marcel@b.es", PASSWORD, "").await);
     let change = |current: &str, new: &str| json!({"current": current, "new": new});
     let uri = "/api/account/password";
-    site.call(&admin, Method::PUT, uri, change("wrong", "battery staple"))
-        .await
-        .fails(StatusCode::BAD_REQUEST);
+    site.call(
+        &admin,
+        Method::PUT,
+        uri,
+        change("wrong", "Battery staple 2!"),
+    )
+    .await
+    .fails(StatusCode::BAD_REQUEST);
     let reply = site
-        .call(&admin, Method::PUT, uri, change(PASSWORD, "battery staple"))
+        .call(
+            &admin,
+            Method::PUT,
+            uri,
+            change(PASSWORD, "Battery staple 2!"),
+        )
         .await;
     let renewed = cookie(&reply);
     for old in [&admin, &other] {
@@ -318,11 +336,11 @@ async fn sessions() {
             .await
             .fails(StatusCode::UNAUTHORIZED);
     }
-    site.login("marcel", PASSWORD, "")
+    site.login("marcel@b.es", PASSWORD, "")
         .await
         .fails(StatusCode::UNAUTHORIZED);
 
-    let other = cookie(&site.login("marcel", "battery staple", "").await);
+    let other = cookie(&site.login("marcel@b.es", "Battery staple 2!", "").await);
     site.post(&renewed, "/api/logout-everywhere", Value::Null)
         .await
         .ok();
@@ -340,53 +358,325 @@ async fn guesses_are_limited_per_address_and_per_account() {
         ..settings()
     };
     let site = Site::with(trusting);
-    site.setup("marcel").await;
+    site.setup("marcel@b.es").await;
     let refused = StatusCode::UNAUTHORIZED;
 
     // The same answer whether the name exists or not.
     let known = site
-        .login("marcel", "wrong", "203.0.113.1")
+        .login("marcel@b.es", "wrong", "203.0.113.1")
         .await
         .fails(refused);
     let unknown = site
-        .login("nobody", "wrong", "203.0.113.1")
+        .login("nobody@b.es", "wrong", "203.0.113.1")
         .await
         .fails(refused);
     assert_eq!(known, unknown);
     for _ in 0..8 {
-        site.login("nobody", "wrong", "203.0.113.1")
+        site.login("nobody@b.es", "wrong", "203.0.113.1")
             .await
             .fails(refused);
     }
-    site.login("marcel", PASSWORD, "203.0.113.1")
+    site.login("marcel@b.es", PASSWORD, "203.0.113.1")
         .await
         .fails(StatusCode::TOO_MANY_REQUESTS);
-    site.login("marcel", PASSWORD, "203.0.113.2").await.ok();
+    site.login("marcel@b.es", PASSWORD, "203.0.113.2")
+        .await
+        .ok();
 
     for host in 10..29 {
         let address = format!("203.0.113.{host}");
-        site.login("marcel", "wrong", &address).await.fails(refused);
+        site.login("marcel@b.es", "wrong", &address)
+            .await
+            .fails(refused);
     }
-    site.login("MARCEL", PASSWORD, "203.0.113.99")
+    site.login("MARCEL@b.es", PASSWORD, "203.0.113.99")
         .await
         .fails(StatusCode::TOO_MANY_REQUESTS);
 
     // Nobody is trusted by default: made-up addresses do not help.
     let site = Site::new();
-    site.setup("marcel").await;
+    site.setup("marcel@b.es").await;
     for host in 1..=10 {
         let address = format!("203.0.113.{host}");
-        site.login("nobody", "wrong", &address).await.fails(refused);
+        site.login("nobody@b.es", "wrong", &address)
+            .await
+            .fails(refused);
     }
-    site.login("nobody", "wrong", "203.0.113.50")
+    site.login("nobody@b.es", "wrong", "203.0.113.50")
         .await
         .fails(StatusCode::TOO_MANY_REQUESTS);
+}
+
+fn open_to_all() -> Settings {
+    Settings {
+        signup: true,
+        ..settings()
+    }
+}
+
+fn register(name: &str) -> Value {
+    json!({"name": name, "password": PASSWORD})
+}
+
+#[tokio::test]
+async fn anybody_can_register_if_the_server_allows_it() {
+    let uri = "/api/register";
+    let site = Site::new();
+    let offer = site.get("", "/api/login").await.ok();
+    assert_eq!(offer, json!({"signup": false, "google": false}));
+    let refused = StatusCode::FORBIDDEN;
+    site.setup("marcel@b.es").await;
+    site.post("", uri, register("eva@b.es"))
+        .await
+        .fails(refused);
+
+    let site = Site::with(open_to_all());
+    assert_eq!(site.get("", "/api/login").await.ok()["signup"], true);
+    // Whoever has the setup code comes first, or a stranger would shut out the admin.
+    site.post("", uri, register("eva@b.es"))
+        .await
+        .fails(refused);
+    let marcel = site.setup("marcel@b.es").await;
+
+    for weak in [
+        "Short-1",
+        "no upper case 1!",
+        "No Number Here!",
+        "NoSymbol12345",
+    ] {
+        let body = json!({"name": "eva@b.es", "password": weak});
+        site.post("", uri, body)
+            .await
+            .fails(StatusCode::BAD_REQUEST);
+    }
+    site.post("", uri, register("eva"))
+        .await
+        .fails(StatusCode::BAD_REQUEST);
+    let eva = cookie(&site.post("", uri, register("eva@b.es")).await);
+    let account = site.get(&eva, "/api/account").await.ok();
+    assert_eq!(account["name"], "eva@b.es");
+    assert_eq!(account["admin"], false);
+    assert_eq!(account["has_password"], true);
+    assert_eq!(account["google"], Value::Null);
+    site.get(&eva, "/api/people").await.fails(refused);
+    site.post(&marcel, "/api/pins", pin()).await.ok();
+    assert!(
+        site.state(&eva).await["pins"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    site.login("EVA@b.es", PASSWORD, "").await.ok();
+
+    // The limit counts accounts, and taken addresses as well.
+    site.post("", uri, register("Eva@B.es"))
+        .await
+        .fails(StatusCode::CONFLICT);
+    for name in ["c1@b.es", "c2@b.es", "c3@b.es"] {
+        site.post("", uri, register(name)).await.ok();
+    }
+    site.post("", uri, register("c4@b.es"))
+        .await
+        .fails(StatusCode::TOO_MANY_REQUESTS);
+    site.login("eva@b.es", PASSWORD, "").await.ok();
+}
+
+/// Pretends to be Google's token endpoint: `code` is the claims to put into the token.
+async fn fake_google(challenge: Arc<Mutex<String>>) -> Google {
+    let token = move |Form(form): Form<Value>| async move {
+        assert_eq!(form["grant_type"], "authorization_code");
+        assert_eq!(form["client_id"], "id");
+        assert_eq!(form["client_secret"], "hush");
+        assert_eq!(
+            form["redirect_uri"],
+            "https://car.example/api/google/callback"
+        );
+        let verifier = Sha256::digest(form["code_verifier"].as_str().unwrap());
+        if BASE64_URL_SAFE_NO_PAD.encode(verifier) != *challenge.lock().unwrap() {
+            return Json(json!({"error": "invalid_grant"}));
+        }
+        let claims = form["code"].as_str().unwrap();
+        Json(json!({"id_token": format!("e30.{claims}.x")}))
+    };
+    let router = Router::new().route("/token", post(token));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let token_url = format!("http://{}/token", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, router).await });
+    Google {
+        token_url,
+        ..Google::new("id".into(), "hush".into())
+    }
+}
+
+struct Browser {
+    site: Site,
+    challenge: Arc<Mutex<String>>,
+}
+
+impl Browser {
+    async fn new(signup: bool) -> Self {
+        let challenge = Arc::default();
+        let site = Site::with(Settings {
+            signup,
+            google: Some(fake_google(Arc::clone(&challenge)).await),
+            ..settings()
+        });
+        Self { site, challenge }
+    }
+
+    /// Cookie and state.
+    async fn start(&self) -> (Cookie, String) {
+        let reply = self.site.get("", "/api/google/start").await;
+        let set = reply.header("set-cookie");
+        assert!(set.starts_with("__Host-e46_google="), "{set}");
+        assert!(set.contains("HttpOnly") && set.contains("Secure"), "{set}");
+        let url = reply.header("location");
+        assert!(url.starts_with("https://accounts.google.com/"), "{url}");
+        let secret = set.split([';', '=']).nth(1).unwrap();
+        assert!(!url.contains(secret));
+        let query = |key: &str| {
+            let start = url.split_once(&format!("&{key}=")).unwrap().1;
+            start.split('&').next().unwrap().to_owned()
+        };
+        *self.challenge.lock().unwrap() = query("code_challenge");
+        (set.split(';').next().unwrap().to_owned(), query("state"))
+    }
+
+    async fn back(&self, cookies: &str, query: &str) -> Reply {
+        let uri = format!("/api/google/callback?{query}");
+        self.site.get(cookies, &uri).await
+    }
+
+    async fn enter(&self, session: &str, claims: Value) -> Reply {
+        let (cookie, state) = self.start().await;
+        let code = BASE64_URL_SAFE_NO_PAD.encode(claims.to_string());
+        let query = format!("state={state}&code={code}");
+        self.back(&format!("{cookie}; {session}"), &query).await
+    }
+}
+
+fn claims(sub: &str, email: &str) -> Value {
+    json!({
+        "iss": "https://accounts.google.com",
+        "aud": "id",
+        "exp": 4_000_000_000_i64,
+        "sub": sub,
+        "email": email,
+        "email_verified": true,
+    })
+}
+
+#[track_caller]
+fn refused(reply: &Reply, reason: &str) {
+    assert_eq!(reply.header("location"), format!("/google#{reason}"));
+    let cookies: Vec<_> = reply.headers.get_all("set-cookie").iter().collect();
+    assert_eq!(cookies.len(), 1, "only ends the attempt: {cookies:?}");
+}
+
+#[track_caller]
+fn session(reply: &Reply) -> Cookie {
+    assert_eq!(reply.header("location"), "/");
+    let cookies = reply.headers.get_all("set-cookie").iter();
+    cookies
+        .map(|value| value.to_str().unwrap())
+        .find(|value| value.starts_with("__Host-e46_session="))
+        .and_then(|value| value.split(';').next())
+        .expect("a session")
+        .to_owned()
+}
+
+#[tokio::test]
+async fn google() {
+    let browser = Browser::new(true).await;
+    let site = &browser.site;
+    refused(&browser.enter("", claims("1", "eva@b.es")).await, "closed");
+    let marcel = site.setup("marcel@b.es").await;
+    assert_eq!(site.get("", "/api/login").await.ok()["google"], true);
+
+    let eva = session(&browser.enter("", claims("1", "eva@b.es")).await);
+    let account = site.get(&eva, "/api/account").await.ok();
+    assert_eq!(account["name"], "eva@b.es");
+    assert_eq!(account["admin"], false);
+    assert_eq!(account["has_password"], false);
+    assert_eq!(account["google"], true);
+    let id = account["car"].clone();
+    // No password: neither an empty one nor any other works, and Google has to stay.
+    for guess in ["", PASSWORD] {
+        site.login("eva@b.es", guess, "")
+            .await
+            .fails(StatusCode::UNAUTHORIZED);
+    }
+    site.delete(&eva, "/api/account/google")
+        .await
+        .fails(StatusCode::CONFLICT);
+    // The same person after a change of address.
+    let again = session(&browser.enter("", claims("1", "new@b.es")).await);
+    assert_eq!(site.get(&again, "/api/account").await.ok()["car"], id);
+
+    // The address alone opens nothing: it was never verified here.
+    let reply = browser.enter("", claims("2", "Marcel@b.es")).await;
+    refused(&reply, "taken");
+    // Logged in, it is connected; from then on it opens that account.
+    let reply = browser.enter(&marcel, claims("2", "other@b.es")).await;
+    assert_eq!(reply.header("location"), "/");
+    let same = session(&browser.enter("", claims("2", "other@b.es")).await);
+    let account = site.get(&same, "/api/account").await.ok();
+    assert_eq!(account["name"], "marcel@b.es");
+    let reply = browser.enter(&marcel, claims("1", "eva@b.es")).await;
+    refused(&reply, "other");
+    site.delete(&marcel, "/api/account/google").await.ok();
+    let reply = browser.enter("", claims("2", "marcel@b.es")).await;
+    refused(&reply, "taken");
+
+    let person = format!("/api/people/{}", site.person(&marcel, "eva@b.es").await);
+    let body = json!({"disabled": true});
+    site.call(&marcel, Method::PATCH, &person, body).await.ok();
+    let reply = browser.enter("", claims("1", "eva@b.es")).await;
+    refused(&reply, "disabled");
+}
+
+#[tokio::test]
+async fn google_answers_that_are_not_believed() {
+    let browser = Browser::new(true).await;
+    browser.site.setup("marcel@b.es").await;
+    let code = BASE64_URL_SAFE_NO_PAD.encode(claims("1", "eva@b.es").to_string());
+
+    let (cookie, state) = browser.start().await;
+    let good = format!("state={state}&code={code}");
+    refused(&browser.back("", &good).await, "expired");
+    let foreign = format!("state={}&code={code}", "0".repeat(64));
+    refused(&browser.back(&cookie, &foreign).await, "expired");
+    let without = format!("code={code}");
+    refused(&browser.back(&cookie, &without).await, "expired");
+    let denied = format!("state={state}&error=access_denied");
+    refused(&browser.back(&cookie, &denied).await, "cancelled");
+    // A code that was issued to another browser.
+    let (_, _) = browser.start().await;
+    refused(&browser.back(&cookie, &good).await, "trouble");
+
+    for (key, value, reason) in [
+        ("iss", json!("https://evil.example"), "trouble"),
+        ("aud", json!("another app"), "trouble"),
+        ("exp", json!(1), "trouble"),
+        ("sub", json!(""), "trouble"),
+        ("email_verified", json!(false), "unverified"),
+    ] {
+        let mut claims = claims("1", "eva@b.es");
+        claims[key] = value;
+        refused(&browser.enter("", claims).await, reason);
+    }
+
+    // By invitation only: Google opens existing accounts, and creates none.
+    let browser = Browser::new(false).await;
+    browser.site.setup("marcel@b.es").await;
+    let reply = browser.enter("", claims("1", "eva@b.es")).await;
+    refused(&reply, "closed");
 }
 
 #[tokio::test]
 async fn invitations_and_what_the_admin_can_do() {
     let site = Site::new();
-    let admin = site.setup("marcel").await;
+    let admin = site.setup("marcel@b.es").await;
     let invitation = site.invite(&admin).await;
     let uri = "/api/links/use";
     let join =
@@ -398,14 +688,14 @@ async fn invitations_and_what_the_admin_can_do() {
         Value::Null
     );
     for (token, name, status) in [
-        ("guess", "eva", StatusCode::NOT_FOUND),
-        (&*invitation, "Marcel", StatusCode::CONFLICT),
+        ("guess", "eva@b.es", StatusCode::NOT_FOUND),
+        (&*invitation, "Marcel@b.es", StatusCode::CONFLICT),
         (&*invitation, "../eva", StatusCode::BAD_REQUEST),
     ] {
         site.post("", uri, join(token, name)).await.fails(status);
     }
-    let eva = cookie(&site.post("", uri, join(&invitation, "eva")).await);
-    site.post("", uri, join(&invitation, "otto"))
+    let eva = cookie(&site.post("", uri, join(&invitation, "eva@b.es")).await);
+    site.post("", uri, join(&invitation, "otto@b.es"))
         .await
         .fails(StatusCode::NOT_FOUND);
 
@@ -416,13 +706,13 @@ async fn invitations_and_what_the_admin_can_do() {
     let id = links[0]["id"].as_str().unwrap();
     let reply = site.delete(&admin, &format!("/api/links/{id}")).await;
     assert_eq!(reply.status, StatusCode::NO_CONTENT);
-    site.post("", uri, join(&unused, "otto"))
+    site.post("", uri, join(&unused, "otto@b.es"))
         .await
         .fails(StatusCode::NOT_FOUND);
 
     // Eva is nobody's admin.
-    let marcel_id = site.person(&admin, "marcel").await;
-    let eva_id = site.person(&admin, "eva").await;
+    let marcel_id = site.person(&admin, "marcel@b.es").await;
+    let eva_id = site.person(&admin, "eva@b.es").await;
     for (method, uri, body) in [
         (Method::GET, "/api/people".to_owned(), Value::Null),
         (
@@ -432,7 +722,7 @@ async fn invitations_and_what_the_admin_can_do() {
         ),
         (
             Method::DELETE,
-            format!("/api/people/{marcel_id}?confirm=marcel"),
+            format!("/api/people/{marcel_id}?confirm=marcel@b.es"),
             Value::Null,
         ),
         (
@@ -456,7 +746,7 @@ async fn invitations_and_what_the_admin_can_do() {
     site.call(&admin, Method::PATCH, &own, json!({"disabled": true}))
         .await
         .fails(StatusCode::BAD_REQUEST);
-    site.delete(&admin, &format!("{own}?confirm=marcel"))
+    site.delete(&admin, &format!("{own}?confirm=marcel@b.es"))
         .await
         .fails(StatusCode::BAD_REQUEST);
 
@@ -469,13 +759,13 @@ async fn invitations_and_what_the_admin_can_do() {
     site.get(&eva, "/api/state")
         .await
         .fails(StatusCode::UNAUTHORIZED);
-    site.login("eva", PASSWORD, "")
+    site.login("eva@b.es", PASSWORD, "")
         .await
         .fails(StatusCode::UNAUTHORIZED);
     site.call(&admin, Method::PATCH, &person, json!({"disabled": false}))
         .await
         .ok();
-    let eva = cookie(&site.login("eva", PASSWORD, "").await);
+    let eva = cookie(&site.login("eva@b.es", PASSWORD, "").await);
     assert_eq!(site.state(&eva).await["pins"].as_array().unwrap().len(), 1);
 
     // A password link ends the sessions when it is used, not before.
@@ -488,10 +778,13 @@ async fn invitations_and_what_the_admin_can_do() {
     let opened = site
         .post("", "/api/links/open", json!({"token": reset}))
         .await;
-    assert_eq!(opened.ok()["name"], "eva");
-    let new = json!({"token": reset, "name": "marcel", "password": "battery staple"});
+    assert_eq!(opened.ok()["name"], "eva@b.es");
+    let new = json!({"token": reset, "name": "marcel@b.es", "password": "Battery staple 2!"});
     let renewed = cookie(&site.post("", uri, new).await);
-    assert_eq!(site.get(&renewed, "/api/account").await.ok()["name"], "eva");
+    assert_eq!(
+        site.get(&renewed, "/api/account").await.ok()["name"],
+        "eva@b.es"
+    );
     site.get(&eva, "/api/state")
         .await
         .fails(StatusCode::UNAUTHORIZED);
@@ -500,7 +793,9 @@ async fn invitations_and_what_the_admin_can_do() {
     site.delete(&admin, &person)
         .await
         .fails(StatusCode::BAD_REQUEST);
-    let reply = site.delete(&admin, &format!("{person}?confirm=eva")).await;
+    let reply = site
+        .delete(&admin, &format!("{person}?confirm=eva@b.es"))
+        .await;
     assert_eq!(reply.status, StatusCode::NO_CONTENT);
     site.get(&renewed, "/api/state")
         .await
@@ -529,8 +824,8 @@ fn routes() -> Vec<String> {
 #[tokio::test]
 async fn nobody_reaches_the_car_of_somebody_else() {
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
-    let eva = site.join(&marcel, "eva").await;
+    let marcel = site.setup("marcel@b.es").await;
+    let eva = site.join(&marcel, "eva@b.es").await;
 
     // Eva has one of everything.
     let photo = site.photo(&eva).await;
@@ -816,7 +1111,7 @@ async fn nobody_reaches_the_car_of_somebody_else() {
 #[tokio::test]
 async fn a_new_account_starts_empty() {
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
+    let marcel = site.setup("marcel@b.es").await;
     let state = site.state(&marcel).await;
     assert_eq!(state["car"], json!({}));
     assert_eq!(state["parts"], json!({}));
@@ -852,8 +1147,8 @@ async fn backups_move_between_phone_and_account() {
     let backup = phone.get("/api/export").await.body;
 
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
-    let eva = site.join(&marcel, "eva").await;
+    let marcel = site.setup("marcel@b.es").await;
+    let eva = site.join(&marcel, "eva@b.es").await;
     site.photo(&marcel).await;
     let import = |who: &str, archive: &[u8]| {
         let request = Request::post(IMPORT)
@@ -881,8 +1176,8 @@ async fn backups_move_between_phone_and_account() {
 #[tokio::test]
 async fn several_cars() {
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
-    let eva = site.join(&marcel, "eva").await;
+    let marcel = site.setup("marcel@b.es").await;
+    let eva = site.join(&marcel, "eva@b.es").await;
     site.post(&marcel, "/api/pins", pin()).await.ok();
     let first = site.get(&marcel, "/api/account").await.ok()["car"].clone();
     let first = first.as_str().unwrap();
@@ -892,7 +1187,7 @@ async fn several_cars() {
         .await;
     assert_eq!(new.status, StatusCode::CREATED);
     let second = new.json()["id"].as_str().unwrap().to_owned();
-    let phone = cookie(&site.login("marcel", PASSWORD, "").await);
+    let phone = cookie(&site.login("marcel@b.es", PASSWORD, "").await);
     let open = |id: &str| format!("/api/cars/{id}/open");
     site.post(&marcel, &open(&second), Value::Null).await.ok();
     assert_eq!(site.state(&marcel).await["pins"], json!([]));
@@ -959,8 +1254,8 @@ async fn several_cars() {
 #[tokio::test]
 async fn own_models() {
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
-    let eva = site.join(&marcel, "eva").await;
+    let marcel = site.setup("marcel@b.es").await;
+    let eva = site.join(&marcel, "eva@b.es").await;
     let uri = "/api/model";
     let builtin = site.get(&eva, "/models/body.glb").await;
     assert_eq!(builtin.header("content-type"), "model/gltf-binary");
@@ -1106,8 +1401,8 @@ async fn storage_is_limited() {
         quota: 300 * 1024,
         ..settings()
     });
-    let marcel = site.setup("marcel").await;
-    let eva = site.join(&marcel, "eva").await;
+    let marcel = site.setup("marcel@b.es").await;
+    let eva = site.join(&marcel, "eva@b.es").await;
     // The empty database already takes some of it.
     let noise = |seed: u32| {
         let image = image::RgbImage::from_fn(300, 300, |x, y| {
@@ -1152,7 +1447,7 @@ async fn storage_is_limited() {
 #[tokio::test]
 async fn other_sites_cannot_write() {
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
+    let marcel = site.setup("marcel@b.es").await;
     let request = |headers: &[(&str, &str)]| {
         let mut request = Request::patch("/api/car")
             .header(header::COOKIE, &marcel)
@@ -1194,26 +1489,26 @@ async fn command_line() {
         let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
         cli::run(&args, data)
     };
-    run(&["user", "add", "marcel", "--admin"]).unwrap();
-    assert!(run(&["user", "add", "Marcel"]).is_err(), "taken");
-    assert!(run(&["user", "reset", "nobody"]).is_err());
+    run(&["user", "add", "marcel@b.es", "--admin"]).unwrap();
+    assert!(run(&["user", "add", "Marcel@b.es"]).is_err(), "taken");
+    assert!(run(&["user", "reset", "nobody@b.es"]).is_err());
     assert!(run(&["serve"]).is_err());
-    run(&["user", "reset", "marcel"]).unwrap();
+    run(&["user", "reset", "marcel@b.es"]).unwrap();
     run(&["user", "list"]).unwrap();
     // Setting up in the browser is over, and there is no password yet.
     site.post(
         "",
         "/api/setup",
-        json!({"code": site.code, "name": "eva", "password": PASSWORD}),
+        json!({"code": site.code, "name": "eva@b.es", "password": PASSWORD}),
     )
     .await
     .fails(StatusCode::CONFLICT);
-    site.login("marcel", "", "")
+    site.login("marcel@b.es", "", "")
         .await
         .fails(StatusCode::UNAUTHORIZED);
 
     let site = Site::new();
-    let marcel = site.setup("marcel").await;
+    let marcel = site.setup("marcel@b.es").await;
     let photo = site.photo(&marcel).await;
     site.post(&marcel, "/api/pins", pin()).await.ok();
     let target = tempfile::tempdir().unwrap();

@@ -13,7 +13,7 @@ use axum::{
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     middleware::{Next, from_fn, from_fn_with_state},
     response::{IntoResponse, Redirect, Response},
-    routing::{get, patch, post, put},
+    routing::{delete, get, patch, post, put},
 };
 use futures_util::StreamExt;
 use serde_json::{Value, json};
@@ -33,6 +33,7 @@ use crate::{
 mod address;
 mod cars;
 pub mod cli;
+mod google;
 mod login;
 mod model;
 mod people;
@@ -40,6 +41,7 @@ mod store;
 
 pub use address::Proxies;
 use cars::Garages;
+pub use google::Google;
 use login::{Passwords, Throttle, User};
 
 const DEFAULT_QUOTA_MB: u64 = 2048;
@@ -59,6 +61,9 @@ pub struct Settings {
     pub proxies: Proxies,
     /// Bytes per account.
     pub quota: u64,
+    /// Accounts for everybody, not only for the invited.
+    pub signup: bool,
+    pub google: Option<Google>,
 }
 
 impl Default for Settings {
@@ -68,6 +73,8 @@ impl Default for Settings {
             url: None,
             proxies: Proxies::default(),
             quota: DEFAULT_QUOTA_MB * 1024 * 1024,
+            signup: false,
+            google: None,
         }
     }
 }
@@ -97,6 +104,12 @@ impl Settings {
                 .with_context(|| format!("E46_QUOTA_MB must be a number, got {mb:?}"))?,
             None => defaults.quota,
         };
+        let google = match (var("E46_GOOGLE_ID")?, var("E46_GOOGLE_SECRET")?) {
+            (Some(id), Some(secret)) if url.is_some() => Some(Google::new(id, secret)),
+            (Some(_), Some(_)) => bail!("E46_GOOGLE_ID needs E46_URL: Google sends people there"),
+            (None, None) => None,
+            _ => bail!("set both E46_GOOGLE_ID and E46_GOOGLE_SECRET, or neither"),
+        };
         Ok(Some(Self {
             secure_cookie: match var("E46_SECURE_COOKIE")? {
                 Some(_) => flag("E46_SECURE_COOKIE")?,
@@ -106,6 +119,8 @@ impl Settings {
             proxies: Proxies::parse(&var("E46_TRUSTED_PROXIES")?.unwrap_or_default())
                 .context("E46_TRUSTED_PROXIES")?,
             quota,
+            signup: flag("E46_SIGNUP")?,
+            google,
         }))
     }
 }
@@ -182,8 +197,7 @@ impl Server {
         }
     }
 
-    fn set_cookie(&self, token: &str, seconds: i64) -> String {
-        let name = self.cookie_name();
+    fn set_cookie(&self, name: &str, token: &str, seconds: i64) -> String {
         let secure = if self.settings.secure_cookie {
             "; Secure"
         } else {
@@ -214,10 +228,15 @@ fn router(server: Shared) -> Router {
     Router::new()
         .route("/healthz", get(healthz))
         .route("/login", get(login_page))
+        .route("/register", get(login_page))
+        .route("/google", get(link_page))
         .route("/setup", get(setup_page))
         .route("/invite", get(link_page))
         .route("/reset", get(link_page))
-        .route("/api/login", post(login::login))
+        .route("/api/login", get(login::options).post(login::login))
+        .route("/api/register", post(login::register))
+        .route("/api/google/start", get(google::start))
+        .route("/api/google/callback", get(google::callback))
         .route("/api/setup", post(login::setup))
         .route("/api/links/open", post(login::open_link))
         .route("/api/links/use", post(login::use_link))
@@ -225,6 +244,7 @@ fn router(server: Shared) -> Router {
         .route("/api/logout-everywhere", post(login::logout_everywhere))
         .route("/api/account", get(cars::account))
         .route("/api/account/password", put(login::change_password))
+        .route("/api/account/google", delete(google::disconnect))
         .route("/api/cars", post(cars::create))
         .route("/api/cars/{id}", patch(cars::rename).delete(cars::delete))
         .route("/api/cars/{id}/open", post(cars::open))
@@ -235,7 +255,7 @@ fn router(server: Shared) -> Router {
         )
         .route("/api/people/{id}/reset", post(people::reset))
         .route("/api/links", get(people::links).post(people::invite))
-        .route("/api/links/{id}", axum::routing::delete(people::withdraw))
+        .route("/api/links/{id}", delete(people::withdraw))
         .fallback(gateway)
         .method_not_allowed_fallback(method_not_allowed)
         .layer(DefaultBodyLimit::max(JSON_LIMIT))
