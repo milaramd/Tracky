@@ -1,18 +1,28 @@
-// How the app looks: the place around the car, glass or solid panels, light or dark. Kept with the data, not in the browser:
+// How the app looks: the place around the car and the theme. Kept with the data, not in the browser:
 // the Android app serves itself from a new port at every start, so browser storage is empty each time.
-import { h, toast } from './ui.js';
+import { h, icon, toast } from './ui.js';
 import * as api from './api.js';
+import { lenses } from './glass.js';
 
-const DEFAULT = { place: 'garage', glass: true, clear: 60, mode: 'auto', marks: true }, root = document.documentElement;
+const THEMES = { frost: 'Frosted', liquid: 'Liquid', dark: 'Dark', light: 'Light' }, GLASS = new Set(['frost', 'liquid']);
+const DEFAULT = { place: 'garage', theme: 'liquid', clear: 60, clear_buttons: 60, mode: 'auto', marks: true }, root = document.documentElement;
 export class Look {
-  constructor(stage) { this.stage = stage; this.now = { ...DEFAULT }; this.list = []; }
+  constructor(stage) { this.stage = stage; this.now = { ...DEFAULT }; this.list = []; lenses(); }
   async start(saved) {
+    if (saved && !saved.theme) {   // from before there were themes
+      const { glass, ...old } = saved, light = old.mode === 'light' || old.mode === 'auto' && !matchMedia('(prefers-color-scheme: dark)').matches;
+      saved = { ...old, theme: glass ? 'frost' : light ? 'light' : 'dark', clear_buttons: Math.min(old.clear, 66) };
+    }
     this.now = { ...DEFAULT, ...saved }; this.theme();
     this.list = await fetch('/places/index.json').then(r => r.ok ? r.json() : []).catch(() => []);
     await this.go(this.now.place, true);
   }
   theme() {
-    const { glass, clear, mode, marks } = this.now; this.stage.showMarks = marks; root.toggleAttribute('data-glass', glass); root.style.setProperty('--solid', `${100 - clear}%`); root.style.colorScheme = mode === 'auto' ? '' : mode;
+    const { theme, clear, clear_buttons, mode, marks } = this.now, glass = GLASS.has(theme); this.stage.showMarks = marks; if (glass) root.dataset.glass = theme; else delete root.dataset.glass;
+    // liquid glass is clearer than frosted glass at the same setting, but just as solid at 100 %
+    const solid = k => `${theme === 'liquid' ? (100 - k) ** 1.5 / 10 : 100 - k}%`; root.style.setProperty('--solid', solid(clear)); root.style.setProperty('--solid-chip', solid(clear_buttons));
+    root.style.colorScheme = theme === 'light' ? 'light' : theme === 'frost' ? mode === 'auto' ? '' : mode : 'dark';
+    const b = document.getElementById('b-theme'); b.title = `Theme: ${THEMES[theme]}`; b.setAttribute('aria-label', `Theme: ${THEMES[theme]}. Change`);
     this.stage.behind = glass; this.stage.cache?.clear(); if (this.stage.ready) this.stage.apply(); this.stage.resize(); this.onTheme?.();
   }
   async go(id, first) {
@@ -24,10 +34,10 @@ export class Look {
     } catch (e) { toast('This place could not be loaded'); console.error(e); } finally { if (ticket === this.ticket) document.body.classList.remove('placing'); }
   }
   /** the theme button */
-  cycle() { const m = ['auto', 'dark', 'light']; this.set({ mode: m[(m.indexOf(this.now.mode) + 1) % 3] }); }
-  get icon() { return { auto: 'frost', dark: 'dark', light: 'light' }[this.now.mode]; }
+  cycle() { const all = Object.keys(THEMES), theme = all[(all.indexOf(this.now.theme) + 1) % all.length]; this.set({ theme }); toast(`Theme: ${THEMES[theme]}`); }
+  get icon() { return this.now.theme; }
   set(change) {
-    Object.assign(this.now, change); if ('place' in change) this.go(change.place); if (Object.keys(change).some(k => k !== 'place')) this.theme();
+    Object.assign(this.now, change); if ('place' in change) this.go(change.place); if (Object.keys(change).some(k => k !== 'place')) this.theme(); if (change.theme || change.mode) this.redraw?.();
     clearTimeout(this.timer); this.timer = setTimeout(() => api.saveLook(this.now).catch(e => toast(e.message)), 400);
   }
   /** the page behind the Background button */
@@ -37,12 +47,20 @@ export class Look {
       h('section', {}, h('h2', {}, 'Place'), h('div', { class: 'places' }, [{ id: 'studio', name: 'Studio' }, ...this.list].map(p => h('button', { type: 'button', 'aria-pressed': String(n.place === p.id), onclick: e => { this.set({ place: p.id }); mark(e); } },
         p.id === 'studio' ? h('i', { class: 'studio' }) : h('img', { src: `/places/${p.id}/thumb.webp`, alt: '', loading: 'lazy' }), h('span', {}, p.name)))))];
   }
-  /** the first sections of the settings page */
+  /** the first section of the settings page */
   appearance() {
-    const n = this.now, pick = (key, options) => h('div', { class: 'seg', role: 'group' }, options.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(n[key] === v), onclick: e => { this.set({ [key]: v }); mark(e); } }, l)));
-    const mark = e => { for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); if (range) range.disabled = !this.now.glass; };
-    const range = h('input', { type: 'range', id: 'clear', min: 0, max: 95, step: 1, value: n.clear, disabled: !n.glass, 'aria-label': 'Transparency', oninput: e => { this.set({ clear: +e.target.value }); out.textContent = `${e.target.value} %`; } }), out = h('output', { for: 'clear' }, `${n.clear} %`);
-    return [h('section', {}, h('h2', {}, 'Panels'), pick('glass', [[true, 'Glass'], [false, 'Solid']]), h('label', { class: 'slide' }, h('span', {}, 'Transparency'), out, range)),
-      h('section', {}, h('h2', {}, 'Colours'), pick('mode', [['auto', 'As the phone'], ['dark', 'Dark'], ['light', 'Light']]))];
+    const box = h('section', {}), slide = (key, label) => {
+      const out = h('output', { for: `op-${key}` }, `${100 - this.now[key]} %`);
+      return h('label', { class: 'slide' }, h('span', {}, label), out, h('input', { type: 'range', id: `op-${key}`, min: 5, max: 100, value: 100 - this.now[key], oninput: e => { this.set({ [key]: 100 - e.target.value }); out.textContent = `${e.target.value} %`; } }));
+    };
+    const pick = (key, options, cls) => h('div', { class: `seg ${cls ?? ''}`, role: 'group' }, options.map(([v, ...label]) => h('button', { type: 'button', id: `${key}-${v}`, 'aria-pressed': String(this.now[key] === v), onclick: () => this.set({ [key]: v }) }, label)));
+    this.redraw = () => {
+      const { theme } = this.now, focus = box.contains(document.activeElement) && document.activeElement.id;
+      box.replaceChildren(...[h('h2', {}, 'Theme'), pick('theme', Object.entries(THEMES).map(([id, l]) => [id, icon(id), l]), 'themes'),
+        theme === 'frost' && pick('mode', [['auto', 'As the phone'], ['dark', 'Dark'], ['light', 'Light']]),
+        GLASS.has(theme) && [slide('clear_buttons', 'Opacity of the buttons'), slide('clear', 'Opacity of the panels')]].flat().filter(Boolean));
+      if (focus) document.getElementById(focus)?.focus();
+    };
+    this.redraw(); return [box];
   }
 }
