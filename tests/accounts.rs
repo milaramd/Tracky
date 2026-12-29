@@ -1025,6 +1025,14 @@ async fn nobody_reaches_the_car_of_somebody_else() {
             )],
         ),
         (
+            "/api/settings/prefs",
+            vec![(
+                Method::PUT,
+                "/api/settings/prefs".into(),
+                json!({"tab": "car"}),
+            )],
+        ),
+        (
             "/api/custom-parts",
             vec![(
                 Method::POST,

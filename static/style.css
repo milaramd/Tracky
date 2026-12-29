@@ -145,6 +145,10 @@ body.enter{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;h
 /* == end of controls == */
 
 /* == settings page == */
+.prefs{display:grid;gap:14px}.prefs>button{justify-self:start}.prefs>h2{margin:0}.prefs .slide{margin:0}.prefs .switch>span{display:grid}
+[data-text=large]{--text:1.12}[data-text=larger]{--text:1.25}[data-text] :is(#panel,dialog){zoom:var(--text)}
+[data-text] dialog{max-width:calc((100vw - 24px)/var(--text));max-height:calc((100dvh - 32px)/var(--text))}
+[data-no-names] #tip{display:none}
 
 /* == end of settings == */
 

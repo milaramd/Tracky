@@ -13,6 +13,7 @@ use crate::{
     parts::{self, PartState, PartStatus},
     photos::{self, Photo},
     pins::{self, Pin, PinStatus},
+    prefs::{self, Prefs},
     purchases::{self, Listed},
     shopping_view::{self, ShoppingView},
     tune,
@@ -32,6 +33,7 @@ pub struct Overview {
     shopping_view: ShoppingView,
     look: Option<Look>,
     tune: Option<serde_json::Value>,
+    prefs: Prefs,
     /// Parts per status, plus `parts`, `pins_open`, `photos` and `events` totals.
     counts: BTreeMap<&'static str, usize>,
     version: &'static str,
@@ -88,6 +90,7 @@ pub async fn get(State(app): State<Shared>) -> ApiResult<Json<Overview>> {
                 shopping_view: shopping_view::load(&tx)?,
                 look: look::load(&tx)?,
                 tune: tune::load(&tx)?,
+                prefs: prefs::load(&tx)?,
                 counts,
                 version: env!("CARGO_PKG_VERSION"),
             }))

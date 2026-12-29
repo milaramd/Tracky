@@ -1,5 +1,5 @@
 // Side panel (bottom sheet on a phone): zone, work list, catalogue, damage, car.
-import { h, icon, toast, guard, dialog, confirmBox, field, select, today, km, euro, cents, fmtRef, copy } from './ui.js';
+import { h, icon, toast, guard, dialog, confirmBox, field, select, today, km, fromKm, toKm, distanceUnit, euro, cents, fmtRef, copy } from './ui.js';
 import * as api from './api.js';
 import * as shopping from './shopping.js';
 import * as account from './account.js';
@@ -106,13 +106,12 @@ export class Panel {
   eventForm(p, kind) {
     const st = api.partState(p.id), own = store.state.purchases.filter(x => x.part_id === p.id), offer = own.find(x => x.status === 'bought') ?? own[0], paid = own.some(x => x.status === 'bought');
     const f = h('form', {},
-      h('div', { class: 'grid2' }, field('Date', h('input', { id: 'ev-date', type: 'date', required: true, value: today() })), field('Odometer (km)', h('input', { id: 'ev-km', inputMode: 'numeric', value: store.state.car.km ?? '' })),
+      h('div', { class: 'grid2' }, field('Date', h('input', { id: 'ev-date', type: 'date', required: true, value: today() })), field(`Odometer (${distanceUnit()})`, h('input', { id: 'ev-km', inputMode: 'numeric', value: fromKm(store.state.car.km) })),
         kind === 'replaced' && [field('Brand', h('input', { id: 'ev-brand', value: offer?.brand ?? st.chosen_brand ?? '', maxLength: 80 })), field('Part number fitted', h('input', { id: 'ev-ref', value: offer?.ref ?? st.chosen_ref ?? st.oem_override ?? p.oem ?? '', maxLength: 80 })), !paid && field('Price paid (€)', h('input', { id: 'ev-cost', inputMode: 'decimal', value: offer?.unit_cents != null ? (offer.unit_cents * offer.qty / 100).toFixed(2) : '' }))]),
       field('Notes', h('textarea', { id: 'ev-note', rows: 3, maxLength: 4000 })), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, kind === 'replaced' ? 'Save replacement' : 'Save check')));
     const d = dialog(p.name, f), v = id => f.querySelector(`#${id}`)?.value.trim() || null;
     f.addEventListener('submit', guard(async e => {
-      const n = v('ev-km') && parseInt(v('ev-km').replace(/\D/g, ''), 10);
-      await api.addEvent({ part_id: p.id, kind, date: v('ev-date'), km: n || null, brand: v('ev-brand'), ref: v('ev-ref'), note: v('ev-note') ?? '' });
+      await api.addEvent({ part_id: p.id, kind, date: v('ev-date'), km: toKm(v('ev-km'), store.state.car.km), brand: v('ev-brand'), ref: v('ev-ref'), note: v('ev-note') ?? '' });
       // money lives in the shopping list only, so it is counted once
       const cost = v('ev-cost') && cents(v('ev-cost'));
       if (cost != null) await (offer ? api.patchPurchase(offer.id, { status: 'bought', bought_on: v('ev-date'), qty: 1, unit_cents: cost }) : api.addPurchase({ part_id: p.id, kind: 'part', brand: v('ev-brand'), ref: v('ev-ref'), unit_cents: cost, status: 'bought', bought_on: v('ev-date') }));
@@ -215,7 +214,7 @@ export class Panel {
       account.switcher(this),
       h('dl', {}, [['Model', c.model], ['Type code', [c.type_code, c.market].filter(Boolean).join(', ')], ['Engine', c.engine], ['Gearbox', c.gearbox], ['Steering', c.steering], ['VIN serial', c.vin7]].map(([a, b]) => b && [h('dt', {}, a), h('dd', {}, b)])),
       c.production && h('section', {}, h('h2', {}, 'Where it sits in production'), bar(c.production.month_no, c.production.month_total, `${c.type_code} cars built in July 1999`), bar(c.production.total_no, c.production.total, `across all ${c.type_code} production`)),
-      h('section', {}, h('div', { class: 'grid2' }, field('Odometer (km)', h('input', { id: 'car-km', inputMode: 'numeric', value: c.km ?? '', onchange: e => save({ km: parseInt(e.target.value.replace(/\D/g, ''), 10) || null }) })), field('Paint shown on the model', h('input', { id: 'car-paint', type: 'color', value: c.paint ?? '#0b0b0d', onchange: e => save({ paint: e.target.value }) }))),
+      h('section', {}, h('div', { class: 'grid2' }, field(`Odometer (${distanceUnit()})`, h('input', { id: 'car-km', inputMode: 'numeric', value: fromKm(c.km), onchange: e => save({ km: toKm(e.target.value, c.km) }) })), field('Paint shown on the model', h('input', { id: 'car-paint', type: 'color', value: c.paint ?? '#0b0b0d', onchange: e => save({ paint: e.target.value }) }))),
         field('Number plate', h('input', { id: 'car-plate', value: c.plate ?? '', maxLength: 12, onchange: e => save({ plate: e.target.value.trim().toUpperCase() }) })),
         field('Notes', h('textarea', { id: 'car-notes', rows: 3, maxLength: 4000, value: c.notes ?? '', onchange: e => save({ notes: e.target.value }) }))),
       h('section', {}, h('div', { class: 'dhead' }, h('h2', {}, 'Photos of the car'), this.photoButton('car', 'car')), this.gallery('car', 'car')),
