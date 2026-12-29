@@ -19,7 +19,7 @@ class App {
       const [, models] = await Promise.all([api.load(groupOf), fetch('/models/models.json').then(r => r.json())]);
       for (const [node, ids] of Object.entries(models.nodes)) for (const id of ids) this.nodeMap.set(id, [...(this.nodeMap.get(id) ?? []), node]);
       this.nodes = models.nodes;
-      this.panel.show({ name: 'work' }); this.sync(); api.onChange(() => this.sync());
+      this.panel.show({ name: 'work' }); this.settings.start(); this.sync(); api.onChange(() => this.sync());
       await this.stage.load(models.files, k => { bar.value = k; });
       await this.skin.start(store.state.look); this.settings.start(store.state.prefs); this.sync(true); $('loading').remove(); await this.tune.start(store.state.tune); this.press();
     } catch (e) { $('loading').replaceChildren(h('p', {}, 'The car could not be loaded. ', e.message), h('button', { type: 'button', onclick: () => location.reload() }, 'Try again')); console.error(e); return; }
