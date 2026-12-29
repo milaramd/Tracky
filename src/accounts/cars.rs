@@ -398,10 +398,13 @@ mod tests {
         let own = assets::data_file(dir.path(), "catalog.json")
             .unwrap()
             .unwrap();
-        let own: Value = serde_json::from_slice(&own).unwrap();
+        let mut own: Value = serde_json::from_slice(&own).unwrap();
+        own["car"]["vin7"] = "XY12345".into();
+        own["car"]["production"] = serde_json::json!({"total_no": 1});
+        fs::write(dir.path().join("catalog.json"), own.to_string()).unwrap();
         let neutral = neutral_catalog(dir.path()).unwrap();
         let text = std::str::from_utf8(neutral.json()).unwrap();
-        for private in [own["car"]["vin7"].as_str().unwrap(), "this car was built"] {
+        for private in ["XY12345", "this car was built"] {
             assert!(!text.contains(private), "{private}");
         }
         let neutral: Value = serde_json::from_str(text).unwrap();
