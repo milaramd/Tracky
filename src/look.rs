@@ -42,6 +42,12 @@ pub struct Look {
     /// The same for the buttons on the 3D view.
     #[serde(skip_serializing_if = "Option::is_none")]
     clear_buttons: Option<u8>,
+    /// Blur behind the panels in px. Missing: what the theme has.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    blur: Option<u8>,
+    /// The same for the buttons.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    blur_buttons: Option<u8>,
     /// Light or dark for the frosted glass.
     mode: Mode,
     /// Damage marks on the model.
@@ -59,8 +65,11 @@ impl Validate for Look {
         if self.place.is_empty() || self.place.len() > 40 || !self.place.chars().all(plain) {
             return Err("place is not a valid name".into());
         }
-        if self.clear.max(self.clear_buttons.unwrap_or(0)) > 95 {
-            return Err("clear and clear_buttons must be 0 to 95".into());
+        if self.clear.max(self.clear_buttons.unwrap_or(0)) > 100 {
+            return Err("clear and clear_buttons must be 0 to 100".into());
+        }
+        if self.blur.max(self.blur_buttons) > Some(40) {
+            return Err("blur and blur_buttons must be 0 to 40".into());
         }
         Ok(())
     }
