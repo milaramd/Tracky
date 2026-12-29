@@ -1,5 +1,5 @@
 // Accounts, cars and own 3D models. Only on a server with accounts: it marks the page, everywhere else nothing here shows.
-import { h, icon, toast, guard, dialog, confirmBox, field, copy } from './ui.js';
+import { h, icon, toast, guard, dialog, confirmBox, field, copy, km, today } from './ui.js';
 import * as api from './api.js';
 
 const { accounts, car } = document.documentElement.dataset;
@@ -7,6 +7,7 @@ if (car) api.headers['x-e46-car'] = car;   // two tabs with different cars must 
 
 const get = url => api.call('GET', url), send = (method, url, body) => api.call(method, url, body ?? {});
 const mb = n => n < 1e9 ? `${Math.ceil(n / 1048576)} MB` : `${(n / 1073741824).toFixed(1)} GB`;
+const long = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 let fetched = 0, me = null, people = null, links = null, panel = null;
 
@@ -24,27 +25,59 @@ const secret = (id, label, fresh, hint) => field(label, h('input', { id, type: '
 /** name of the open car; undefined without accounts */
 export const carName = () => me?.cars.find(c => c.id === me.car)?.name;
 
-/** below the title: which car is shown */
+/** below the title of the car tab: which car is shown */
 export function switcher(p) {
   if (!accounts) return null;
   watch(p);
   if (!me) return null;
   return h('div', { class: 'cars' },
-    me.cars.length > 1 && field('Car', h('select', { id: 'car-open', onchange: guard(async e => { await send('POST', `/api/cars/${e.target.value}/open`); leave('/'); }) }, me.cars.map(c => h('option', { value: c.id, selected: c.id === me.car }, c.name)))),
-    h('div', { class: 'actions' }, button('Rename', () => nameForm('Rename this car', carName(), async name => { await send('PATCH', `/api/cars/${me.car}`, { name }); await reload(); })), button('Details', detailsForm),
-      me.cars.length < me.max_cars && button([icon('plus'), 'Add a car'], () => nameForm('Add a car', '', async name => { const c = await send('POST', '/api/cars', { name }); await send('POST', `/api/cars/${c.id}/open`); leave('/'); }, 'It starts empty, with the parts and model of an E46 sedan.')),
-      me.cars.length > 1 && button('Delete', async () => { if (await confirmBox(`Delete ${carName()} with its photos, history and purchases? Download a backup first if in doubt.`, 'Delete this car')) { await api.call('DELETE', `/api/cars/${me.car}?confirm=${encodeURIComponent(carName())}`); leave('/'); } }, 'danger')));
+    me.cars.length > 1 && field('Car', h('select', { id: 'car-open', onchange: guard(e => openCar(e.target.value)) }, me.cars.map(c => h('option', { value: c.id, selected: c.id === me.car }, c.name)))),
+    h('div', { class: 'actions' }, button([icon('pencil'), 'Edit details'], detailsForm), button([icon('car'), 'All your cars'], () => p.show({ name: 'profile' }))));
+}
+async function openCar(id) { await send('POST', `/api/cars/${id}/open`); leave('/'); }
+
+/** A toast sits behind an open dialog, so a form shows its own errors. */
+function formDialog(title, yes, save, ...kids) {
+  const bad = h('p', { role: 'alert', class: 'model-error' }), go = h('button', { type: 'submit', class: 'primary' }, yes), f = h('form', {}, kids, bad, h('footer', {}, go)), d = dialog(title, f);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); go.disabled = true; bad.textContent = '';
+    try { await save(id => f.querySelector(`#${id}`).value); d.close(); } catch (err) { bad.textContent = err.message; } finally { go.disabled = false; }
+  });
+}
+function nameForm(title, value, save, hint) {
+  formDialog(title, 'Save', v => save(v('acc-name').trim()), field('Name', h('input', { id: 'acc-name', required: true, maxLength: 60, value }), hint));
 }
 
-function nameForm(title, value, save, hint) {
-  const f = h('form', {}, field('Name', h('input', { id: 'acc-name', required: true, maxLength: 60, value }), hint), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, 'Save'))), d = dialog(title, f);
-  f.addEventListener('submit', guard(async () => { await save(f.querySelector('input').value.trim()); d.close(); }));
-}
+const isDate = v => /^\d{4}-\d\d-\d\d$/.test(v ?? '');
+/** The build date used to be free text, like July 1999. */
+export const built = v => isDate(v) ? long(`${v}T00:00`) : v;
+const openInfo = () => ({ ...api.store.catalog.car, ...api.store.state.car });
+/** of the open car */
 function detailsForm() {
-  const F = { model: 'Model', body: 'Body', built: 'Built', type_code: 'Type code', engine: 'Engine', gearbox: 'Gearbox', steering: 'Steering', vin7: 'VIN serial' }, c = { ...api.store.catalog.car, ...api.store.state.car };
-  const f = h('form', {}, h('div', { class: 'grid2' }, Object.entries(F).map(([k, l]) => field(l, h('input', { id: `det-${k}`, maxLength: 80, value: c[k] ?? '' })))), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, 'Save'))), d = dialog('Details of the car', f);
-  f.addEventListener('submit', guard(async () => { await api.patchCar(Object.fromEntries(Object.keys(F).map(k => [k, f.querySelector(`#det-${k}`).value.trim() || null]))); d.close(); }));
+  const c = openInfo(), F = { model: 'Model', body: 'Body', engine: 'Engine', gearbox: 'Gearbox', steering: 'Steering', type_code: 'Type code' }, was = { ...c, built: isDate(c.built) ? c.built : null };
+  const vin = h('input', { id: 'det-vin', maxLength: 17, value: c.vin ?? '', pattern: '[A-HJ-NPR-Za-hj-npr-z0-9]{17}', title: '17 letters and numbers, without I, O and Q', autocomplete: 'off', spellcheck: false });
+  formDialog('Details of the car', 'Save', async v => {
+    const patch = {};   // only what was changed: the rest stays with the catalogue
+    for (const k of ['plate', 'built', 'vin', ...Object.keys(F)]) { let x = v(`det-${k}`).trim() || null; if (x && (k === 'plate' || k === 'vin')) x = x.toUpperCase(); if (x !== (was[k] ?? null)) patch[k] = x; }
+    await api.patchCar(patch);
+  }, h('div', { class: 'grid2', style: 'align-items:start' }, field('Number plate', h('input', { id: 'det-plate', maxLength: 12, value: c.plate ?? '' })), field('Build date', h('input', { id: 'det-built', type: 'date', max: today(), value: was.built ?? '' }), c.built && !was.built && `Now: ${c.built}`)),
+  field('VIN', vin, `17 letters and numbers, without I, O and Q${c.vin7 && !c.vin ? `. So far only the serial, ${c.vin7}` : ''}`),
+  h('div', { class: 'grid2' }, Object.entries(F).map(([k, l]) => field(l, h('input', { id: `det-${k}`, maxLength: 80, value: c[k] ?? '' })))));
 }
+
+/** One car of the profile page. The open one comes from memory, so that a change shows at once. */
+function card(c) {
+  const open = !me || c.id === me.car, { parts, pins } = api.store.state, i = open ? openInfo() : c.info;
+  const todo = open ? Object.values(parts).filter(s => s.status === 'todo').length : c.todo, damage = open ? pins.filter(p => p.status !== 'fixed').length : c.damage;
+  const rows = [['Build date', built(i.built) ?? 'Not set'], ['Number plate', i.plate || 'Not set'], ['VIN', i.vin ?? (i.vin7 ? `Serial ${i.vin7}` : 'Not set')], ['Model', i.model], ['Body', i.body], ['Engine', i.engine], ['Gearbox', i.gearbox], ['Steering', i.steering], ['Type code', i.type_code], ['Odometer', km(i.km)]];
+  return h('article', { class: 'car-card', data: { open } },
+    h('header', {}, icon('car'), h('div', {}, h('h3', {}, c.name), h('small', {}, `${todo} to replace, ${damage} open damage mark${damage === 1 ? '' : 's'}`)), me && open && h('span', { class: 'tag' }, 'Open now')),
+    h('dl', {}, rows.map(([a, b]) => b && [h('dt', {}, a), h('dd', {}, b)])),
+    h('div', { class: 'actions' }, open ? button([icon('pencil'), 'Edit details'], detailsForm) : button('Open this car', () => openCar(c.id), 'primary'),
+      me && button('Rename', () => nameForm('Rename this car', c.name, async name => { await send('PATCH', `/api/cars/${c.id}`, { name }); await reload(); })),
+      me?.cars.length > 1 && button('Delete', async () => { if (await confirmBox(`Delete ${c.name} with its photos, history and purchases? Download a backup first if in doubt.`, 'Delete this car')) { await api.call('DELETE', `/api/cars/${c.id}?confirm=${encodeURIComponent(c.name)}`); if (open) leave('/'); else await reload(); } }, 'danger')));
+}
+const addCar = () => nameForm('Add a car', '', async name => { const c = await send('POST', '/api/cars', { name }); await openCar(c.id); }, 'It starts empty, with the parts and model of an E46 sedan.');
 
 /** at the end of the car tab */
 export function model() {
@@ -57,22 +90,26 @@ function watch(p) { panel = p; if (Date.now() - fetched > 2e4) { fetched = Date.
 /** the page behind the profile button */
 export function profile(p) {
   if (accounts) watch(p);
-  if (!me) return [h('h1', {}, 'Profile'), h('p', { class: 'empty' }, accounts ? 'Loading' : 'This copy of the app has no accounts.')];
+  if (!me) return [h('h1', {}, 'Profile'), accounts ? h('p', { class: 'empty' }, 'Loading') : [h('p', { class: 'empty' }, 'This copy of the app has no account.'), h('section', {}, h('h2', {}, 'Your car'), card({ name: openInfo().name }))]];
   return [h('h1', {}, 'Profile'),
-    h('section', {}, h('h2', {}, 'Account'), h('p', {}, 'Logged in as ', h('b', {}, me.name)),
-      h('div', { class: 'bar' }, h('p', {}, `${mb(me.used)} of ${mb(me.quota)} used`), h('div', {}, h('i', { style: `width:${Math.min(100, me.used / me.quota * 100)}%` }))),
-      h('div', { class: 'actions' }, me.has_password && button('Change password', passwordForm), me.google === false && h('a', { class: 'btn', href: '/api/google/start' }, 'Connect Google'), me.google && me.has_password && button('Disconnect Google', async () => { if (await confirmBox('Log in only with your password from now on? Your other devices are logged out.', 'Disconnect Google')) { await api.call('DELETE', '/api/account/google'); await reload(); } }), button('Log out', () => out('/api/logout')), button('Log out everywhere', async () => { if (await confirmBox('Log out on all your devices?', 'Log out everywhere')) await out('/api/logout-everywhere'); }))),
+    h('section', { class: 'me' }, h('dl', {},
+      h('dt', {}, 'Email'), h('dd', {}, me.name, me.admin && h('span', { class: 'tag' }, 'Admin')),
+      h('dt', {}, 'Member since'), h('dd', {}, long(me.since)),
+      h('dt', {}, 'Password'), h('dd', {}, me.has_password ? [h('span', { role: 'img', 'aria-label': 'Hidden' }, '••••••••••'), h('button', { type: 'button', class: 'plain', id: 'pw-edit', 'aria-label': 'Change password', title: 'Change password', onclick: passwordForm }, icon('pencil'))] : 'None, you log in with Google'),
+      me.google != null && [h('dt', {}, 'Google'), h('dd', {}, me.google ? 'Connected' : 'Not connected', me.google === false && h('a', { class: 'btn', href: '/api/google/start' }, 'Connect'), me.google && me.has_password && button('Disconnect', async () => { if (await confirmBox('Log in only with your password from now on? Your other devices are logged out.', 'Disconnect Google')) { await api.call('DELETE', '/api/account/google'); await reload(); } }))])),
+    h('section', {}, h('h2', {}, `Cars (${me.cars.length})`), me.cars.map(card), me.cars.length < me.max_cars ? h('button', { type: 'button', class: 'wide-btn', onclick: addCar }, icon('plus'), 'Add a car') : h('p', { class: 'muted' }, `An account has at most ${me.max_cars} cars.`)),
+    h('section', {}, h('h2', {}, 'Storage'), h('div', { class: 'bar' }, h('p', {}, `${mb(me.used)} of ${mb(me.quota)} used`), h('div', {}, h('i', { style: `width:${Math.min(100, me.used / me.quota * 100)}%` })))),
+    h('section', {}, h('h2', {}, 'Log out'), h('div', { class: 'actions' }, button('Log out', () => out('/api/logout')), button('Log out everywhere', async () => { if (await confirmBox('Log out on all your devices?', 'Log out everywhere')) await out('/api/logout-everywhere'); }))),
     me.admin && people && adminSection(),
   ];
 }
 const out = async url => { await send('POST', url); leave('/login'); };
 
 function passwordForm() {
-  const f = h('form', {}, h('input', { type: 'text', autocomplete: 'username', value: me.name, hidden: true, readOnly: true }), secret('pw-old', 'Current password'), secret('pw-new', 'New password', true, 'At least 13 characters, with an upper and a lower case letter, a number and a symbol'), secret('pw-again', 'New password again', true), h('p', { class: 'muted' }, `Your other devices are logged out${me.google ? ' and Google is disconnected' : ''}.`), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, 'Save password'))), d = dialog('Change password', f), v = id => f.querySelector(id).value;
-  f.addEventListener('submit', guard(async () => {
-    if (v('#pw-new') !== v('#pw-again')) throw new Error('The two new passwords are not the same');
-    await send('PUT', '/api/account/password', { current: v('#pw-old'), new: v('#pw-new') }); d.close(); toast('Password changed'); await reload();
-  }));
+  formDialog('Change password', 'Save password', async v => {
+    if (v('pw-new') !== v('pw-again')) throw new Error('The two new passwords are not the same');
+    await send('PUT', '/api/account/password', { current: v('pw-old'), new: v('pw-new') }); toast('Password changed'); await reload();
+  }, h('input', { type: 'text', autocomplete: 'username', value: me.name, hidden: true, readOnly: true }), secret('pw-old', 'Current password'), secret('pw-new', 'New password', true, 'At least 13 characters, with an upper and a lower case letter, a number and a symbol'), secret('pw-again', 'New password again', true), h('p', { class: 'muted' }, `Your other devices are logged out${me.google ? ' and Google is disconnected' : ''}.`));
 }
 
 function modelForm() {
@@ -113,6 +150,5 @@ function adminSection() {
     h('button', { type: 'button', class: 'wide-btn', onclick: inviteForm }, icon('plus'), 'Invite someone'));
 }
 function inviteForm() {
-  const f = h('form', {}, field('Who is it for?', h('input', { id: 'inv-note', maxLength: 60 }), 'Only for your own list'), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, 'Create link'))), d = dialog('Invite someone', f);
-  f.addEventListener('submit', guard(async () => { const link = await send('POST', '/api/links', { note: f.querySelector('input').value.trim() }); d.close(); linkDialog('Invitation', link, 'Send this link. It works once, for 7 days.'); await reload(); }));
+  formDialog('Invite someone', 'Create link', async v => { const link = await send('POST', '/api/links', { note: v('inv-note').trim() }); linkDialog('Invitation', link, 'Send this link. It works once, for 7 days.'); await reload(); }, field('Who is it for?', h('input', { id: 'inv-note', maxLength: 60 }), 'Only for your own list'));
 }

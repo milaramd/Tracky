@@ -1306,6 +1306,82 @@ async fn several_cars() {
 }
 
 #[tokio::test]
+async fn the_profile_shows_every_car() {
+    let site = Site::new();
+    let marcel = site.setup("marcel@b.es").await;
+    let eva = site.join(&marcel, "eva@b.es").await;
+    let data = json!({"plate": "SECRET", "vin": "WBAAM11050XY12345", "built": "1999-07-14", "engine": "M52", "notes": "SECRET 2"});
+    site.call(&marcel, Method::PATCH, "/api/car", data)
+        .await
+        .ok();
+    site.post(&marcel, "/api/pins", pin()).await.ok();
+    let todo = json!({"status": "todo"});
+    site.call(&marcel, Method::PUT, &format!("/api/parts/{PART}"), todo)
+        .await
+        .ok();
+    let name = json!({"name": "Winter"});
+    let new = site.post(&marcel, "/api/cars", name).await.json();
+    let open = format!("/api/cars/{}/open", new["id"].as_str().unwrap());
+    let folders = site.cars().len();
+
+    // The second car has no files before it is opened, and the list creates none.
+    let plain = json!({"body": "Sedan", "type_code": "AM11"});
+    for round in 0..2 {
+        let account = site.get(&marcel, "/api/account").await.ok();
+        let since = account["since"].as_str().unwrap();
+        assert!(chrono::DateTime::parse_from_rfc3339(since).is_ok());
+        let cars = &account["cars"];
+        assert_eq!(
+            cars[0]["info"],
+            json!({"plate": "SECRET", "vin": "WBAAM11050XY12345", "built": "1999-07-14", "engine": "M52", "body": "Sedan", "type_code": "AM11"})
+        );
+        assert_eq!(
+            (&cars[0]["todo"], &cars[0]["damage"]),
+            (&json!(1), &json!(1))
+        );
+        assert_eq!(cars[1]["info"], plain);
+        assert_eq!(
+            (&cars[1]["todo"], &cars[1]["damage"]),
+            (&json!(0), &json!(0))
+        );
+        if round == 0 {
+            assert_eq!(site.cars().len(), folders);
+            // From here on the first car is the one that is not open.
+            site.post(&marcel, &open, Value::Null).await.ok();
+            site.state(&marcel).await;
+        }
+    }
+
+    // Nothing of it for Eva, and nothing of the car that the built-in catalogue describes.
+    let account = site.get(&eva, "/api/account").await.ok();
+    assert_eq!(account["cars"].as_array().unwrap().len(), 1);
+    assert_eq!(account["cars"][0]["info"], plain);
+    assert!(!account.to_string().contains("SECRET"));
+
+    // A broken car does not hide the others.
+    for car in site.cars() {
+        if car.join("e46.db").exists() {
+            fs::write(car.join("catalog.json"), "broken").unwrap();
+        }
+    }
+    let dir = site.dir.path().join("users");
+    let user = fs::read_dir(dir)
+        .unwrap()
+        .map(|e| {
+            e.unwrap()
+                .path()
+                .join("cars")
+                .join(new["id"].as_str().unwrap())
+        })
+        .find(|car| car.exists())
+        .unwrap();
+    fs::write(user.join("e46.db"), "broken").unwrap();
+    let account = site.get(&marcel, "/api/account").await.ok();
+    assert_eq!(account["cars"][0]["info"]["plate"], "SECRET");
+    assert_eq!(account["cars"][1]["info"], plain);
+}
+
+#[tokio::test]
 async fn own_models() {
     let site = Site::new();
     let marcel = site.setup("marcel@b.es").await;

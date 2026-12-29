@@ -110,7 +110,6 @@ impl Catalog {
         self.shopping_zones.get(zone).map(String::as_str)
     }
 
-    #[cfg(test)]
     pub fn json(&self) -> &[u8] {
         &self.json
     }

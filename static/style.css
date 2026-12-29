@@ -153,5 +153,8 @@ body.enter{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;h
 /* == end of settings == */
 
 /* == profile and cars == */
+.car-card{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px}.car-card+.car-card{margin-top:10px}.car-card[data-open=true]{border-color:var(--select)}
+.car-card header{display:flex;align-items:center;gap:12px}.car-card header>div{flex:1}.car-card header small{display:block}.car-card .tag,.me .tag{flex:none;margin:0}.car-card h3{font-size:17px;overflow-wrap:anywhere}
+.car-card dd,.me dd{overflow-wrap:anywhere}.me dl{align-items:center}.me dd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:30px}.me dd .btn,.me dd button:not(.plain){min-height:38px;font-size:14px}
 
 /* == end of profile == */
