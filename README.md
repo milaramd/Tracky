@@ -5,17 +5,26 @@ built in; data lives in SQLite plus a directory of photos.
 
 ## Quick start
 
-The archive ships a Linux x86_64 build and a filled database (work list, damage marks, photos):
-
 ```sh
-E46_DATA=./data-dir ./bin/e46          # http://127.0.0.1:8046
+cargo run --release                    # http://127.0.0.1:8046, data in ./data-dir
 ```
+
+A new data folder starts with the work list from `data/seed.json`. To bring your own data along, use Download backup on the phone
+and Restore backup here (Car tab).
 
 To open it from a phone on the same network, set a password:
 
 ```sh
-E46_BIND=0.0.0.0:8046 E46_PASSWORD=something-long E46_DATA=./data-dir ./bin/e46
+E46_BIND=0.0.0.0:8046 E46_PASSWORD=something-long ./target/release/e46
 ```
+
+### Not in the repository
+
+- `android/e46.keystore` and `android/signing.properties`: the key the phone app is signed with. Android only installs an update over the
+  old app if it has the same signature, so keep a copy somewhere safe and never commit it. Without them the build uses the debug key.
+- `android/app/src/main/assets/initial.zip`: data a fresh install of the phone app starts with. Optional.
+- `tools/*.blend`: the working files of the 3D model. Only the scripts in `tools/` need them; the finished models are in `static/`.
+  Those scripts use the path `/home/claude/e46`, so link it to your copy first: `sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/e46`.
 
 ## Shopping and costs
 
