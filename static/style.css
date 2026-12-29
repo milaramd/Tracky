@@ -141,6 +141,10 @@ body.enter{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;h
 /* == end of themes == */
 
 /* == controls on the 3D view == */
+#views button#views-open{width:44px;min-height:44px;padding:0;border-radius:50%}#views-open .icon{transition:transform .22s}#views-open[aria-expanded=true] .icon{transform:rotate(180deg)}
+#views{align-items:center}#viewlist{display:flex;gap:6px}#viewlist button{flex:none;transition:opacity .2s,transform .24s cubic-bezier(.2,.8,.3,1),visibility 0s}
+[aria-expanded=false]+#viewlist button{opacity:0;visibility:hidden;transform:translateX(-28px);transition-delay:0s,0s,.2s}
+#layers,#toggles,#views{padding-block:6px;margin-block:-6px}/* room for the focus ring */@media(min-width:861px){#toggles{flex-wrap:wrap}}
 
 /* == end of controls == */
 

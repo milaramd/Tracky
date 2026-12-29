@@ -27,6 +27,10 @@ export const CORNERS = {
 };
 const BODY_ZONES = new Set(Object.values(ZONES).filter(z => z.layer === 'body').map(z => z.id));
 const CABIN = new Set(['seats', 'dash', 'console', 'door-panels', 'steering-wheel', 'radio', 'cluster', 'lighting-int']);
+const PAN = new Set(['floor', 'heatshield']);
+// what goes with a panel when it is taken off, though it is a section of its own
+const RIDERS = { hood: ['badges__front'], trunk: ['badges__rear'], 'fender-fl': ['indicator__side-l'], 'fender-fr': ['indicator__side-r'], 'door-fl': ['glass-side__fl', 'mirror-l'], 'door-fr': ['glass-side__fr', 'mirror-r'], 'door-rl': ['glass-side__rl'], 'door-rr': ['glass-side__rr'] };
+const SCATTERED = new Set(['glass-side', 'sill', 'indicator', 'badges']);   // sections with pieces on both sides of the car
 const ROOFISH = new Set(['roof', 'windscreen', 'rear-window', 'glass-side', 'wipers']);
 // theme colours are light-dark() pairs: let the browser resolve them to a plain rgb()
 const probe = document.createElement('i'); probe.hidden = true; document.documentElement.append(probe);
@@ -37,8 +41,8 @@ export class Stage extends EventTarget {
     super();
     this.canvas = canvas; this.labels = labels;
     this.inset = { right: 0, bottom: 0 }; this.hidden = new Set(); this.showHidden = false; this.showMarks = true; this.behind = false;
-    this.layer = 'body'; this.ghost = false; this.shields = false; this.wheelsOff = false; this.showStatus = true;
-    this.calm = false; this.isolate = false; this.selected = null; this.hovered = null; this.pinMode = false;
+    this.layer = 'body'; this.ghost = false; this.wire = false; this.toggling = false; this.shields = false; this.wheelsOff = false; this.showStatus = true;
+    this.calm = false; this.isolate = false; this.selected = null; this.hovered = null; this.over = []; this.pinMode = false;
     this.meshes = []; this.zoneMeshes = new Map(); this.pins = new Map(); this.markers = []; this.status = new Map(); this.callouts = [];
     this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = T.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05;
@@ -46,6 +50,8 @@ export class Stage extends EventTarget {
     this.places = new Places(this.r); this.studio = this.places.fromShader(studio); this.scene.environment = this.studio.texture; this.ground = new T.Group(); this.scene.add(this.ground); this.build = new Build(this);
     const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(3, 6, 4);
     const low = new T.DirectionalLight(0xffffff, 2.2); low.position.set(-1, -5, 1.5); this.scene.add(key, low); this.lamps = { key, low };
+    this.goneMat = new T.MeshBasicMaterial({ transparent: true, opacity: .14, depthWrite: false }); this.goneOver = Object.assign(this.goneMat.clone(), { opacity: .42 });
+    this.wireMat = new T.LineBasicMaterial({ color: 0x55aaff, transparent: true, opacity: .6, depthWrite: false }); this.blank = new T.MeshBasicMaterial({ visible: false });
     this.cam = new T.PerspectiveCamera(32, 1, .05, 320);
     this.ctl = new T.OrbitControls(this.cam, canvas);
     Object.assign(this.ctl, { enableDamping: true, dampingFactor: .09, minDistance: .35, maxDistance: 11, zoomToCursor: true, rotateSpeed: .8 });
@@ -109,12 +115,13 @@ export class Stage extends EventTarget {
   /** Raises the ground under the body: how a lowered car is shown. */
   lift(y, pitch) { this.ground.position.y = y; this.ground.rotation.x = -pitch; this.sink(); this.draw(); }
   sink() { this.ground.updateMatrix(); if (this.place) for (const m of this.place.mats) m.uniforms.sink.value.copy(this.ground.matrix).invert(); }
-  /** From below, the ground would be in the way: there the car always hangs in the studio. */
+  /** From below, the ground would be in the way: it goes, the rest of the place stays. */
   settle() {
-    const p = this.place && this.cam.position.y > this.ground.position.y + .04 && this.layer !== 'under' ? this.place : null; if (this.where === (p ?? 'studio')) return;
+    const p = this.place, below = p && this.places.look(p, this.cam.position.clone().applyMatrix4(this.ground.matrix.clone().invert()));
+    this.lamps.low.intensity = p ? T.MathUtils.lerp(.25, 2.2, below) : 2.2; if (this.where === (p ?? 'studio')) return;
     this.where = p ?? 'studio'; const work = p && this.layer !== 'body';
-    /* under the bonnet and in the cabin the place stays, but with a work light */ if (this.place) this.place.group.visible = this.place.sun.visible = !!p;
-    this.scene.environment = ((!work && p?.env) || this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p && !work ? 0 : 1.1; this.lamps.low.intensity = p ? .25 : 2.2;
+    // under the car, under the bonnet and in the cabin the place stays, but with a work light
+    this.scene.environment = ((!work && p?.env) || this.studio).texture; this.scene.environmentIntensity = 1; this.lamps.key.intensity = p && !work ? 0 : 1.1;
     if (this.shadow) this.shadow.visible = !p && this.layer !== 'under';
   }
 
@@ -123,15 +130,14 @@ export class Stage extends EventTarget {
     const { zone, detail } = m.userData, L = this.layer, body = BODY_ZONES.has(zone), roofish = ROOFISH.has(zone);
     const mine = this.selected && (zone === this.selected || m.userData.node === this.selectedNode);
     if (m.userData.kit ? L === 'wheels' && zone !== 'wheel' && zone !== 'tyre' : this.build.replaced.has(zone) || this.build.replaced.has(m.userData.node)) return 'hidden';
-    if (!this.showHidden && (this.hidden.has(zone) || this.hidden.has(m.userData.node))) return 'hidden';
+    if (this.isOff(m.userData)) { if (this.toggling) return 'gone'; if (!this.showHidden) return 'hidden'; }
     if (this.isolate && this.selected) return zone === this.selected ? 'solid' : 'ghost';
     if (mine) return 'solid';
     if (zone === 'underbody-shield' && !this.shields && L !== 'body') return 'hidden';
     if (this.wheelsOff && (zone === 'wheel' || zone === 'tyre')) return 'hidden';
-    if (L === 'body') return 'solid';
     if (L === 'under' && CABIN.has(zone)) return 'hidden';
-    if (L === 'under') return this.ghost && (body || zone === 'floor' || zone === 'heatshield') ? 'ghost' : 'solid';
-    if (L === 'wheels') return body || zone === 'floor' ? (this.ghost ? 'hidden' : 'ghost') : CABIN.has(zone) ? 'hidden' : 'solid';
+    if (L === 'body' || L === 'under') return this.ghost && (body || PAN.has(zone) || (L === 'body' && zone === 'underbody-shield')) ? 'ghost' : 'solid';   // underneath, the splash guards have their own button
+    if (L === 'wheels') return this.ghost && (body || zone === 'floor') ? 'ghost' : CABIN.has(zone) ? 'hidden' : 'solid';
     if (L === 'engine') return zone === 'hood' || (zone === 'badges' && detail === 'front') ? 'hidden' : this.ghost && body ? 'ghost' : 'solid';
     if (L === 'interior') return roofish ? (detail.startsWith('trim') || detail.startsWith('frame') ? 'ghost' : 'hidden') : zone === 'hood' ? 'solid' : this.ghost && body ? 'ghost' : 'solid';
     return 'solid';
@@ -145,13 +151,16 @@ export class Stage extends EventTarget {
   }
   apply() {
     const sel = css('--select'), colours = { todo: css('--todo'), ordered: css('--ordered'), watch: css('--watch') };
+    this.goneMat.color.set(sel); this.goneOver.color.set(sel);
     for (const m of this.meshes) {
-      const v = this.visibility(m), { zone, base, node } = m.userData; m.visible = v !== 'hidden';
-      if (v === 'ghost') { m.material = this.ghostMat; m.renderOrder = 2; m.userData.pick = false; continue; }
+      const v = this.visibility(m), { zone, base, node } = m.userData, wire = v === 'ghost' && this.wire && BODY_ZONES.has(zone), over = this.over.includes(zone) || this.over.includes(node); m.visible = v !== 'hidden';
+      if (wire) this.lines(m).visible = true; else if (m.userData.lines) m.userData.lines.visible = false;
+      if (v === 'ghost') { m.material = wire ? this.blank : this.ghostMat; m.renderOrder = 2; m.userData.pick = false; continue; }
+      if (v === 'gone') { m.material = over ? this.goneOver : this.goneMat; m.renderOrder = 2; m.userData.pick = true; continue; }
       m.renderOrder = 0; m.userData.pick = v === 'solid';
       const st = this.showStatus && (this.status.get(node) ?? this.status.get(zone));
       if (zone === this.selected && !this.isolate && (!this.selectedNode || node === this.selectedNode)) m.material = this.tinted(base, sel, .38);
-      else if (zone === this.hovered) m.material = this.tinted(base, sel, .16);
+      else if (over) m.material = this.tinted(base, sel, .16);
       else if (st && colours[st]) m.material = this.tinted(base, colours[st], .24);
       else m.material = base;
     }
@@ -161,7 +170,7 @@ export class Stage extends EventTarget {
     this.placeCallouts(); this.draw();
   }
   setLayer(layer, fly = true) {
-    this.layer = layer; this.build.stance(); this.ghost = false; this.wheelsOff = layer === 'wheels'; this.isolate = false;
+    this.layer = layer; this.build.stance(); this.ghost = layer === 'wheels'; this.wire = false; this.wheelsOff = layer === 'wheels'; this.isolate = false;
     this.apply(); if (fly) this.fly(CAM[layer]);
   }
   setPaint(hex) { this.carPaint = hex; this.build.materials(); this.cache?.clear(); this.apply(); }
@@ -175,7 +184,7 @@ export class Stage extends EventTarget {
     this.cache?.clear(); this.apply();
   }
   setStatus(map) { this.status = map; this.apply(); }
-  select(zone, node = null) { this.selected = zone; this.selectedNode = node; this.hovered = null; if (!zone) this.isolate = false; this.apply(); }
+  select(zone, node = null) { this.selected = zone; this.selectedNode = node; this.hover(null); if (!zone) this.isolate = false; this.apply(); }
 
   /** Numbered bubbles: [{node, text, status}] */
   setCallouts(list) {
@@ -244,7 +253,7 @@ export class Stage extends EventTarget {
     const b = this.canvas.getBoundingClientRect(), v = new T.Vector2((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1);
     this.ray.setFromCamera(v, this.cam); this.ray.params.Sprite = {};
     const hit = this.ray.intersectObjects(this.meshes.filter(m => m.visible && m.userData.pick && !(this.pinMode === false && m.userData.mat === 'glass' && this.layer === 'interior')), false)[0];
-    if (!this.pinMode) {
+    if (!this.pinMode && !this.toggling) {
       const sprites = [...this.pins.values()].filter(p => p.visible && p.children.at(-1).visible).map(p => p.children.at(-1)).concat(this.markers.filter(m => m.visible));
       const s = this.ray.intersectObjects(sprites, false)[0];
       if (s && (s.object.userData.marker || !hit || s.distance < hit.distance + .06)) return s.object.userData.pin ? { pin: s.object.userData.pin } : { zone: s.object.userData.zone };
@@ -262,7 +271,7 @@ export class Stage extends EventTarget {
       const hit = this.pick(e.clientX, e.clientY), twice = performance.now() - last < 320; last = performance.now();
       if (this.pinMode) { if (hit) this.dispatchEvent(new CustomEvent('pin', { detail: hit })); return; }
       if (hit?.pin) this.dispatchEvent(new CustomEvent('pinpick', { detail: hit.pin }));
-      else if (twice && this.selected) this.focus(this.selected);
+      else if (twice && this.selected && !this.toggling) this.focus(this.selected);
       else this.dispatchEvent(new CustomEvent('pick', { detail: hit }));
     });
     let raf = 0;
@@ -271,11 +280,11 @@ export class Stage extends EventTarget {
       raf = requestAnimationFrame(() => {
         raf = 0; const h = this.pick(e.clientX, e.clientY), z = h?.pin ? null : h?.zone ?? null;
         this.canvas.style.cursor = this.pinMode ? 'crosshair' : h ? 'pointer' : 'grab';
-        if (z !== this.hovered) { this.hovered = z; this.apply(); }
-        this.dispatchEvent(new CustomEvent('hover', { detail: h && { ...h, x: e.clientX, y: e.clientY } }));
+        if (this.hover(z && (this.toggling ? this.group(h) : [z]))) this.apply();
+        this.dispatchEvent(new CustomEvent('hover', { detail: h && { ...h, off: this.toggling && this.isOff(h), x: e.clientX, y: e.clientY } }));
       });
     });
-    this.canvas.addEventListener('pointerleave', () => { if (this.hovered) { this.hovered = null; this.apply(); } this.dispatchEvent(new CustomEvent('hover', { detail: null })); });
+    this.canvas.addEventListener('pointerleave', () => { if (this.hover(null)) this.apply(); this.dispatchEvent(new CustomEvent('hover', { detail: null })); });
     this.canvas.addEventListener('webglcontextrestored', () => this.draw());
   }
 
@@ -294,9 +303,29 @@ export class Stage extends EventTarget {
     this.fly([c.clone().addScaledVector(dir.normalize(), d).toArray(), c.toArray()]);
   }
   flyToPin(pin) { const p = new T.Vector3(...pin.pos), n = new T.Vector3(...pin.normal); this.fly([p.clone().addScaledVector(n, 1.3).add(new T.Vector3(.12, .12, .12)).toArray(), pin.pos]); }
-  /** Back to the opening view, the one a place was composed for. */
+  /** Sections and parts under the mouse; true if that changed. */
+  hover(keys) { const was = this.hovered; this.over = keys ?? []; this.hovered = keys && keys.join(); return was !== this.hovered; }
+  /** The edges of a panel, made the first time they are needed. */
+  lines(m) {
+    if (m.userData.lines) return m.userData.lines;
+    const l = new T.LineSegments(m.geometry.userData.edges ??= new T.EdgesGeometry(m.geometry, 18), this.wireMat); l.raycast = () => {}; l.renderOrder = 2; m.add(l); return m.userData.lines = l;
+  }
+  isOff({ zone, node }) { return this.hidden.has(zone) || this.hidden.has(node); }
+  /** What comes off in one piece with the tapped mesh: a panel with all that sits on it, a wheel with its tyre, otherwise the one part. First the piece it counts as. */
+  group({ zone, node }) {
+    if (zone === 'wheel' || zone === 'tyre') { const c = node.slice(-2); return ['tyre', 'wheel'].flatMap(z => [...new Set((this.zoneMeshes.get(z) ?? []).map(m => m.userData.node))]).filter(n => n.endsWith(c)); }
+    return BODY_ZONES.has(zone) && !SCATTERED.has(zone) ? [zone, ...(RIDERS[zone] ?? [])] : [node];
+  }
+  /** Takes off what was tapped, or puts it back. */
+  flip(hit) {
+    const off = this.isOff(hit), keys = this.group(hit); for (const k of off ? [...keys, hit.zone, hit.node] : keys) this.hidden[off ? 'delete' : 'add'](k);
+    if (!off) this.showHidden = false; this.apply();
+  }
+  /** How many pieces are off, a door with its window and mirror counted once. */
+  get offCount() { const with_ = new Set([...this.hidden].flatMap(k => this.group({ zone: k.split('__')[0], node: k }).slice(1))); return [...this.hidden].filter(k => !with_.has(k)).length; }
   /** Hides one part or a whole section, or shows it again. */
   hide(key, on = true) { this.hidden[on ? 'add' : 'delete'](key); if (on) this.showHidden = false; this.apply(); }
+  /** Back to the opening view, the one a place was composed for. */
   home(fly) { const v = this.where?.info?.view ?? this.place?.info.view, c = v ? [v.pos, v.target] : CAM.body; if (fly) this.fly(c); else { this.jump(c); this.draw(); } }
   jump([p, t]) { this.cam.position.set(...p); this.ctl.target.set(...t); this.fit(); this.ctl.update(); }
   fit() {   // presets assume a wide stage: step back on a narrow one
