@@ -21,6 +21,7 @@ mod part_index;
 mod parts;
 mod photos;
 mod pins;
+mod prefs;
 mod purchases;
 mod purchases_csv;
 mod quota;

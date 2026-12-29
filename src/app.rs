@@ -24,7 +24,7 @@ use crate::{
     db::Db,
     ebay::{self, Ebay},
     error::{ApiError, ApiResult},
-    events, look, overview, parts, photos, pins, purchases, purchases_csv,
+    events, look, overview, parts, photos, pins, prefs, purchases, purchases_csv,
     quota::{self, Quota},
     security,
     seed::{self, Seed},
@@ -142,6 +142,7 @@ pub fn router(app: Shared) -> Router {
         .route("/api/settings/shopping", put(shopping_view::save))
         .route("/api/settings/look", put(look::save))
         .route("/api/settings/tune", put(tune::save))
+        .route("/api/settings/prefs", put(prefs::save))
         .route("/api/custom-parts", post(custom_parts::create))
         .route(
             "/api/custom-parts/{*id}",

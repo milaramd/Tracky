@@ -53,7 +53,14 @@ export const confirmBox = (text, yes) => new Promise(ok => {
 export const field = (label, control, hint) => h('label', { class: 'field' }, h('span', {}, label), control, hint && h('small', {}, hint));
 export const select = (id, options, value, onchange) => h('select', { id, onchange }, Object.entries(options).map(([v, l]) => h('option', { value: v, selected: String(v) === String(value) }, l)));
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-export const km = n => n == null ? '' : `${Number(n).toLocaleString('en-GB').replaceAll(',', ' ')} km`;
+// distances are stored in km, whatever is shown
+const KM_PER_MILE = 1.609344; let miles = false;
+export const setMiles = on => { miles = on; };
+export const distanceUnit = () => miles ? 'mi' : 'km';
+export const fromKm = n => n == null ? '' : miles ? Math.round(n / KM_PER_MILE) : n;
+/** what was typed -> km, or null; a number left as it was shown gives back exactly the stored one */
+export const toKm = (text, was) => { const n = parseInt(String(text ?? '').replace(/\D/g, ''), 10) || null; return n && miles ? n === fromKm(was) ? was : Math.round(n * KM_PER_MILE) : n; };
+export const km = n => n == null ? '' : `${fromKm(n).toLocaleString('en-GB').replaceAll(',', ' ')} ${distanceUnit()}`;
 export const euro = c => c == null ? '' : new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(c / 100);
 /** "12,50", "12.5 €" and "1.234,56" -> cents; null when it is not a price */
 export const cents = v => {

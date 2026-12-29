@@ -91,5 +91,6 @@ export function findParts(q) {
 
 export const findPrices = q => call('GET', `/api/prices?q=${encodeURIComponent(q)}`);
 export const saveTune = tune => call('PUT', '/api/settings/tune', tune);
+export const savePrefs = prefs => call('PUT', '/api/settings/prefs', prefs);
 export const saveLook = look => call('PUT', '/api/settings/look', look);
 export const ebayKeys = keys => keys ? call('PUT', '/api/settings/ebay', keys) : call('GET', '/api/settings/ebay');

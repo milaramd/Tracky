@@ -35,3 +35,38 @@ async fn look_and_tuning_survive_a_restart() {
     assert_eq!(state["look"], look);
     assert_eq!(state["tune"], tune);
 }
+
+#[tokio::test]
+async fn preferences_have_defaults_and_survive_a_restart() {
+    let mut app = TestApp::new();
+    let fresh = app.state().await["prefs"].clone();
+    assert_eq!(fresh["tab"], "work");
+    assert_eq!(fresh["distance"], "km");
+    let mut mine = fresh.clone();
+    for (key, value) in [("tab", json!("shopping")), ("distance", json!("mi"))] {
+        mine[key] = value;
+    }
+    app.put("/api/settings/prefs", mine.clone()).await.ok();
+    for (key, value) in [
+        ("tab", json!("look")),
+        ("layer", json!("boot")),
+        ("speed", json!(39)),
+        ("speed", json!(201)),
+        ("text", json!(2)),
+    ] {
+        app.put("/api/settings/prefs", json!({ key: value }))
+            .await
+            .fails(StatusCode::BAD_REQUEST);
+    }
+    app.restart(None);
+    assert_eq!(app.state().await["prefs"], mine);
+    // What an older version did not know yet gets its default, and nothing at all resets.
+    app.put("/api/settings/prefs", json!({"tab": "car"}))
+        .await
+        .ok();
+    let mut partial = fresh.clone();
+    partial["tab"] = "car".into();
+    assert_eq!(app.state().await["prefs"], partial);
+    app.put("/api/settings/prefs", json!({})).await.ok();
+    assert_eq!(app.state().await["prefs"], fresh);
+}
