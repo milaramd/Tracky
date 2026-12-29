@@ -116,6 +116,33 @@ sudo journalctl -u tracky                                       # on the server,
 sudo podman exec systemd-tracky e46 user reset you@example.com
 ```
 
+### Automatic deployment
+
+Every push runs `cargo test` on GitHub (`.github/workflows/deploy.yml`). On `main` it then publishes the image as
+`ghcr.io/milaramd/tracky`, tagged `main` and with the commit. The server looks for a new `main` every 5 minutes and puts it live. If that
+does not start, `tracky-deploy` puts back the old image and the data from before the update, and does not try that image again.
+
+Set it up once, after `deploy/deploy.sh` has run and the first image is published:
+
+1. GitHub: profile > Packages > tracky > Package settings > Change visibility > Public. The server has no login there.
+2. Copy the files: `scp -P 10960 deploy/tracky-deploy* marcel@sofreg.it:`
+3. On the server:
+
+```sh
+sudo install -m 755 tracky-deploy /usr/local/bin/
+sudo install -m 644 tracky-deploy.service tracky-deploy.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start tracky-deploy                 # the first run by hand, to see that it works
+sudo systemctl enable --now tracky-deploy.timer
+sudo journalctl -u tracky-deploy                   # what it did
+```
+
+From then on `main` decides what runs: an image from `deploy/deploy.sh` is replaced within 5 minutes. Changes to `tracky.container` and
+the other files in `deploy/` are not part of the image and still have to be installed by hand.
+
+In `/opt/stack/tracky`, `data-before-update` is the data from before the last update and `data-failed-update` that of the last one that
+did not start. Delete `failed-image` to try the same image again.
+
 ### Login with Google
 
 1. <https://console.cloud.google.com/auth/clients>: create a project, fill in the consent screen (External) and publish it, or only listed

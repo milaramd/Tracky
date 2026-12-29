@@ -1,0 +1,40 @@
+#!/bin/bash
+# /usr/local/bin/tracky-deploy, run by tracky-deploy.timer: puts a newly published image live.
+# If it does not start, the old image comes back together with the data from before the update,
+# because an older version refuses databases that a newer one has converted.
+set -euo pipefail
+
+image=ghcr.io/milaramd/tracky:main
+live=localhost/tracky:latest
+cd /opt/stack/tracky
+
+new=$(podman pull -q "$image")
+old=$(podman image inspect -f '{{.Id}}' "$live" 2>/dev/null || true)
+if [[ $new == "$old" || $new == "$(cat failed-image 2>/dev/null || true)" ]]; then
+	exit 0
+fi
+
+echo "deploying $new"
+systemctl stop tracky
+rm -rf data-before-update
+cp -a --reflink=auto data data-before-update
+podman tag "$new" "$live"
+if systemctl start tracky; then
+	podman image prune -f
+	exit 0
+fi
+
+systemctl stop tracky
+if [[ -z $old ]]; then
+	podman untag "$live"
+	echo "the first version did not start"
+	exit 1
+fi
+echo "$new did not start, going back to $old"
+echo "$new" >failed-image
+rm -rf data-failed-update
+mv data data-failed-update
+mv data-before-update data
+podman tag "$old" "$live"
+systemctl start tracky
+exit 1
