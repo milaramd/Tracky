@@ -525,14 +525,14 @@ impl Browser {
     }
 
     /// Cookie and state.
-    async fn start(&self) -> (Cookie, String) {
-        let reply = self.site.get("", "/api/google/start").await;
+    async fn start(&self, session: &str) -> (Cookie, String) {
+        let reply = self.site.get(session, "/api/google/start").await;
         let set = reply.header("set-cookie");
         assert!(set.starts_with("__Host-e46_google="), "{set}");
         assert!(set.contains("HttpOnly") && set.contains("Secure"), "{set}");
         let url = reply.header("location");
         assert!(url.starts_with("https://accounts.google.com/"), "{url}");
-        let secret = set.split([';', '=']).nth(1).unwrap();
+        let secret = set.split([';', '=', '.']).nth(1).unwrap();
         assert!(!url.contains(secret));
         let query = |key: &str| {
             let start = url.split_once(&format!("&{key}=")).unwrap().1;
@@ -548,7 +548,7 @@ impl Browser {
     }
 
     async fn enter(&self, session: &str, claims: Value) -> Reply {
-        let (cookie, state) = self.start().await;
+        let (cookie, state) = self.start(session).await;
         let code = BASE64_URL_SAFE_NO_PAD.encode(claims.to_string());
         let query = format!("state={state}&code={code}");
         self.back(&format!("{cookie}; {session}"), &query).await
@@ -624,7 +624,13 @@ async fn google() {
     assert_eq!(account["name"], "marcel@b.es");
     let reply = browser.enter(&marcel, claims("1", "eva@b.es")).await;
     refused(&reply, "other");
+    let reply = browser.enter(&marcel, claims("3", "third@b.es")).await;
+    refused(&reply, "connected");
     site.delete(&marcel, "/api/account/google").await.ok();
+    site.get(&same, "/api/state")
+        .await
+        .fails(StatusCode::UNAUTHORIZED);
+    site.get(&marcel, "/api/state").await.ok();
     let reply = browser.enter("", claims("2", "marcel@b.es")).await;
     refused(&reply, "taken");
 
@@ -635,13 +641,53 @@ async fn google() {
     refused(&reply, "disabled");
 }
 
+/// Somebody registers with the address of another person and connects their own Google.
+#[tokio::test]
+async fn a_new_password_shuts_out_a_foreign_google_account() {
+    let browser = Browser::new(true).await;
+    let site = &browser.site;
+    let marcel = site.setup("marcel@b.es").await;
+    let body = register("eva@b.es");
+    let squatter = cookie(&site.post("", "/api/register", body).await);
+    let foreign = || claims("666", "squatter@b.es");
+    let connected = browser.enter(&squatter, foreign()).await;
+    assert_eq!(connected.header("location"), "/");
+
+    let id = site.person(&marcel, "eva@b.es").await;
+    let uri = format!("/api/people/{id}/reset");
+    let link = site.post(&marcel, &uri, Value::Null).await.ok();
+    let body = json!({"token": token(&link), "password": "Battery staple 2!"});
+    let eva = cookie(&site.post("", "/api/links/use", body).await);
+    let account = |who: Cookie| async move { site.get(&who, "/api/account").await.ok() };
+    let own = session(&browser.enter("", foreign()).await);
+    assert_eq!(account(own.clone()).await["name"], "squatter@b.es");
+
+    // The same with a password change.
+    let reply = browser.enter(&eva, claims("7", "eva@b.es")).await;
+    assert_eq!(reply.header("location"), "/");
+    assert_eq!(account(eva.clone()).await["google"], true);
+    let body = json!({"current": "Battery staple 2!", "new": PASSWORD});
+    let reply = site.call(&eva, Method::PUT, "/api/account/password", body);
+    let eva = cookie(&reply.await);
+    assert_eq!(account(eva.clone()).await["google"], false);
+
+    // Started by Eva, answered after somebody else has logged in at this browser.
+    let (flow, state) = browser.start(&eva).await;
+    let code = BASE64_URL_SAFE_NO_PAD.encode(claims("8", "x@b.es").to_string());
+    let query = format!("state={state}&code={code}");
+    for other in ["", &own] {
+        let reply = browser.back(&format!("{flow}; {other}"), &query).await;
+        refused(&reply, "expired");
+    }
+}
+
 #[tokio::test]
 async fn google_answers_that_are_not_believed() {
     let browser = Browser::new(true).await;
     browser.site.setup("marcel@b.es").await;
     let code = BASE64_URL_SAFE_NO_PAD.encode(claims("1", "eva@b.es").to_string());
 
-    let (cookie, state) = browser.start().await;
+    let (cookie, state) = browser.start("").await;
     let good = format!("state={state}&code={code}");
     refused(&browser.back("", &good).await, "expired");
     let foreign = format!("state={}&code={code}", "0".repeat(64));
@@ -651,7 +697,7 @@ async fn google_answers_that_are_not_believed() {
     let denied = format!("state={state}&error=access_denied");
     refused(&browser.back(&cookie, &denied).await, "cancelled");
     // A code that was issued to another browser.
-    let (_, _) = browser.start().await;
+    let _ = browser.start("").await;
     refused(&browser.back(&cookie, &good).await, "trouble");
 
     for (key, value, reason) in [

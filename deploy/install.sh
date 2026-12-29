@@ -22,9 +22,7 @@ install -d -m 700 -o 10001 -g 10001 "$stack/data" "$stack/backup"
 [ -e "$stack/tracky.env" ] || install -m 600 tracky.env "$stack/tracky.env"
 install -m 644 tracky.container tracky.network /etc/containers/systemd/
 systemctl daemon-reload
-systemctl restart tracky
-for _ in {1..30}; do curl -sf "$health" >/dev/null && break; sleep 1; done
-curl -sf "$health" >/dev/null || { journalctl -u tracky -n 30 --no-pager; echo "Tracky does not answer; Caddy was not touched" >&2; exit 1; }
+{ systemctl restart tracky && curl -sf "$health" >/dev/null; } || { journalctl -u tracky -n 30 --no-pager; echo "Tracky does not answer; Caddy was not touched" >&2; exit 1; }
 podman exec systemd-tracky getent hosts oauth2.googleapis.com >/dev/null \
   || echo "warning: no DNS in the container, login with Google will not work"
 

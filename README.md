@@ -90,16 +90,41 @@ only need a page reload.
 | `E46_URL` | – | Public address, like `https://sofreg.it`: used in links, and writes from any other site are refused |
 | `E46_TRUSTED_PROXIES` | – | Addresses or networks whose `X-Forwarded-For` is believed, like `127.0.0.1,::1`. Without it all visitors behind the proxy share one limit for failed logins |
 | `E46_QUOTA_MB` | `2048` | Storage per account |
+| `E46_SIGNUP` | `0` | `1`: anybody can create an account, up to 100 in all. Email addresses are not verified |
+| `E46_GOOGLE_ID`, `E46_GOOGLE_SECRET` | – | Turn on "Continue with Google", see below. Needs `E46_URL` |
 | `E46_SECURE_COOKIE` | `1` with accounts | `0` only to try it without HTTPS on another machine |
 
 ## Run it on your server
 
 One program for several people. Each has an account, each account has one or more cars, and each car has its own database, photos,
 settings, 3D model and catalogue. In the app nobody sees the cars of others, not even the admin. A new car starts empty, as an E46 sedan.
-There is no open registration: the admin sends invitation links (Car > People).
+People log in with email and password, or with Google. The admin sends invitation links (Car > People); with `E46_SIGNUP=1` anybody can
+create an account. There are no emails: whoever forgets the password asks the admin for a password link.
 
 The app speaks plain HTTP on port 8046 and needs a reverse proxy with HTTPS in front. The examples use `sofreg.it`; replace it if the
 app gets another name. It has to be a (sub)domain of its own, not a folder like `sofreg.it/car`.
+
+### sofreg.it
+
+That server runs its services as Podman containers under systemd, with Caddy in front. `deploy/deploy.sh` builds the image here, copies it
+over and runs `deploy/install.sh` there with sudo, for the first time and for every update. The data is in `/opt/stack/tracky/data`; before
+an update a copy goes to `/opt/stack/tracky/backup/before-update`.
+
+```sh
+deploy/deploy.sh
+sudo journalctl -u tracky                                       # on the server, like the next one
+sudo podman exec systemd-tracky e46 user reset you@example.com
+```
+
+### Login with Google
+
+1. <https://console.cloud.google.com/auth/clients>: create a project, fill in the consent screen (External) and publish it, or only listed
+   test users can log in. It asks for the email address only, so Google does not have to review it.
+2. Create a client of type Web application, with the redirect URI `https://sofreg.it/api/google/callback`.
+3. Put its id and secret into `E46_GOOGLE_ID` and `E46_GOOGLE_SECRET` (on sofreg.it: `/opt/stack/tracky/tracky.env`) and restart.
+
+An account with a password is not opened by a Google account with the same address, because nobody has checked who created it. Log in with
+the password first, then Car > Account > Connect Google.
 
 ### With systemd
 
@@ -119,9 +144,9 @@ Create the first account, the admin, in one of two ways:
 
 - `sudo journalctl -u e46 | grep 'enter the code' | tail -1` shows a setup code. Open `https://sofreg.it/setup` and enter it.
   The code changes with every start and is gone once there is an account.
-- `sudo -u e46 env E46_DATA=/var/lib/e46 E46_URL=https://sofreg.it e46 user add marcel --admin` prints a link that sets the password.
+- `sudo -u e46 env E46_DATA=/var/lib/e46 E46_URL=https://sofreg.it e46 user add you@example.com --admin` prints a link that sets the password.
 
-`e46 user reset NAME` prints a new password link, also for an admin who is locked out. `e46 user list` shows who has which folder.
+`e46 user reset EMAIL` prints a new password link, also for an admin who is locked out. `e46 user list` shows who has which folder.
 Run these as the user `e46`, never as root: files that belong to root stop the service.
 
 ### With docker compose
@@ -130,7 +155,7 @@ Run these as the user `e46`, never as root: files that belong to root stop the s
 export E46_SITE=sofreg.it
 docker compose -f deploy/compose.yaml up -d --build
 docker compose -f deploy/compose.yaml logs e46        # the setup code
-docker compose -f deploy/compose.yaml exec e46 e46 user add marcel --admin     # or this
+docker compose -f deploy/compose.yaml exec e46 e46 user add you@example.com --admin     # or this
 ```
 
 This includes Caddy. If the server already has a web server on port 443, remove the `caddy` service, publish `127.0.0.1:8046:8046`
@@ -225,7 +250,7 @@ curl -f -b /tmp/e46.jar -H 'Content-Type: application/zip' -T e46-backup-2026-12
     -X POST 'http://127.0.0.1:8046/api/import?confirm=replace'
 ```
 
-With accounts, `/api/login` takes `{"name":"...","password":"..."}` and the backup is that of the open car.
+With accounts, `/api/login` takes `{"name":"<email>","password":"..."}` and the backup is that of the open car.
 
 Or stop the service and copy the data directory, or use `e46 copy` (see above). Do not copy `e46.db` alone while the
 app runs: recent changes are still in `e46.db-wal`.

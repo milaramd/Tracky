@@ -10,6 +10,9 @@ services:
       E46_URL: https://${E46_SITE:-sofreg.it}
       E46_TRUSTED_PROXIES: 172.30.46.2
       E46_QUOTA_MB: ${E46_QUOTA_MB:-2048}
+      E46_SIGNUP: ${E46_SIGNUP:-0}
+      E46_GOOGLE_ID: ${E46_GOOGLE_ID:-}
+      E46_GOOGLE_SECRET: ${E46_GOOGLE_SECRET:-}
     volumes:
       - data:/data
       - backup:/backup

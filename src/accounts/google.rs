@@ -137,7 +137,11 @@ fn redirect_uri(server: &Shared) -> String {
 
 /// One secret in a cookie serves twice. Google gets its hash as the state, which ties
 /// the answer to this browser, and as the PKCE challenge, which ties the code to it.
-pub async fn start(State(server): State<Shared>) -> ApiResult<Response> {
+/// Behind it stands the account to connect, if somebody is logged in.
+pub async fn start(
+    State(server): State<Shared>,
+    user: Result<User, ApiError>,
+) -> ApiResult<Response> {
     let Some(google) = &server.settings.google else {
         return Err(ApiError::not_found("this server does not use Google"));
     };
@@ -150,7 +154,11 @@ pub async fn start(State(server): State<Shared>) -> ApiResult<Response> {
         token_hash(&secret),
         BASE64_URL_SAFE_NO_PAD.encode(Sha256::digest(&secret)),
     );
-    let cookie = server.set_cookie(flow_cookie(&server), &secret, FLOW_SECONDS);
+    let flow = match user {
+        Ok(user) => format!("{secret}.{}", user.id),
+        Err(_) => secret,
+    };
+    let cookie = server.set_cookie(flow_cookie(&server), &flow, FLOW_SECONDS);
     Ok(([(header::SET_COOKIE, cookie)], Redirect::to(&url)).into_response())
 }
 
@@ -196,12 +204,22 @@ async fn finish(
     answer: Answer,
 ) -> Result<Option<String>, Refusal> {
     let google = server.settings.google.clone().ok_or("trouble")?;
-    let secret = cookie(headers, flow_cookie(server)).ok_or("expired")?;
+    let flow = cookie(headers, flow_cookie(server)).ok_or("expired")?;
+    let (secret, connecting) = match flow.split_once('.') {
+        Some((secret, id)) => (secret, Some(id)),
+        None => (flow, None),
+    };
     let state = answer.state.unwrap_or_default();
     if !bool::from(token_hash(secret).as_bytes().ct_eq(state.as_bytes())) {
         return Err("expired");
     }
     let code = answer.code.ok_or("cancelled")?;
+    // Somebody else may have logged in at this browser in the meantime.
+    let user = match (connecting, user) {
+        (None, _) => None,
+        (Some(id), Some(user)) if user.id == id => Some(user),
+        _ => return Err("expired"),
+    };
     let address = server.settings.proxies.client(headers, extensions);
     let attempt = server
         .throttle
@@ -220,6 +238,7 @@ async fn finish(
     attempt.succeeded();
 
     let gate = server.clone();
+    let previous = cookie(headers, server.cookie_name()).map(token_hash);
     server
         .db
         .call(move |conn| {
@@ -227,6 +246,9 @@ async fn finish(
             let result = enter(&gate, &tx, &identity, user, || {
                 gate.throttle.begin(&[signup_limit(address)]).is_ok()
             })?;
+            if let Ok(Some(_)) = result {
+                tx.execute("DELETE FROM sessions WHERE token_hash = ?", [previous])?;
+            }
             tx.commit()?;
             Ok(result)
         })
@@ -250,7 +272,7 @@ fn enter(
         .optional()?;
     let connect = |id: &str| {
         conn.execute(
-            "UPDATE users SET google = ? WHERE id = ?",
+            "UPDATE users SET google = ? WHERE id = ? AND google IS NULL",
             params![identity.sub, id],
         )
     };
@@ -258,8 +280,10 @@ fn enter(
         (Some((id, _)), Some(user)) if id == user.id => return Ok(Ok(None)),
         (Some(_), Some(_)) => return Ok(Err("other")),
         (None, Some(user)) => {
-            connect(&user.id)?;
-            return Ok(Ok(None));
+            return Ok(match connect(&user.id)? {
+                0 => Err("connected"),
+                _ => Ok(None),
+            });
         }
         (Some((_, true)), None) => return Ok(Err("disabled")),
         (Some((id, false)), None) => id,
@@ -289,13 +313,15 @@ fn enter(
     Ok(Ok(Some(store::start_session(conn, &id)?)))
 }
 
+/// Ends all other sessions: some may come from that Google account.
 pub async fn disconnect(State(server): State<Shared>, user: User) -> ApiResult<Json<Value>> {
     server
         .db
         .call(move |conn| {
-            let changed = conn.execute(
+            let tx = conn.transaction()?;
+            let changed = tx.execute(
                 "UPDATE users SET google = NULL WHERE id = ? AND password IS NOT NULL",
-                [user.id],
+                [&user.id],
             )?;
             if changed == 0 {
                 return Err(ApiError::new(
@@ -303,6 +329,11 @@ pub async fn disconnect(State(server): State<Shared>, user: User) -> ApiResult<J
                     "without a password, Google is the only way into this account",
                 ));
             }
+            tx.execute(
+                "DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?",
+                [&user.id, &user.session],
+            )?;
+            tx.commit()?;
             Ok(Json(json!({ "ok": true })))
         })
         .await

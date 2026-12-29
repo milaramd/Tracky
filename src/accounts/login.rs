@@ -40,6 +40,10 @@ const WINDOW: Duration = Duration::from_secs(15 * 60);
 pub const PER_ADDRESS: u32 = 10;
 /// Each new account may fill the disk up to the quota.
 const SIGNUPS_PER_ADDRESS: u32 = 5;
+/// Then only invitations work.
+// shortcut: one fixed number keeps strangers from filling disk and memory. When it is
+// reached by real people, close idle cars and check the free disk space instead.
+const MAX_ACCOUNTS: i64 = 100;
 /// Higher, because whoever knows a name can use this up to keep its owner from
 /// logging in. Running sessions are not affected.
 const PER_ACCOUNT: u32 = 20;
@@ -215,7 +219,7 @@ pub struct User {
     pub name: String,
     pub admin: bool,
     pub car: Car,
-    session: String,
+    pub(super) session: String,
 }
 
 impl FromRequestParts<Shared> for User {
@@ -440,7 +444,8 @@ pub fn signup_limit(address: IpAddr) -> (String, u32) {
 
 /// The first account belongs to whoever has the setup code.
 pub fn check_signup(server: &Shared, conn: &Connection) -> ApiResult<()> {
-    if server.settings.signup && store::has_users(conn)? {
+    let accounts: i64 = conn.query_row("SELECT count(*) FROM users", [], |row| row.get(0))?;
+    if server.settings.signup && (1..MAX_ACCOUNTS).contains(&accounts) {
         return Ok(());
     }
     Err(ApiError::new(
@@ -460,9 +465,11 @@ pub async fn register(
     let password = password(&body, "password")?;
     check_password(&password, &name)?;
     let gate = server.clone();
+    // Before the expensive part, and again when it is done.
+    let early = server.clone();
     server
         .db
-        .call(move |conn| check_signup(&gate, conn))
+        .call(move |conn| check_signup(&early, conn))
         .await?;
     let address = server.settings.proxies.client(&headers, &extensions);
     // Never taken back: the limit is on accounts, not on failures.
@@ -472,6 +479,7 @@ pub async fn register(
         .db
         .call(move |conn| {
             let tx = conn.transaction()?;
+            check_signup(&gate, &tx)?;
             let id = store::create_user(&tx, &name, Some(&hash), false)?;
             let token = store::start_session(&tx, &id)?;
             tx.commit()?;
@@ -514,7 +522,11 @@ pub async fn use_link(State(server): State<Shared>, Body(body): Body) -> ApiResu
             let tx = conn.transaction()?;
             let id = match store::use_link(&tx, &token)?.user_id {
                 Some(id) => {
-                    tx.execute("UPDATE users SET password = ? WHERE id = ?", [&hash, &id])?;
+                    // Google too: whoever had the account before may have connected theirs.
+                    tx.execute(
+                        "UPDATE users SET password = ?, google = NULL WHERE id = ?",
+                        [&hash, &id],
+                    )?;
                     store::end_sessions(&tx, &id)?;
                     id
                 }
@@ -548,7 +560,7 @@ pub async fn logout_everywhere(State(server): State<Shared>, user: User) -> ApiR
     Ok(signed_out(&server))
 }
 
-/// Ends all other sessions, and this one goes on under a new token.
+/// Ends all other sessions and disconnects Google. This session goes on under a new token.
 pub async fn change_password(
     State(server): State<Shared>,
     user: User,
@@ -581,7 +593,7 @@ pub async fn change_password(
         .call(move |conn| {
             let tx = conn.transaction()?;
             tx.execute(
-                "UPDATE users SET password = ? WHERE id = ?",
+                "UPDATE users SET password = ?, google = NULL WHERE id = ?",
                 [&hash, &user.id],
             )?;
             store::end_sessions(&tx, &user.id)?;

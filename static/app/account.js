@@ -55,17 +55,17 @@ export function sections() {
       h('div', { class: 'actions' }, button('Upload a model', modelForm), m.links || m.catalog ? button('Back to the built-in E46', async () => { if (await confirmBox('Remove your model and catalogue from this car? Status, photos and purchases stay.', 'Remove model')) { await api.call('DELETE', '/api/model'); leave('/'); } }, 'danger') : null)),
     h('section', {}, h('h2', {}, 'Account'), h('p', {}, 'Logged in as ', h('b', {}, me.name)),
       h('div', { class: 'bar' }, h('p', {}, `${mb(me.used)} of ${mb(me.quota)} used`), h('div', {}, h('i', { style: `width:${Math.min(100, me.used / me.quota * 100)}%` }))),
-      h('div', { class: 'actions' }, me.has_password && button('Change password', passwordForm), me.google === false && h('a', { class: 'btn', href: '/api/google/start' }, 'Connect Google'), me.google && me.has_password && button('Disconnect Google', async () => { if (await confirmBox('Log in only with your password from now on?', 'Disconnect Google')) { await api.call('DELETE', '/api/account/google'); await reload(); } }), button('Log out', () => out('/api/logout')), button('Log out everywhere', async () => { if (await confirmBox('Log out on all your devices?', 'Log out everywhere')) await out('/api/logout-everywhere'); }))),
+      h('div', { class: 'actions' }, me.has_password && button('Change password', passwordForm), me.google === false && h('a', { class: 'btn', href: '/api/google/start' }, 'Connect Google'), me.google && me.has_password && button('Disconnect Google', async () => { if (await confirmBox('Log in only with your password from now on? Your other devices are logged out.', 'Disconnect Google')) { await api.call('DELETE', '/api/account/google'); await reload(); } }), button('Log out', () => out('/api/logout')), button('Log out everywhere', async () => { if (await confirmBox('Log out on all your devices?', 'Log out everywhere')) await out('/api/logout-everywhere'); }))),
     me.admin && people && adminSection(),
   ];
 }
 const out = async url => { await send('POST', url); leave('/login'); };
 
 function passwordForm() {
-  const f = h('form', {}, h('input', { type: 'text', autocomplete: 'username', value: me.name, hidden: true, readOnly: true }), secret('pw-old', 'Current password'), secret('pw-new', 'New password', true, 'At least 13 characters, with an upper and a lower case letter, a number and a symbol'), secret('pw-again', 'New password again', true), h('p', { class: 'muted' }, 'Your other devices are logged out.'), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, 'Save password'))), d = dialog('Change password', f), v = id => f.querySelector(id).value;
+  const f = h('form', {}, h('input', { type: 'text', autocomplete: 'username', value: me.name, hidden: true, readOnly: true }), secret('pw-old', 'Current password'), secret('pw-new', 'New password', true, 'At least 13 characters, with an upper and a lower case letter, a number and a symbol'), secret('pw-again', 'New password again', true), h('p', { class: 'muted' }, `Your other devices are logged out${me.google ? ' and Google is disconnected' : ''}.`), h('footer', {}, h('button', { type: 'submit', class: 'primary' }, 'Save password'))), d = dialog('Change password', f), v = id => f.querySelector(id).value;
   f.addEventListener('submit', guard(async () => {
     if (v('#pw-new') !== v('#pw-again')) throw new Error('The two new passwords are not the same');
-    await send('PUT', '/api/account/password', { current: v('#pw-old'), new: v('#pw-new') }); d.close(); toast('Password changed');
+    await send('PUT', '/api/account/password', { current: v('#pw-old'), new: v('#pw-new') }); d.close(); toast('Password changed'); await reload();
   }));
 }
 

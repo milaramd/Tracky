@@ -50,17 +50,22 @@ CSRF: reject state-changing requests whose Origin (if present) does not match Ho
 
 # Accounts (E46_USERS=1)
 Each car is its own App with its own database and router (src/accounts/cars.rs). src/accounts/mod.rs finds the session, opens the car and passes the request on: every endpoint above works unchanged on the car that the session has open. Handlers never see another car. In local mode none of the endpoints below exist.
+The name of an account is an email address; nothing checks that it belongs to the person. A password has 13 to 256 characters, with an upper and a lower case letter, a number and a symbol.
 Session cookie `__Host-e46_session` (HttpOnly, Secure, SameSite=Lax, 90 days), stored as a hash. Writes need a matching Origin (Host, and E46_URL if set) and no foreign Sec-Fetch-Site. Header `x-e46-car: <id>` (sent by the page): 409 when the session has another car open. 401 without a session, 507 when the storage is full, 429 after 10 failed logins per address or 20 per account in 15 minutes.
-GET  /login /setup /invite /reset       static/enter.html
+GET  /login /register /setup /invite /reset /google       static/enter.html. /google explains why Google did not work, the reason is behind the #
 POST /api/setup              {code, name, password}: first account, admin; 409 once there is one
+GET  /api/login              {signup, google}: what the login page offers
 POST /api/login              {name, password}
+POST /api/register           {name, password}: new account, logs in. 403 without E46_SIGNUP or before the first account, 409 if taken, 429 after 5 per address in 15 minutes
+GET  /api/google/start       to Google and back to /api/google/callback, then to / or /google#reason. Logged in: connects Google to this account. Otherwise logs in, or creates an account like /api/register. An account that merely has the same address is never opened: it says `taken`
+DELETE /api/account/google   disconnects it and ends all other sessions; 409 without a password
 POST /api/logout, /api/logout-everywhere
 POST /api/links/open         {token} -> {name|null}; name = whose password the link sets
 POST /api/links/use          {token, name?, password}: creates the invited account or sets the password; logs in. Links work once
-GET  /api/account            {name, admin, cars:[{id,name}], car, max_cars, used, quota, model}
-PUT  /api/account/password   {current, new}: ends all other sessions
+GET  /api/account            {name, admin, has_password, google:true|false|null (not offered), cars:[{id,name}], car, max_cars, used, quota, model}
+PUT  /api/account/password   {current, new}: ends all other sessions, disconnects Google (so does a password link)
 POST /api/cars {name}, PATCH /api/cars/{id} {name}, DELETE /api/cars/{id}?confirm=<name>, POST /api/cars/{id}/open (this session only). At most 10
 GET/POST/DELETE /api/model   own 3D model of the open car. POST multipart: body, mech (GLB), links (models.json), catalog (catalog.json), only_body=1 (leave out the built-in mech.glb). All or nothing; returns {nodes, linked, dropped}. 400 says what is wrong. DELETE goes back to the built-in one
 GET  /models/{file}          own file, else the built-in one
 Admin: GET /api/people, PATCH /api/people/{id} {disabled}, DELETE /api/people/{id}?confirm=<name>, POST /api/people/{id}/reset -> {path, url|null}; GET/POST /api/links {note} -> {path, url|null}, DELETE /api/links/{id}
-Command line: e46 user add NAME [--admin], user reset NAME, user list, copy FOLDER
+Command line: e46 user add EMAIL [--admin], user reset EMAIL, user list, copy FOLDER

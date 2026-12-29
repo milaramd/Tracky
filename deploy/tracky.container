@@ -2,18 +2,24 @@
 Description=Tracky, parts and body damage of cars
 [Container]
 Image=localhost/tracky:latest
+Pull=never
 Network=tracky.network
 PublishPort=127.0.0.1:8046:8046
 Volume=/opt/stack/tracky/data:/data:Z
 Volume=/opt/stack/tracky/backup:/backup:Z
-Environment=E46_USERS=1 E46_SIGNUP=1 E46_URL=https://sofreg.it E46_TRUSTED_PROXIES=172.30.46.1
+Environment=E46_USERS=1 E46_SIGNUP=1 E46_URL=https://sofreg.it E46_TRUSTED_PROXIES=172.30.46.1 E46_QUOTA_MB=1024
 EnvironmentFile=/opt/stack/tracky/tracky.env
 ReadOnly=true
 DropCapability=all
 NoNewPrivileges=true
 # Uploads must not take the memory of the VPN on the same server.
 PodmanArgs=--memory=2g
+# The start only counts once the app answers.
+HealthCmd=bash -c '</dev/tcp/127.0.0.1/8046'
+HealthInterval=10s
+Notify=healthy
 [Service]
 Restart=always
+RestartSec=5
 [Install]
 WantedBy=multi-user.target
