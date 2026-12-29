@@ -1,4 +1,4 @@
-//! How the app looks: place around the car, glass or solid panels, light or dark.
+//! How the app looks: place around the car, theme, opacity of the glass.
 //! Kept here for the same reason as `shopping_view`.
 
 use axum::{Json, extract::State};
@@ -20,13 +20,29 @@ text_enum!(Mode {
     Light = "light",
 });
 
+text_enum!(Theme {
+    Frost = "frost",
+    Liquid = "liquid",
+    Dark = "dark",
+    Light = "light",
+});
+
 #[derive(Serialize, Deserialize)]
 pub struct Look {
     /// Folder in `static/places`, or `studio`. One that is gone falls back to the studio.
     place: String,
-    glass: bool,
-    /// Transparency of the glass in percent.
+    /// Missing in what was saved before there were themes: the page then takes it from
+    /// `glass`, `mode` and what the phone prefers.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    theme: Option<Theme>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    glass: Option<bool>,
+    /// Transparency of the panels in percent.
     clear: u8,
+    /// The same for the buttons on the 3D view.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    clear_buttons: Option<u8>,
+    /// Light or dark for the frosted glass.
     mode: Mode,
     /// Damage marks on the model.
     #[serde(default = "yes")]
@@ -43,8 +59,8 @@ impl Validate for Look {
         if self.place.is_empty() || self.place.len() > 40 || !self.place.chars().all(plain) {
             return Err("place is not a valid name".into());
         }
-        if self.clear > 95 {
-            return Err("clear must be 0 to 95".into());
+        if self.clear.max(self.clear_buttons.unwrap_or(0)) > 95 {
+            return Err("clear and clear_buttons must be 0 to 95".into());
         }
         Ok(())
     }

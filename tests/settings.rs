@@ -11,11 +11,17 @@ async fn look_and_tuning_survive_a_restart() {
     let look =
         json!({"place": "river-blue", "glass": true, "clear": 95, "mode": "dark", "marks": false});
     app.put("/api/settings/look", look.clone()).await.ok();
+    // From before there were themes: read back as it was saved.
+    assert_eq!(app.state().await["look"], look);
+    let look = json!({"place": "river-blue", "theme": "liquid", "clear": 95, "clear_buttons": 40, "mode": "dark", "marks": false});
+    app.put("/api/settings/look", look.clone()).await.ok();
     for (key, value) in [
         ("place", json!("../x")),
         ("place", json!("")),
         ("clear", json!(96)),
+        ("clear_buttons", json!(96)),
         ("mode", json!("neon")),
+        ("theme", json!("neon")),
     ] {
         let mut bad = look.clone();
         bad[key] = value;
