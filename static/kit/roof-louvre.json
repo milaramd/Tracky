@@ -1,0 +1,8 @@
+{
+ "id": "roof-louvre",
+ "slot": "roof",
+ "name": "Rear window louvres",
+ "replaces": [],
+ "note": "Black slats over the glass, 1980s look; the view to the rear gets worse",
+ "triangles": 4636
+}

@@ -1,0 +1,37 @@
+{
+ "id": "wheel-vskf-18",
+ "slot": "wheels",
+ "family": "vskf",
+ "name": "Work VS-KF style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 35,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "chrome",
+  "black",
+  "gold",
+  "graphite"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "spoke",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Rear arches need rolling, and camber.",
+ "triangles": 13864,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-vskf-18-rear",
+  "triangles": 13864
+ }
+}
