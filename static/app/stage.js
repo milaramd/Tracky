@@ -26,7 +26,7 @@ export const CORNERS = {
   rl: [[2.35, .55, -2.35], [.70, .33, -1.26]], rr: [[-2.35, .55, -2.35], [-.70, .33, -1.26]],
 };
 const BODY_ZONES = new Set(Object.values(ZONES).filter(z => z.layer === 'body').map(z => z.id));
-const CABIN = new Set(['seats', 'dash', 'console', 'door-panels', 'steering-wheel', 'radio', 'cluster', 'lighting-int']);
+const CABIN = new Set(['seats', 'dash', 'console', 'door-panels', 'steering-wheel', 'radio', 'cluster', 'lighting-int', 'shifter', 'pedals', 'speakers', 'seatbelts']);
 const PAN = new Set(['floor', 'heatshield']);
 // what goes with a panel when it is taken off, though it is a section of its own
 const RIDERS = { hood: ['badges__front'], trunk: ['badges__rear'], 'fender-fl': ['indicator__side-l'], 'fender-fr': ['indicator__side-r'], 'door-fl': ['glass-side__fl', 'mirror-l'], 'door-fr': ['glass-side__fr', 'mirror-r'], 'door-rl': ['glass-side__rl'], 'door-rr': ['glass-side__rr'] };
@@ -93,7 +93,7 @@ export class Stage extends EventTarget {
     c.fillStyle = '#fff'; c.beginPath(); c.arc(32, 32, 28, 0, 7); c.fill(); c.fillStyle = '#14181c'; c.beginPath(); c.arc(32, 32, 19, 0, 7); c.fill();
     const tex = new T.CanvasTexture(dot);
     for (const [zone, p] of MARKERS) {
-      if (this.zoneMeshes.has(zone) && !['shifter'].includes(zone)) continue;
+      if (this.zoneMeshes.has(zone)) continue;
       const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.position.set(...p); s.scale.setScalar(.055);
       s.userData = { zone, marker: true }; s.renderOrder = 5; this.scene.add(s); this.markers.push(s);
     }

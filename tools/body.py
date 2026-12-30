@@ -5,9 +5,18 @@ from mathutils.bvhtree import BVHTree
 from shapely.geometry import Polygon, Point, LineString
 from shapely.ops import unary_union
 import shapely
-import os; ROOT='/home/claude/e46/'; OUT=os.environ.get('OUT')      # OUT=dir sends the result elsewhere for trial builds
-TEX='/home/claude/model/source/x/'
+import os, tempfile
+from pathlib import Path
+ROOT = str(Path(__file__).resolve().parents[1]) + '/'
+OUT=os.environ.get('OUT')      # OUT=dir sends the result elsewhere for trial builds
+# The normalized scene already carries the source maps. Keep builds portable.
+maps = tempfile.TemporaryDirectory()
+TEX = maps.name + '/'
+sys.path.insert(0, ROOT+'tools')
 bpy.ops.wm.open_mainfile(filepath=ROOT+'tools/norm.blend')
+for short, key in [('Badge',1), ('Interior',6), ('Light',5)]:
+    Path(TEX, 'Car_BMW_E46328i_1999_'+short+'_D.png').write_bytes(
+        bpy.data.images[f'BMW:phong{key}SG1F'].packed_file.data)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
 
 # ---------- triangle soup: columns x y z nx ny nz u v ----------
@@ -22,12 +31,21 @@ def soup(o):
     mi=np.empty(len(me.loop_triangles),np.int64); me.loop_triangles.foreach_get('material_index',mi)
     T=np.hstack([co[vt],cn[lt],uv[lt]]).reshape(-1,3,8).astype(float)
     return T,vt.reshape(-1,3),mi
+from scipy.interpolate import PchipInterpolator; from scipy.ndimage import gaussian_filter
+# the sedan's roof falls away earlier than the pushed-back coupé's (two side photos). SINK is a straight ramp over the rear window, so the
+# coarse glass tilts and doesn't bend; RAIL is the top of the side window trim, which already sits right and stays
+_pc=lambda x,v:(lambda f:lambda y:f(np.clip(y,x[0],x[-1])))(PchipInterpolator(x,v))
+_y=np.arange(-.3,2.2,.005); SINK=_pc(_y,gaussian_filter(np.minimum(_pc([-.1,.3,.5,.72,.93,1.1,1.2,1.3,1.4],[0,.006,.008,.012,.017,.025,.0325,.043,.056])(_y),np.clip((1.93-_y)*.068,0,1)),5))
+RAIL=_pc([-.4,-.2,0,.2,.4,.6,.8,1,1.1,1.2,1.3,1.4,1.5,1.65],[1.115,1.233,1.312,1.351,1.368,1.371,1.36,1.333,1.311,1.276,1.214,1.11,1.04,1.0])
 def deform(T):
     P=T[...,:3]; y=P[...,1].copy(); z=P[...,2].copy()
     t=ss(.95,1.34,z)
     P[...,1]+=.105*t*ss(.25,1.2,y)*(1-ss(1.9,2.1,y))
     P[...,2]+=.022*t*ss(-.1,.5,y)*(1-ss(1.5,1.95,y))
-    P[...,2]-=.024*ss(1.98,2.2,y)*ss(.97,1.04,z)      # lower boot lip than the coupé
+    P[...,2]-=SINK(P[...,1])*ss(0,.15,P[...,2]-RAIL(P[...,1]))*(1-.5*ss(.2,.66,np.abs(P[...,0])))      # half of it at the pillars, or they buckle
+    P[...,2]-=.033*ss(1.94,2.2,y)*ss(.97,1.04,z)      # lower boot lip than the coupé
+    m=(y<-1.55)&(z>.49)&(z<.86)
+    if m.any(): x=P[...,0][m]; a=np.abs(x); w=1-ss(-1.72,-1.56,y[m]); dx,dz=[f.ev(a,z[m])*w for f in NOSE]; P[...,0][m]+=np.sign(x)*dx; P[...,2][m]+=dz; P[...,1][m]+=plan(a+dx,z[m]+dz)-plan(a,z[m])      # slide along the nose, not through it
     return T
 def comps(vt,T):
     # loose components on welded positions
@@ -70,6 +88,16 @@ src={}
 for o in list(bpy.data.objects):
     if o.type=='MESH': T,vt,mi=soup(o); src[o.name.replace('BMW:','')]=(T,vt,mi,[m.name.replace('BMW:','') for m in o.data.materials])
 def find(s): return next(v for k,v in src.items() if s in k)
+# ---------- sedan nose: narrower kidneys, lamps that reach further in, higher indicators (mm the coupé's points move, read off two sedan photos unwrapped onto this surface) ----------
+from scipy.ndimage import gaussian_filter
+from scipy.interpolate import RectBivariateSpline
+NX=[0,.007,.13,.24,.271,.31,.345,.40,.50,.58,.635,.67,.72,.77,.90]; NZ=[.49,.548,.590,.65,.70,.76,.86]
+_dx=[[0]*15,[0,4,-18,-36,-37,-17,-13,-6,0,0,0,0,0,0,0],[0,4,-17,-36,-39,-24,-18,-9,0,0,0,0,0,0,0],[0,4,-14,-32,-35,-27,-24,-16,-3,0,0,0,0,0,0],[0,4,-14,-32,-35,-33,-33,-34,-12,0,-2,-8,0,0,0],[0,2,-7,-16,-18,-17,-16,-14,-5,0,-3,-6,-3,0,0],[0]*15]
+_dz=[[0]*15,[0]*15,[0]*10+[12,12,12,10,0],[0]*10+[7,7,6,4,0],[3,3,3,3,3,4,6,6,6,6,6,5,3,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],[0]*15]
+def _table(t):      # bilinear, then rounded off so that the panels keep smooth reflections
+    gx,gz=np.arange(0,.9001,.004),np.arange(.45,.9001,.004); q=np.array([np.interp(gx,NX,r) for r in t]); q=np.array([np.interp(gz,NZ,c,0,0) for c in q.T]); return RectBivariateSpline(gx,gz,gaussian_filter(q,2)/1000)
+NOSE=[_table(_dx),_table(_dz)]
+_n=find('Carpaint')[0][...,:3].reshape(-1,3); _n=_n[(_n[:,1]<-1.72)&(_n[:,2]>.52)&(_n[:,2]<.80)]; _pb=lambda a,z:np.stack([a**i*(z-.65)**j for i in(0,2,4,6,8) for j in(0,1,2)],-1); _pk=np.linalg.lstsq(_pb(np.abs(_n[:,0]),_n[:,2]),_n[:,1],rcond=None)[0]; plan=lambda a,z:_pb(a,z)@_pk
 
 out={}  # (node, material) -> list of soups
 def put(node,mat,T):
@@ -82,14 +110,15 @@ def bend(T):
     for k in range(3):
         a=T.copy(); a[...,:3]=P0; a[...,k]+=e; b=T.copy(); b[...,:3]=P0; b[...,k]-=e; D.append((deform(a)[...,:3]-deform(b)[...,:3])/(2*e))
     J=np.stack(D,-1); n=np.linalg.solve(np.swapaxes(J,-1,-2),T[...,3:6,None])[...,0]; T=deform(T); T[...,3:6]=n/np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-9); return T
-def tess(T,ang=7.,lmin=.010,lmax=9.,it=4,cap=.0022):
+def tess(T,ang=7.,lmin=.010,lmax=9.,it=4,cap=.0022,sel=None):
     """round off a coarse smooth-shaded mesh: edges whose end normals differ are split at the curved (PN) midpoint. Both faces of an
-    edge get the same point, so it stays closed; no point moves further than cap from the old facet edge"""
+    edge get the same point, so it stays closed; no point moves further than cap from the old facet edge. sel: only edges whose middle it picks"""
     cs=np.cos(np.radians(ang))
     for lv in range(it):
         P=T[...,:3]; N=T[...,3:6]; _,iv=np.unique(np.round(P.reshape(-1,3),5),axis=0,return_inverse=True); iv=iv.reshape(-1,3); m=iv.max()+1
         j=[1,2,0]; a,b=iv,iv[:,j]; ek=np.minimum(a,b)*m+np.maximum(a,b); uk,ei=np.unique(ek,return_inverse=True); ei=ei.reshape(-1,3)
         d=P[:,j]-P; L=np.linalg.norm(d,axis=-1); n0,n1=N,N[:,j]; w=((L>lmin)&((n0*n1).sum(-1)<cs))|(L>lmax)
+        if sel: w&=sel((P+P[:,j])/2)
         fl=np.zeros(len(uk),bool); np.logical_or.at(fl,ei,w); s=fl[ei]
         if not s.any(): break
         o=-((d*n0).sum(-1,keepdims=True)*n0-(d*n1).sum(-1,keepdims=True)*n1)/8; ol=np.linalg.norm(o,axis=-1,keepdims=True); o*=np.minimum(1,cap/2**lv/np.maximum(ol,1e-9))
@@ -134,7 +163,7 @@ def spline(pts,n=60):
     m=np.gradient(p,t,axis=0); i=np.clip(np.searchsorted(t,q,side='right')-1,0,len(t)-2); h=(t[i+1]-t[i])[:,None]; u=((q-t[i])[:,None])/h
     return (2*u**3-3*u**2+1)*p[i]+(u**3-2*u**2+u)*h*m[i]+(-2*u**3+3*u**2)*p[i+1]+(u**3-u**2)*h*m[i+1]
 # outlines in side view (y,z)
-BP=.335                                            # front/rear door shut line
+BP=.337                                            # front/rear door shut line
 opq,ovt,omi,_=find('TrafficOpaque'); ocid=comps(ovt,opq); opq=bend(opq)
 ocomp=[(opq[ocid==c],omi[ocid==c][0]) for c in np.unique(ocid)]
 wintrim=[p for p,_ in ocomp if len(p)>200 and abs(p[...,0]).min()>.5 and p[...,1].min()<-.5 and p[...,1].max()>1.2]
@@ -142,11 +171,17 @@ assert len(wintrim)==2
 # ---------- door skins: lofted through the feature lines of the source cage ----------
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter
-rear_edge=spline([(1.308,.990),(1.300,.955),(1.262,.86),(1.180,.755),(1.055,.655),(.955,.56),(.895,.45),(.872,.319)])
-front_edge=spline([(-.731,.319),(-.731,.55),(-.730,.73),(-.720,.79),(-.700,.845),(-.664,.905),(-.652,.930)])
+# IIHS side view: long diagonal into a radiused corner above the sill.
+rear_edge=spline([(1.317,.990),(1.290,.940),(1.226,.835),(1.134,.706),
+                  (1.030,.574),(.957,.466),(.899,.375),(.869,.343),
+                  (.831,.325),(.787,.319)],90)
+front_edge=spline([(-.731,.319),(-.744,.55),(-.739,.73),(-.720,.79),(-.700,.845),(-.664,.905),(-.652,.930)])
 full=Polygon(np.r_[front_edge,rear_edge]).buffer(0)      # runs past the belt; the skin itself ends there
 G=.0022; ROLL=.0014                                      # half the shut gap, radius of the folded panel edge
-fdoor=full.intersection(Polygon([(-2,0),(BP-G,0),(BP-G,2),(-2,2)])); rdoor=full.intersection(Polygon([(BP+G,0),(3,0),(3,2),(BP+G,2)]))
+split_z=np.linspace(0,2,61)
+split_y=BP-.021+.048*ss(.58,1.01,split_z)
+fdoor=full.intersection(Polygon([(-2,0),*zip(split_y-G,split_z),(-2,2)]))
+rdoor=full.intersection(Polygon([(3,0),*zip(split_y+G,split_z),(3,2)]))
 hole=full.buffer(.0035,join_style='mitre')      # cut out of the shell, up to the belt line only
 # the seven lines from the swage groove (0-3) over the shoulder (4,5) to the window trim (6): y, x, z, nx, nz at the stations of the cage
 _Y=[-.709,-.2557,.2937,.593,.7032,.9132,1.1537,1.3514,1.5555]
@@ -181,6 +216,12 @@ def skin_table(sg,src_):
     for i in range(len(Y)):
         k=K[i]; m=Zt[i]<=za; t=Zt[i,m]-za; X[i,m]=k[1]+k[0]*t+(xb[i]-k[1]-k[0]*(.322-za))*(t/(.322-za))**2
     a=X-LX[0](Y)[:,None]; g=lambda A:gaussian_filter(opad(A,12),(2.8,1.1))[12:-12,12:-12]; b=g(a); b=b+g(a-b); X=b+LX[0](Y)[:,None]; X[:,-1]=LX[0](Y)
+    # Pressed lower door reveal, fading into the wing and rear arch.
+    X-=.009*np.exp(-((Zt-.365)/.043)**2)*ss(-.74,-.62,Y[:,None])*(1-ss(.79,.94,Y[:,None]))
+    # Recess around the pulls. The grips stay proud of the skin.
+    for y0 in (.19,1.077):
+        rr=((Y[:,None]-y0)/.074)**2+((Zt-LZ[1](y0))/.050)**2
+        X-=.005*(1-ss(.28,1.12,rr))*ss(.01,.018,LZ[0](Y)[:,None]-Zt)
     XX,ZZ,TX,TZ=[X],[Zt],[],[]; TX.append(np.gradient(X,axis=1)); TZ.append(np.gradient(Zt,axis=1))
     for k in range(6):
         x0,x1,zz0,zz1=LX[k](Y),LX[k+1](Y),LZ[k](Y),LZ[k+1](Y); L=np.hypot(x1-x0,zz1-zz0); a0,a1=LN[k](Y),LN[k+1](Y); t0=(-np.sin(a0)*L,np.cos(a0)*L); t1=(-np.sin(a1)*L,np.cos(a1)*L)
@@ -241,10 +282,12 @@ for sg in(1,-1):
         q=p.buffer(-ROLL,join_style='mitre'); y0,_,y1,_=q.bounds; iy=[i for i in range(len(Y)) if y0-.03<Y[i]<y1+.03]; iy=iy if n=='r' else iy[::2]+[iy[-1]]*(len(iy)%2==0)
         put(f'door-{n}{s}__panel','paint',clip(sk.patch(iy,RZ),q)[0]); a,b=fold(q,sk,ROLL,keep=below); put(f'door-{n}{s}__panel','paint',a); put(f'door-{n}{s}__panel','gap',b)
         # rubbing strip: a low bar with rounded edges and ends
-        c=lambda y:.5835+.0265*y; ys=np.linspace(y0+(.004 if n=='r' else .012),min(y1,.99)-.004,34); ys=np.r_[ys[0],ys[0]+.004,ys[1:-1],ys[-1]-.004,ys[-1]]; pr=[(-.0190,-.001),(-.0188,.005),(-.0172,.0078),(-.013,.0090),(0,.0096),(.013,.0090),(.0172,.0078),(.0188,.005),(.0190,-.001)]
+        c=lambda y:.5835+.0265*y; ys=np.linspace(BP-.016 if n=="r" else -.735, .995 if n=="r" else BP-.026,34); ys=np.r_[ys[0],ys[0]+.004,ys[1:-1],ys[-1]-.004,ys[-1]]; pr=[(-.0190,-.001),(-.0188,.005),(-.0172,.0078),(-.013,.0090),(0,.0096),(.013,.0090),(.0172,.0078),(.0188,.005),(.0190,-.001)]
         V=np.zeros((len(ys),len(pr),8)); hgt=np.ones(len(ys)); hgt[[0,-1]]=.12
-        for j,(w,h) in enumerate(pr): P,N=sk.at(np.c_[ys,c(ys)+w*np.where(hgt<1,.93,1)]); V[:,j,:3]=P+N*(h*hgt)[:,None]
-        put(f'door-{n}{s}__strip','paint',surf(V[...,:3],(sg,0,0)))
+        for j,(w,h) in enumerate(pr): P,N=sk.at(np.c_[ys,c(ys)+w*np.where(hgt<1,.69,1)]); V[:,j,:3]=P+N*(h*hgt)[:,None]
+        if n=="r":
+            V[-2:, :, 1]+=np.array([.008,.012])[:,None] * np.linspace(-1,1,len(pr))
+        put(f'door-{n}{s}__strip','trim',surf(V[...,:3],(sg,0,0)))
     put(f'sill__backing-{s}','gap',clip(sk.patch(range(4,len(Y)-6,6),[0,6,12,18,NL-1,NL+7,NL+12,NL+14,NL+16],.012),full.buffer(.012).intersection(Polygon([(-2,0),(3,0)]+[(y,float(beltz(y))+.004) for y in np.linspace(3,-2,90)])))[0])
     ys=np.linspace(-.7335,.62,28); x_=np.interp(ys,[-.737,-.6,-.2,.1,.45,.7],[.8375,.8390,.8437,.8470,.8500,.8525])-.0030      # top of the sill under the doors: the coupé's stood lower here
     put(f'sill__panel-{s}','paint',surf(np.stack([np.stack([(x_-dx)*sg,ys,np.full(28,z)],-1) for dx,z in((.012,.3172),(.0030,.3170),(.0008,.3160),(0,.3140),(0,.3060),(.0010,.2980))],1),np.array([sg*1.,0,.2])))
@@ -261,13 +304,13 @@ for p in rest:
     elif m[1]<-1.9:
         if m[2]>.6: put('hood__badge-seat','paint',p)
     elif m[2]>.8 and .3<m[1]<.6 and abs(m[0])>.8:
-        for d,n in((-.265,'f'),(.575,'r')):
+        for d,n in((-.265,'f'),(.624,'r')):
             q=p.copy(); q[...,1]+=d; dz_=float(LZ[1](m[1]+d)-LZ[1](m[1])); q[...,2]+=dz_; q[...,0]+=hx(sg,m[1]+d,.85+dz_)-hx(sg,m[1],.85); put(f'door-{n}{s}__handle','paint',q)
     elif lo[1]<-.7 and hi[2]-lo[2]>.4: pass      # the coupé's door skin: the sedan doors are lofted from it
     elif m[2]>.66 and m[1]>1.5: put('quarter-r__fuel-flap','paint',p)
     elif .5<m[2]<.65:
         q=refine(p,.03,lambda P:np.ones(len(P),bool)); q=clip(q,hole)[1]
-        a,b=cut(q,lambda P:-.6-P[:,1]); put(f'fender-f{s}__strip','paint',a); put(f'quarter-{s}__strip','paint',b)
+        a,b=cut(q,lambda P:-.6-P[:,1]); put(f'fender-f{s}__strip','trim',a); put(f'quarter-{s}__strip','trim',b)
     else: put(f'fender-f{s}__trim' if m[1]<0 else f'quarter-{s}__trim','paint',p)
 # main shell by seams
 b,body=cut(body,lambda P:np.minimum(.538-P[:,2],-1.40-P[:,1])); put('bumper-front__cover','paint',b)
@@ -312,7 +355,7 @@ from scipy.spatial import cKDTree
 _wt=next(p for p in wintrim if p[...,0].mean()>0); _m=mainsrc.reshape(-1,8); _m=_m[(_m[:,0]>.4)&(_m[:,3]>.53)&((_m[:,2]>1.0)|(_m[:,1]<-.4))]; _m=_m[cKDTree(_wt[...,:3].reshape(-1,3)).query(_m[:,:3])[0]<.004]
 _m=_m[np.unique(np.round(_m[:,:3],3),axis=0,return_index=True)[1]]; _m=_m[np.argsort(-np.arctan2(_m[:,2]-1.1,_m[:,1]-.3)%(2*np.pi)+0)]; _a=np.arctan2(_m[:,2]-1.0,_m[:,1]-.3); _m=_m[np.argsort(-np.where(_a<-1.6,_a+2*np.pi,_a))]
 EDGE=_m[:,:6]; KSRC=EDGE[EDGE[:,1]>1.20]                      # source edge round the coupé's kink
-TIP=(1.3125,.9745); KINK_=[(1.3450,1.1545),(1.3640,1.1120),(1.3700,1.0750),(1.3640,1.0400),(1.3440,1.0065),TIP]      # sedan kink, traced from the side photo
+TIP=(1.3125,.9745); KINK_=[(1.3450,1.1545),(1.377,1.1120),(1.375,1.0750),(1.354,1.0400),(1.332,1.0065),TIP]      # sedan kink, traced from the side photo
 # --- shell between the coupé's window edge and the sedan's: smooth continuation of the pillar surface
 TH=np.radians(32); E1=np.array([np.cos(TH),0,np.sin(TH)]); E2=np.array([-np.sin(TH),0,np.cos(TH)])
 crease=lambda y:.9790+(np.asarray(y)-1.3368)*.0247            # upper line of the belt fold behind the window
@@ -340,6 +383,8 @@ NT,BT=frame(C,T_,NP*.45+NG*.55)
 def sweep(C,N,B,pr): return np.stack([C+B*b+N*n for b,n in pr],1)
 W1=.0112                                                     # width of the bright strip
 STRIP=[(-.0022,-.0035),(-.0021,.0008),(-.0012,.0025),(.0005,.0036),(.0030,.0042),(.0055,.0041),(.0078,.0034),(.0092,.0024),(.0101,.0008),(.0103,-.0045)]
+STRIP=[(1.32*w,h) for w,h in STRIP]
+W1=.0143
 def landing(C,B,w,h):
     p=C+B*w; return GP(p[:,1],p[:,2],h)
 def bandgrid(C,N,B,w0,w1,lip):
@@ -350,7 +395,7 @@ def bandgrid(C,N,B,w0,w1,lip):
 FB,LB=bandgrid(C,NT,BT,W1,.0370,.0045)
 # belt strips
 yb=np.r_[np.linspace(-.415,BP-.05,16),BP-.0021,BP+.0021,np.linspace(BP+.05,1.335,24)]; CB=np.stack([beltx(yb)-.0002,yb,beltz(yb)],-1); TB=unit(np.gradient(np.stack([beltx(yb),yb,beltz(yb)],-1),yb,axis=0)); NB=unit(GN(yb,beltz(yb)+.006)*.55+np.array([.45,0,0])); NB,BB=frame(CB,TB,NB)
-SB=sweep(CB,NB,BB,STRIP); W2=.0108
+SB=sweep(CB,NB,BB,STRIP); W2=.0140
 def blip(C,B,N,w0,w1): return np.stack([C+B*(w0-.0008)-N*.0045,C+B*(w0-.0003)+N*.0002,landing(C,B,w0+.0022,.0046),landing(C,B,w1*.6+w0*.4,.0040),landing(C,B,w1-.0010,.0024),landing(C,B,w1,.0003),landing(C,B,w1,-.002)],1)
 LBb=blip(CB,BB,NB,W2,.0185)
 ref_=lambda V:np.array([1.,0,.35])
@@ -368,9 +413,9 @@ def trimmed(T,fn,c):
     a=cut(T,fn)[0]; return np.concatenate([a,endcap(a,fn,c)])
 J=.00035
 chrome=[trimmed(trimmed(STR,lambda P:np.where((P[:,1]>1.0)&(P[:,2]<1.06),mit(P)-J,1.),(0,-.8,-.6)),lambda P:np.where(P[:,1]<-.5,P[:,2]-.9145,1.),(0,-.5,-.86))]
-bt=trimmed(SBT,lambda P:-mit(P)-J,(0,.9,.4)); chrome+=[trimmed(bt,lambda P:BP-.0019-P[:,1],(0,1,0)),trimmed(bt,lambda P:P[:,1]-BP-.0019,(0,-1,0))]
+bt=trimmed(SBT,lambda P:-mit(P)-J,(0,.9,.4)); chrome+=[trimmed(bt,lambda P:BP+.022-P[:,1],(0,1,0)),trimmed(bt,lambda P:P[:,1]-BP-.026,(0,-1,0))]
 # door frame band: ends on the belt strip, split where the doors meet
-gapy=lambda z:BP+.170*np.maximum(np.asarray(z)-.957,0); frontline=lambda z:.252+.245*(np.asarray(z)-.957); rearline=lambda z:.424+.075*(np.asarray(z)-.957); div=lambda z:1.036+.020*(np.asarray(z)-.957); DW=.0165; GAPW=.0022
+gapy=lambda z:BP+.024+.224*(np.asarray(z)-.945); frontline=lambda z:.278+.306*(np.asarray(z)-.957); rearline=lambda z:.447+.125*(np.asarray(z)-.957); div=lambda z:1.017+.125*(np.asarray(z)-.957); DW=.0165; GAPW=.0022
 face,lip_=surf(FB,ref_(0)),surf(LB,ref_(0)); face=cut(face,lambda P:beltin(P,.009))[0]; lip_=cut(lip_,lambda P:beltin(P,.009))[0]; lipb=cut(surf(LBb,ref_(0)),lambda P:.012-mit(P))[0]
 face=np.concatenate(cut(face,lambda P:np.abs(P[:,1]-gapy(P[:,2]))-GAPW)[:1]); lipb=cut(lipb,lambda P:np.abs(P[:,1]-gapy(P[:,2]))-GAPW)[0]
 inner_=lambda y0,y1:None
@@ -417,7 +462,7 @@ edgeline=C-BT*0.0; openout=Polygon(np.r_[C[:,1:],[[y,float(beltz(y))] for y in n
 # dark plugs that close the shut gaps from the shoulder up behind the belt strip
 def plug(yc,w=.016):
     y=np.linspace(yc-w,yc+w,5); P5,N5=SK[1].at(np.c_[y,LZ[4](y)]); P6,N6=SK[1].at(np.c_[y,LZ[5](y)]); a=np.stack([beltx(y)-.0035,y,beltz(y)-.0055],-1); b=np.stack([beltx(y)-.0085,y,beltz(y)+.0095],-1); return surf(np.stack([P5-N5*.012,P5-N5*.007,P6-N6*.006,a,b],1),np.array([1.,0,.3]))
-plugs=[plug(BP),plug(1.306)]
+plugs=[plug(BP+.022),plug(1.306)]
 _i=np.flatnonzero((C[:,1]<-.53)&(C[:,1]>-.668)&(C[:,2]<1.1)); _y=C[_i,1]; footpl=surf(np.stack([(C+BT*.0098-NT*.0052)[_i],(C+BT*.0110-NT*.0075)[_i],np.stack([beltx(_y)-.007,_y,beltz(_y)+.002],-1),np.stack([beltx(_y)-.002,_y,beltz(_y)-.010],-1)],1),np.array([1.,0,.3]))      # closes the corner at the foot of the A-pillar
 for sg in(1,-1):
     s=LR(sg)
@@ -462,7 +507,7 @@ for p,mi in cl:
     if isside(p): continue
     if m[1]>1.9: put('trunk__plate-light' if m[2]>.87 and abs(m[0])<.2 else (f'taillight-{s}__lens' if m[2]>.6 else 'bumper-rear__reflector'),'tail' if m[2]<.87 else 'glass',p) if m[2]<.6 or m[2]>.87 else [put(f'taillight-{s}__lens',mm,q) for mm,q in zip(('tailamber','tail'),cut(p,lambda P:P[:,2]-.878))]
     elif m[1]<-1.7 and m[2]>.5:
-        a,b=cut(p,lambda P:.625-np.abs(P[:,0])); put(f'headlight-{s}__lens','lens',a); put('indicator__front-'+s,'amber',b)
+        a,b=cut(p,lambda P:.625+.27*(P[:,2]-.585)-np.abs(P[:,0])); put(f'headlight-{s}__lens','lens',a); put('indicator__front-'+s,'amber',b)
     elif m[1]<-1.7: pass
     elif abs(m[0])>.8: put('indicator__side-'+s,'amber',p)
     elif m[1]<0: put('windscreen__glass','glass',p)
@@ -488,6 +533,7 @@ for p,mi in ocomp:
         a,b=cut(p,lambda P:-1.4-P[:,1]); _c=b[...,:3].mean(1); b=b[~((_c[:,1]<-.955)&(abs(_c[:,0])<.74)&(_c[:,2]>.70))]; put('windscreen__cowl','trim',b)
     elif m[1]<-1.7 and len(p)>190: pass
     elif m[1]>1.9 and m[2]<.36 and abs(m[0])>.4 and len(p)>150: put('exhaust-rear__tips','chrome',p)
+    elif lo[1]>2.19 and .385<lo[2]<.4 and hi[2]<.43 and np.ptp(c[:,0])<.05: continue  # donor parking sensor plugs
     elif m[1]>1.9 and m[2]<.7 or (hi[1]>2.2 and lo[1]<1.6 and hi[2]<.75): put('bumper-rear__trim','trim',p)
     elif hi[1]>2.2 and lo[1]<1.3: put('rear-window__seal','trim',p)
     elif m[1]>1.7: put('trunk__seal','trim',p)
@@ -498,7 +544,8 @@ pr=deform(find('LicensePlate')[0].copy())[...,:3].reshape(-1,3); PLATE_R=(pr.max
 for k,(T,_,_,_) in src.items():
     if 'Badge' in k and not k.startswith('w'):
         T=deform(T.copy()); m=T[...,:3].reshape(-1,3).mean(0)
-        if abs(m[1])>1.5: put('badges__'+('rear' if m[1]>1 else 'front'),'badge',T); continue
+        if m[1]>1.5: continue  # rigid boot badge added after shaping the lid
+        if m[1]<-1.5: put('badges__front','badge',T); continue
         put('hood__washer-jets','trim-matte',T); gt=tree(T); R_=[]      # air grille at the rear edge of the bonnet: slats on a dark plate
         for x in np.linspace(-.283,.283,71):
             ys=[y for y in np.arange(-1.16,-1.03,.001) if gt.ray_cast(Vector((float(x),float(y),1.2)),Vector((0,0,-1)))[0] is not None]
@@ -507,27 +554,107 @@ for k,(T,_,_,_) in src.items():
             for y in np.linspace(ys[0]+.003,ys[-1]-.003,4): z=gt.ray_cast(Vector((float(x),float(y),1.2)),Vector((0,0,-1)))[0].z; q.append([(x-.0017,y,z),(x-.0011,y,z+.0018),(x+.0011,y,z+.0018),(x+.0017,y,z)])
             R_.append(surf(np.array(q),np.array([0,0,1.])))
         put('hood__washer-jets','trim',np.concatenate(R_))
+# ---------- sedan tail lights: outlines measured in photos of real cars, the coupé's lamps are lower and round at the inner end ----------
+from scipy.interpolate import RectBivariateSpline
+TC,TR=np.array([.47,1.93]),.30                               # axis the rear corner is unrolled around; s = angle x TR
+tq=lambda P:np.stack([TR*np.arctan2(np.abs(P[...,0])-TC[0],P[...,1]-TC[1]),P[...,2]],-1)
+MOVE=lambda z:.022*ss(.700,1.010,1.71-np.maximum(z,.72))     # the sedan's gap between lid and wing is steeper: further out at the foot
+seam0=lambda z:np.interp(z,[.69,.72,.738,.96],[.445,.462,.4655,.5655]); seam=lambda z,d=0.:seam0(z)+MOVE(z)+d
+OUTER=np.array([(.462,2.245,.7225),(.52,2.241,.7215),(.591,2.228,.7205),(.653,2.208,.7195),(.697,2.178,.7185),(.722,2.139,.7185),(.736,2.095,.7195),(.744,2.058,.7235),(.747,2.029,.733),(.747,2.020,.750),(.742,2.022,.774),(.734,2.031,.808),(.723,2.050,.843),(.7115,2.071,.875),(.700,2.092,.902),(.688,2.117,.925),(.676,2.148,.939),(.647,2.186,.944),(.609,2.201,.9450),(.558,2.212,.9445)])
+INNER=np.array([(.525,2.222,.8705),(.499,2.224,.8705),(.456,2.228,.8700),(.4235,2.231,.8675),(.408,2.234,.8565),(.398,2.239,.836),(.383,2.246,.800),(.3685,2.254,.765),(.3645,2.256,.746),(.3685,2.257,.7315),(.382,2.257,.7245),(.415,2.255,.7225),(.458,2.250,.7225)])
+WINDOW=[(.4225,.853),(seam(.853,-.0085),.853),(seam(.811,-.0085),.811),(.416,.811)]      # reversing light
+SEALS=(('trunk__seal','trim'),('rear-window__seal','trim'))      # the second runs down the gap from the rear window
+SPLIT=.8705                                                  # indicator above, red below
+class Corner:
+    """the rear corner without lamp, gaps and folds: r over (s,z)"""
+    def __init__(k,T,old):
+        s=np.arange(-.150,.4561,.006); z=np.arange(.690,.9791,.006); H=np.full((len(s),len(z)),np.nan); tr=tree(T)
+        for i,a in enumerate(s/TR):
+            d=np.array([np.sin(a),np.cos(a),0])
+            for j,h in enumerate(z):
+                p,n,_,_=tr.ray_cast(Vector((*(TC+d[:2]*.5),float(h))),Vector(-d),.30)
+                if p is not None and abs(n@Vector(d))>.45: H[i,j]=np.hypot(p.x-TC[0],p.y-TC[1])
+        S_,Z_=np.meshgrid(s,z,indexing='ij'); x=TC[0]+np.sin(S_/TR)*np.where(np.isnan(H),.31,H); bad=np.isnan(H)|(np.abs(x-seam0(Z_))<.011)|(np.abs(shapely.distance(old.boundary,shapely.points(S_,Z_)))<.005)
+        H=smooth_fill(np.where(bad,.31,H),~bad); k.f=RectBivariateSpline(s,z,gaussian_filter(H,.8,mode='nearest'))
+    def at(k,q):
+        q=np.asarray(q,float); a,z=q[...,0]/TR,q[...,1]; r,rs,rz=(k.f.ev(q[...,0],z,dx=i,dy=j) for i,j in((0,0),(1,0),(0,1))); d=np.stack([np.sin(a),np.cos(a),0*a],-1); t=np.stack([np.cos(a),-np.sin(a),0*a],-1)
+        N=np.cross(t*(r/TR)[...,None]+d*rs[...,None],d*rz[...,None]+np.array([0,0,1.])); P=d*r[...,None]; P[...,:2]+=TC; P[...,2]=z; return P,unit(N)*np.sign((N*d).sum(-1,keepdims=True))
+    def soup(k,q,h):
+        """points of the corner lifted by h(q), normals of the lifted surface"""
+        F=lambda q:(lambda P,N:P+N*h(q)[...,None])(*k.at(q)); e=4e-4; P=F(q); N=np.cross(F(q+[e,0])-F(q-[e,0]),F(q+[0,e])-F(q-[0,e])); N=unit(N)*np.sign((N*k.at(q)[1]).sum(-1,keepdims=True)); return np.concatenate([P,N,np.zeros(q.shape)],-1)
+    def grid(k,poly,st,h,fine=None):
+        a,b,c,d=poly.bounds; s,z=(np.linspace(u-1e-4,v+1e-4,max(2,int((v-u)/e)+2)) for u,v,e in((a,c,st[0]),(b,d,st[1]))); q=quads(np.concatenate([np.stack(np.meshgrid(s,z,indexing='ij'),-1),np.zeros((len(s),len(z),6))],-1)); f=sdf(poly)      # cut in the plane, then lifted
+        if fine: q=tess(q,180,9,fine[0],4,0,lambda P:np.abs(f(P[...,:2].reshape(-1,2))).reshape(-1,3)<fine[1])
+        q=cut(q,lambda P:f(P[:,:2]))[0]; return k.soup(q[...,:2],h)
+def ring(poly,st=.004):
+    n=int(poly.length/st); return np.array([poly.exterior.interpolate(v).coords[0] for v in np.linspace(0,poly.length,n+1)])
+def ribbon(k,poly,rows,st=.004):
+    """strip along an outline; rows = (metres into the lamp, height over the corner)"""
+    q=ring(poly,st); t=np.roll(q[:-1],-1,0)-np.roll(q[:-1],1,0); t=np.r_[t,t[:1]]; n=unit(np.c_[-t[:,1],t[:,0]])*(1 if poly.exterior.is_ccw else -1); V=np.stack([(lambda P,N:P+N*h)(*k.at(q+n*d)) for d,h in rows],1); P,N=k.at(q); inw=k.at(q+n*.002)[0]-P
+    a,b=np.gradient(V,axis=0),np.gradient(V,axis=1); a[0]=a[-1]=V[1]-V[-2]; M_=unit(np.cross(a,b)); M_*=np.sign((M_*(N[:,None]+unit(inw)[:,None])).sum(-1,keepdims=True)); return quads(np.concatenate([V,M_,np.zeros(V.shape[:2]+(2,))],-1))
+_all=lambda *keys:np.concatenate([t for k in keys for t in out.get(k,[])])
+for sg in(1,-1):
+    s=LR(sg); mir=MIR if sg<0 else lambda T,_:T; Q,LI=(f'quarter-{s}__panel','paint'),('trunk__lid','paint'); old_=np.concatenate([_all((f'taillight-{s}__lens','tail'),(f'taillight-{s}__lens','tailamber'))]); old_=mir(old_,sg)
+    pt=mir(np.concatenate([_all(Q),_all(LI)]),sg); pt=pt[(pt[...,0].min(1)>.25)&(pt[...,1].min(1)>1.80)]; oq=unary_union([Polygon(t).buffer(1e-4) for t in tq(old_[...,:3])]).buffer(.0005).buffer(-.0005); K_=Corner(np.concatenate([old_,pt]),oq)
+    for key in(Q,LI,*SEALS):                 # slide everything round the gap along the corner, depth kept
+        L=mir(np.concatenate(out[key]),sg); on=lambda P:(P[...,0]>.30)&(P[...,1]>1.80)&(P[...,2]>.60)&(P[...,2]<1.01)&(np.abs(P[...,0]-seam0(P[...,2]))<.10); L=tess(L,180,9,.020,5,0,on); v=L.reshape(-1,8); i=np.flatnonzero(on(v)); q=tq(v[i,:3]); z_=np.clip(q[:,1],.695,.975)
+        e=np.array([.004,0]); a=np.c_[q[:,0],z_]; dx=(K_.at(a+e)[0]-K_.at(a-e)[0])[:,0]/.008; b=a+np.c_[MOVE(q[:,1])*(1-ss(.014,.085,np.abs(v[i,0]-seam0(q[:,1]))))/dx,0*z_]; (P0,N0),(P1,N1)=K_.at(a),K_.at(b); v[i,:3]+=P1-P0; v[i,3:6]=unit(v[i,3:6]+N1-N0); out[key]=[mir(v.reshape(-1,3,8),sg)]
+    top=lambda A:tq(A); curve=lambda A:spline(top(A),160); xs=lambda z,d:np.interp(seam(z,d),K_.at(np.c_[np.linspace(-.14,.16,200),np.full(200,z)])[0][:,0],np.linspace(-.14,.16,200))
+    side_=lambda z0,z1,d:np.array([(xs(z,d),z) for z in np.linspace(z0,z1,12)]); shape=lambda A,d,e:smooth_poly(np.r_[(lambda c:c[(c[:,0]-[xs(z,d) for z in c[:,1]])*e>.0005])(curve(A)),side_(A[-1,2],A[0,2],d)],.0035)
+    holeO,holeI=shape(OUTER,-.006,1),shape(INNER,.006,-1); lensO,lensI=(shape(A,d,e).buffer(-.0022) for A,d,e in((OUTER,.0002,1),(INNER,-.0002,-1)))
+    for key in SEALS:                                        # nothing of them behind the new glass
+        L=mir(np.concatenate(out[key]),sg)
+        for g_ in(lensO,lensI): f=sdf(g_); fa=lambda P:np.where((P[:,0]>.3)&(P[:,1]>1.9),f(tq(P)),-1.); L=cut(L,fa)[1]
+        out[key]=[mir(L,sg)]
+    # paint: hole along the outline, edge moved onto the smooth corner; the lid is filled where the old lamp reached further
+    for key,H_,fill in((Q,holeO,False),(LI,holeI,True)):
+        L=mir(np.concatenate(out[key]),sg); zone_=unary_union([H_,oq.intersection(shapely.box(-.2,.6,xs(.80,0.),1.1)).buffer(.007)]) if fill else H_; f=sdf(zone_); fh=sdf(H_)
+        tail_=lambda P:(P[...,0]>.28)&(P[...,1]>1.90)&(P[...,2]>.68)&(P[...,2]<.985); fa=lambda P:np.where(tail_(P),f(tq(P)),-1.)
+        L=tess(L,180,9,.009,5,0,lambda P:np.abs(fa(P.reshape(-1,3))).reshape(-1,3)<.016); L=cut(L,fa)[1]; v=L.reshape(-1,8); q=tq(v[:,:3]); P,N=K_.at(q); w=tail_(v)*(1-ss(.001,.014,-f(q)))*ss(.005,.013,np.abs(np.abs(v[:,0])-seam(v[:,2])))*(np.linalg.norm(P-v[:,:3],axis=1)<.004)
+        v[:,:3]+=(P-v[:,:3])*w[:,None]; v[:,3:6]=unit(v[:,3:6]*(1-w[:,None])+N*w[:,None]); add=[v.reshape(-1,3,8)]
+        if fill:                                             # runs on just under the paint around it
+            g=K_.grid(zone_.buffer(.002),(.007,.007),lambda q:0*q[...,0],(.006,.004)); g[...,:3]-=g[...,3:6]*.0002*(f(tq(g).reshape(-1,2)).reshape(-1,3,1)<-1e-5); g=cut(g,lambda P:fh(tq(P)))[1]; add.append(cut(g,lambda P:seam(P[:,2],-.004)-P[:,0])[0])
+        gd=lambda T:T[(T[...,0]*(1 if key==Q else -1)-seam(T[...,2])*(1 if key==Q else -1)).min(1)>.0005]; add.append(gd(ribbon(K_,H_,[(0,0),(.0005,-.0002),(.0009,-.0006),(.0011,-.0014)]))); out[key]=[mir(t,sg) for t in add]; put(f'taillight-{s}__inner','gap',mir(gd(ribbon(K_,H_,[(.0011,-.0014),(.0012,-.0030),(.0060,-.0034)])),sg))
+    for m in('tail','tailamber'): out.pop((f'taillight-{s}__lens',m),None)
+    out.pop((f'taillight-{s}__inner','lighttex'),None); win=smooth_poly([(np.interp(x,K_.at(np.c_[np.linspace(-.14,.16,200),np.full(200,z)])[0][:,0],np.linspace(-.14,.16,200)),z) for x,z in WINDOW],.006); up=shapely.box(-1,SPLIT,1,2)
+    for L_,parts_ in((lensO,(('tailamber',lensO.intersection(up),'chrome'),('tail',lensO.difference(up),'tailred'))),(lensI,(('tailclear',win,'chrome'),('tail',lensI.difference(win),'tailred')))):
+        fl=sdf(L_); crown=lambda q:.0012-.0030*np.exp(-np.maximum(fl(q.reshape(-1,2)).reshape(q.shape[:-1]),0)/.0022)      # rounded rim, proud of the paint by a millimetre
+        T=K_.grid(L_,(.012,.012),crown,(.0045,.007)); inw_=sdf(win) if L_ is lensI else lambda q:q[:,1]-SPLIT; a,b=cut(T,lambda P:inw_(tq(P))); put(f'taillight-{s}__lens',parts_[0][0],mir(a,sg)); put(f'taillight-{s}__lens','tail',mir(b,sg)); put(f'taillight-{s}__lens','tail',mir(ribbon(K_,L_,[(0,-.0018),(.0002,-.0090)]),sg))
+        for m,p,back in parts_:      # reflector: fine ribs, upright behind clear glass, level behind red, with a dish for the bulb
+            c=np.array(p.centroid.coords[0]); clear=back=='chrome'; saw=lambda v,w:np.abs((v/w)%1-.5)*2; h=lambda q,c=c,clear=clear:-.0130-.0016*saw(q[...,0] if clear else q[...,1],.0090)-.0100*np.exp(-((q-c)**2).sum(-1)/(.022 if clear else .034)**2)
+            put(f'taillight-{s}__inner',back,mir(K_.grid(p.buffer(.0004),(.0045,.012) if clear else (.012,.0045),h),sg))
+        put(f'taillight-{s}__inner','tailred',mir(ribbon(K_,L_,[(.0002,-.0080),(.0002,-.0150)]),sg))
 # ---------- interior ----------
 T,vt,_,_=find('Interior_Max'); c=comps(vt,T); T=deform(T.copy())
 for k in np.unique(c):
     p=T[c==k]; q=p[...,:3].reshape(-1,3); lo,hi=q.min(0),q.max(0); m=(lo+hi)/2; s=LR(m[0])
     if len(p)>1000:
-        a,b=cut(p,lambda P:-.32-P[:,1]); put('dash__panel','interior',a)
-        a,b=cut(b,lambda P:np.abs(P[:,0])-.63); a,h=cut(a,lambda P:1.02-P[:,2]); a=a.copy(); lim=np.interp(a[...,2],[.70,.85,.93],[.808,.775,.735]); a[...,0]=np.sign(a[...,0])*np.minimum(np.abs(a[...,0]),lim); put('door-panels__cards','interior',a)      # kept clear of the door skins
-        h=np.concatenate([h,b]); a,b=cut(h,lambda P:P[:,2]-.95); put('roof__headliner','interior',a); put('console__floor-trim','interior',b); continue
-    n='steering-wheel__wheel' if .1<m[0]<.56 and m[1]<-.1 and len(p)>200 else 'cluster__gauges' if .1<m[0]<.56 and m[1]<-.38 else 'steering-wheel__stalks' if .1<m[0]<.66 and m[1]<-.12 and m[2]>.7 else 'radio__face' if abs(m[0])<.14 and m[1]<-.3 else 'door-panels__pockets' if abs(m[0])>.6 else 'lighting-int__roof' if m[2]>1.17 and abs(m[0])<.2 else 'handbrake__lever' if m[2]<.63 and abs(m[0])<.12 and len(p)<20 else 'console__centre' if abs(m[0])<.05 and m[2]<.6 else 'seats__'+('rear' if m[1]>.7 else 'front-'+s)
-    put(n,'interior',p)
+        # The old cockpit was a single connected skin including the headliner.
+        _,shell=cut(p,lambda P:-.32-P[:,1])
+        sides,centre=cut(shell,lambda P:np.abs(P[:,0])-.63)
+        upper=cut(sides,lambda P:P[:,2]-1.02)[0]
+        put('roof__headliner','interior',np.concatenate([upper,cut(centre,lambda P:P[:,2]-.95)[0]]))
+    elif m[2]>1.17 and abs(m[0])<.2:
+        put('lighting-int__roof','interior',p)
 # ---------- sedan front bumper: plain face, rectangular fogs, slatted lower grille ----------
 def quad(P,N,uv=None):
     P=np.array(P,float); N=np.array(N,float); uv=np.array(uv if uv is not None else [[0,0]]*4,float); V=np.concatenate([P,np.tile(N,(4,1)),uv],1); return np.stack([V[[0,1,2]],V[[0,2,3]]])
 bump=np.concatenate(out[('bumper-front__cover','paint')]); bT=tree(bump)
-Xf=np.arange(-.80,.8001,.0125); Zf=np.arange(.185,.545,.010); HF=np.full((len(Xf),len(Zf)),np.nan)
+Xf=np.arange(-.8375,.8376,.0125); Zf=np.arange(.185,.545,.010); HF=np.full((len(Xf),len(Zf)),np.nan)
 for i_,x in enumerate(Xf):
     for j_,z in enumerate(Zf):
         h_=bT.ray_cast(Vector((x,-2.6,z)),Vector((0,1,0)))
         if h_[0] is not None and h_[0].y<-1.62: HF[i_,j_]=-h_[0].y
 xx,zf=np.meshgrid(Xf,Zf,indexing='ij'); hole_=(np.abs(xx)<.715)&(zf<.448); kn=~np.isnan(HF)&~hole_; kn|=np.abs(xx)>.77
+source_depth=HF.copy()
 HF=smooth_fill(np.where(np.isnan(HF),1.65,HF),kn); HF=(HF+HF[::-1])/2
+# Rolled lip, horizontal step, hollow around the fogs, then the rub strip.
+chin=_pc([.185,.210,.226,.237,.251,.302,.325,.335,.346,.355,.383,.406,.435,.444],
+         [-.041,-.020,.001,.005,.001,.001,.009,.009,.003,-.006,-.013,-.009,0,0])
+HF+=chin(zf)*(1-ss(.624,.705,np.abs(xx)))
+# Bring the rebuilt face back to the original wrap at both bumper corners.
+edge=ss(.643,.699,np.abs(xx))*(1-ss(.725,.751,np.abs(xx)))
+HF+=edge*(np.where(np.isfinite(source_depth),source_depth,HF)-HF)
 def fgrid(off=0):
     gx,gz=np.gradient(HF,Xf,Zf); N=np.stack([-gx,-np.ones_like(HF),-gz],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True)
     P=np.stack([xx,-HF,zf],-1)-N*off; V=np.concatenate([P,N,np.zeros(HF.shape+(2,))],-1)
@@ -539,23 +666,73 @@ def frim(poly,depth):
     y=-(HF[a,b]*(1-u)*(1-v)+HF[a+1,b]*u*(1-v)+HF[a,b+1]*(1-u)*v+HF[a+1,b+1]*u*v); n=np.array(poly.centroid.coords[0])-q; n/=np.linalg.norm(n,axis=1,keepdims=True)
     o=np.c_[q[:,0],y,q[:,1],n[:,0],np.zeros(len(q)),n[:,1],np.zeros((len(q),2))]; i=o.copy(); i[:,1]+=depth; A,B,C,D=o[:-1],o[1:],i[1:],i[:-1]; return np.concatenate([np.stack([A,B,C],1),np.stack([A,C,D],1)])
 swap=box(-.705,.150,.705,.444,.004); face=refine(bump,.03,lambda P:P[...,1].min(1)<-1.7); f_,b_=cut(face,lambda P:-1.72-P[:,1]); f_=fclip(f_,swap)[1]
-grl=box(-.47,.250,.47,.318,.022); fogs=[box(.435,.352,.615,.402,.014),box(-.615,.352,-.435,.402,.014)]
+grl=smooth_poly([(-.588,.319),(.588,.319),(.552,.244),(-.552,.244)],.027)
+fogs=[box(.385,.350,.621,.410,.020),box(-.621,.350,-.385,.410,.020)]
 pf=fclip(fgrid(),swap.buffer(.004))[0]; pf=fclip(pf,Polygon([(-.9,.222),(-.66,.206),(.66,.206),(.9,.222),(.9,.6),(-.9,.6)]))[0]
 for q in(grl,*fogs): pf=fclip(pf,q)[1]
-out[('bumper-front__cover','paint')]=[f_,b_,pf]
+corners=lambda p:(np.abs(p[:,0])>.664)&(p[:,2]<.44)&(p[:,1]<-1.752)
+out[('bumper-front__cover','paint')]=[calm(np.concatenate([f_,b_,pf]),.024,28.,only=corners,keep=False)]
 put('bumper-front__lower-grille','trim',fclip(fgrid(.045),grl.buffer(.006))[0]); put('bumper-front__lower-grille','trim',frim(grl,.045))
-for z in(.266,.284,.302): 
-    bar=box(-.47,z-.0035,.47,z+.0035,.002).intersection(grl); put('bumper-front__lower-grille','trim',fclip(fgrid(.006),bar)[0]); put('bumper-front__lower-grille','trim',frim(bar,.03) if bar.geom_type=='Polygon' else np.zeros((0,3,8)))
-for x in np.linspace(-.40,.40,9): put('bumper-front__lower-grille','trim',fclip(fgrid(.012),box(x-.002,.250,x+.002,.318,.0005).intersection(grl))[0])
+for z in(.266,.284,.302):
+    bar=box(-.60,z-.0035,.60,z+.0035,.002).intersection(grl); put('bumper-front__lower-grille','trim',fclip(fgrid(.006),bar)[0]); put('bumper-front__lower-grille','trim',frim(bar,.03) if bar.geom_type=='Polygon' else np.zeros((0,3,8)))
+for x in np.linspace(-.51,.51,11): put('bumper-front__lower-grille','trim',fclip(fgrid(.012),box(x-.002,.250,x+.002,.318,.0005).intersection(grl))[0])
 for q in fogs:
     s_=LR(q.centroid.x); put(f'fog-{s_}__bezel','trim',frim(q,.03)); x0,z0,x1,z1=q.bounds; sg=1 if x0>0 else -1
     lens=box(min(sg*.475,sg*.606),.359,max(sg*.475,sg*.606),.395,.010); put(f'fog-{s_}__lens','lens',fclip(fgrid(.008),lens)[0]); put(f'fog-{s_}__inner','chrome',fclip(fgrid(.022),lens)[0]); put(f'fog-{s_}__bezel','trim',fclip(fclip(fgrid(.010),q)[0],lens)[1])
-put('bumper-front__moulding','trim',fclip(fgrid(-.004),box(-.77,.470,.77,.516,.008))[0]); 
+    for z in (.362,.373,.384,.395):
+        slot=box(min(sg*.395,sg*.474),z,max(sg*.395,sg*.474),z+.003,.001)
+        put(f'fog-{s_}__bezel','trim',fclip(fgrid(.005),slot)[0])
+for sign in (-1,1):
+    for depth,inset in [(-.004,0),(-.007,.003),(-.009,.006)]:
+        lo,hi=sorted((sign*.26,sign*(.821-inset)))
+        bar=box(lo,.463+inset,hi,.518-inset,.021-inset)
+        put('bumper-front__moulding','trim',fclip(fgrid(depth),bar)[0])
 def plate(x0,x1,z0,z1,y,front):
     n=[0,-1 if front else 1,0]; c=[(x0,z0),(x1,z0),(x1,z1),(x0,z1)]; u=[(0,0),(1,0),(1,1),(0,1)] if front else [(1,0),(0,0),(0,1),(1,1)]
     return quad([(a,y,b) for a,b in c],n,u)
-yp=-HF[len(Xf)//2-20:len(Xf)//2+20,int((.415-.185)/.010)].max()-.010; put('bumper-front__plate','plate',plate(-.26,.26,.36,.47,yp,True)); put('bumper-front__plate-holder','trim',quad([(-.265,yp+.003,.355),(.265,yp+.003,.355),(.265,yp+.003,.475),(-.265,yp+.003,.475)],[0,-1,0]))
+yp=-HF.max()-.009; put('bumper-front__plate','plate',plate(-.26,.26,.36,.47,yp,True)); put('bumper-front__plate-holder','trim',quad([(-.265,yp+.003,.355),(.265,yp+.003,.355),(.265,yp+.003,.475),(-.265,yp+.003,.475)],[0,-1,0]))
 put('trunk__plate','plate',plate(-.26,.26,PLATE_R[1]-.055,PLATE_R[1]+.055,PLATE_R[0]+.004,False))
+# ---------- sedan rear bumper: plain face without the coupé's reflector step, black rubber strip in three pieces ----------
+for k in(('bumper-rear__reflector','tail'),('bumper-rear__inner','lighttex')): del out[k]
+RT=tree(np.concatenate(out[('bumper-rear__cover','paint')])); AX=np.array([0,1.52,0.])      # the cover as distance from an upright axis: one height field round both corners
+def rhit(a,z):
+    d=np.array([np.sin(a),np.cos(a),0.]); h=RT.ray_cast(Vector((AX+d*1.4+[0,0,z]).tolist()),Vector((-d).tolist()))[0]; return np.nan if h is None else float((np.array(h)-AX)@d)
+def rpos(a,z,r): return np.stack([np.sin(a)*r,AX[1]+np.cos(a)*r,np.broadcast_to(z,np.shape(r))],-1)
+Ab=np.radians(np.arange(-63,63.1,.5)); Zb=np.arange(.4520,.5961,.004); RR=np.array([[rhit(a,z) for z in Zb] for a in Ab]); aa,zb_=np.meshgrid(Ab,Zb,indexing='ij')
+RR=smooth_fill(RR,~((np.abs(aa)<np.radians(58))&(zb_>.462)&(zb_<.574)))      # from the lip over the slot in one hollow up to the strip
+band=lambda P,e:np.minimum.reduce([P[:,2]-.462-e,.574-e-P[:,2],(np.radians(58)-np.abs(np.arctan2(P[:,0],P[:,1]-AX[1])))*.8-e])
+cov=refine(np.concatenate(out[('bumper-rear__cover','paint')]),.03,lambda P:(P[...,1].max(1)>2.05)&(P[...,2].max(1)>.45)&(P[...,2].min(1)<.59)); cov=cut(cov,lambda P:band(P,.004))[1]
+new=surf(rpos(aa,zb_,RR)[::2,::2],np.array([0,1.,0])); new=cut(new,lambda P:band(P,0))[0]
+out[('bumper-rear__cover','paint')]=[calm(calm(np.concatenate([cov,new]),.025,30.,only=lambda P:(band(P,-.035)>0)&(P[:,2]<.51),keep=False),.03,14.,only=lambda P:band(P,-.035)>0)]
+# the strip lies over the coupé's groove and sinks with it towards the wheel; its front end is cut back at the bottom
+HS=.0480; ztop=lambda y:np.interp(y,[1.70,1.95,2.15,2.34],[.6130,.6235,.6330,.6410])
+def rface(a,w):
+    """the face straight across the groove, w below the upper edge of the strip: point and outward normal"""
+    z=float(ztop(AX[1]+np.cos(a)*rhit(a,.580))); r0,r1=rhit(a,z+.001),rhit(a,z-HS-.001); e=.012; q=[rpos(a+k,0.,rhit(a+k,.580)) for k in(-e,e)]; d=q[1]-q[0]
+    return rpos(a,z-w,r0+(r1-r0)*w/HS),unit(np.array([-d[1],d[0],(r1-r0)/HS*np.hypot(*d[:2])])*np.sign(d[0]*np.cos(a)-d[1]*np.sin(a)))
+cv=out[('bumper-rear__cover','paint')][0].reshape(-1,8); an=np.arctan2(cv[:,0],cv[:,1]-AX[1]); w=ztop(cv[:,1])-cv[:,2]
+for i in np.flatnonzero((cv[:,1]>1.655)&(cv[:,1]<1.80)&(w>.002)&(w<.036)): p,n=rface(an[i],w[i]); k=float(ss(1.655,1.668,cv[i,1])); cv[i,:3]+=(p-cv[i,:3])*k; cv[i,3:6]=unit(cv[i,3:6]*(1-k)+n*k)      # the groove runs on in front of the strip
+assert np.isfinite(cv).all(); RT=tree(cv.reshape(-1,3,8)); am=np.radians(np.linspace(-79,79,317)); xy=np.array([rpos(a,0.,rhit(a,.580)) for a in am]); sm=np.r_[0,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]; sm-=sm[-1]/2
+pr=[(0,-.0015),(.0002,.0015),(.0014,.0032),(.0045,.0040),(.0150,.0042),(.0330,.0042),(.0435,.0040),(.0466,.0032),(.0478,.0015),(HS,-.0015)]
+end=np.interp(-np.array([1.718+.040*(w/HS)**1.6+.006*float(1-ss(0,.006,w)) for w,_ in pr]),-xy[158:,1],sm[158:]); t_=np.unique(np.r_[np.linspace(-1,1,161),.997,-.997,.994,-.994]); V=np.zeros((len(t_),len(pr),3))
+for i,t in enumerate(t_):
+    for j,(w,h) in enumerate(pr): p,n=rface(np.interp(t*end[j],sm,am),w); V[i,j]=p+n*(h if abs(t)<1 else -.0015)
+assert np.isfinite(V).all(); put('bumper-rear__moulding','trim',surf(V,np.array([0,1.,0])))
+for sg in(1,-1):      # joints between the three pieces
+    a=[sg*float(np.interp(x,xy[158:290,0],am[158:290])) for x in(.5892,.5908)]; put('bumper-rear__moulding','gap',surf(np.array([[(lambda q:q[0]+q[1]*(h+.0004))(rface(b,w)) for w,h in pr[1:-1]] for b in a]),np.array([0,1.,0])))
+# Support the contact shadow under the rub strip. Otherwise large triangles
+# interpolate from behind the moulding onto the exposed face of the bumper.
+cover=('bumper-rear__cover','paint')
+below=out[cover][0]
+bands=[]
+for offset in (-.0015,.0003,.0025,.006):
+    below,above=cut(below,lambda p:ztop(p[:,1])-HS-offset-p[:,2])
+    bands.append(above)
+front=bands.pop(0)      # the same in front of its slanted ends
+def ahead(p): w=ztop(p[:,1])-p[:,2]; return 1.718+.040*np.clip(w/HS,0,1)**1.6+.006*(1-ss(0,.006,w))-p[:,1]
+for offset in (-.0015,.0003,.0025,.006):
+    front,behind=cut(front,lambda p:ahead(p)-offset); bands.append(behind)
+out[cover]=bands+[front,below]
 # ---------- standard sedan mirrors ----------
 def smoothn(T):
     """area-weighted vertex normals over welded positions (winding decides the side)"""
@@ -567,11 +744,11 @@ def loft(R):
     T=np.concatenate([np.stack([a,c,b],-2).reshape(-1,3,8),np.stack([a,d,c],-2).reshape(-1,3,8)]); g=np.linalg.norm(np.cross(T[:,1,:3]-T[:,0,:3],T[:,2,:3]-T[:,0,:3]),axis=1); return smoothn(T[g>1e-10])
 def flipx(T): T=T.copy(); T[...,0]*=-1; T[...,3]*=-1; return T[:,::-1]
 # housing frame: a across (-1 door side .. 1 tip), z up, f forward from the rim of the glass opening
-MC,MW,MH,NV=(.884,-.402,.985),.104,.065,64
-_t=np.linspace(-np.pi,np.pi,NV,endpoint=False); _p=lambda w,e:np.sign(w)*np.abs(w)**(2/e); _ca,_cz=_p(np.cos(_t),4.8),_p(np.sin(_t),4.8)
+MC,MW,MH,NV=(.884,-.412,.988),.101,.062,64
+_t=np.linspace(-np.pi,np.pi,NV,endpoint=False); _p=lambda w,e:np.sign(w)*np.abs(w)**(2/e); _ca,_cz=_p(np.cos(_t),3.9),_p(np.sin(_t),3.9)
 def mring(inset,f,k=1.):
     """outline of the opening, inset by a distance and scaled by k, pushed f*depth forward (f<=0: metres to the rear)"""
-    a=_ca*(MW-inset)/MW*k; z=_cz*(MH-inset)*k; z=z*(1-.045*a); D=.116-.021*a-.006*a*a      # tip is a little lower and shallower
+    a=_ca*(MW-inset)/MW*k; z=_cz*(MH-inset)*k; z=z*(1-.075*a); D=.101-.023*a-.005*a*a      # tip is a little lower and shallower
     fw=np.where(f>0,f*D,f); return np.stack([MC[0]+a*MW,MC[1]+.010*a-fw-.05*z*(f<=0)-.05*z*(f>0),MC[2]+z],-1)
 ps=np.linspace(np.pi/2,0,19); front=[mring(0,max(float(np.sin(q))**(2/3.7),1e-9),float(np.cos(q))**(2/3.7) if q<1.57 else 0.) for q in ps]
 lip=[mring(.004*(1-np.cos(q)),-.004*np.sin(q)) for q in np.linspace(0,np.pi,6)[1:]]
@@ -635,6 +812,28 @@ def place(T,sg,y):
 for w,sg,y in(('fl',1,-1.3625),('fr',-1,-1.3625),('rl',1,1.3625),('rr',-1,1.3625)):
     put('wheel__'+w,'rim',place(rim_,sg,y)); put('wheel__bolts-'+w,'steelbolt',place(bolts,sg,y)); put('wheel__cap-'+w,'badge',place(cap,sg,y)); put('tyre__'+w,'tyre',place(tyre,sg,y))
 
+# Raise the lower shut line and give the sill its taper. Apply the same
+# continuous deformation on both sides of each gap, with inverse-transpose normals.
+for (node,_),parts in out.items():
+    if not node.startswith(('door-','sill','quarter-','fender-f')): continue
+    for part in parts:
+        x,y,z=part[...,:3].transpose(2,0,1)
+        fade=ss(-1.045,-1.00,y)*(1-ss(1.005,1.065,y))
+        rise=fade*(.022+.018*ss(-.7,.8,y))
+        u=np.clip((z-.158)/.16,0,1)
+        v=np.clip((z-.318)/.22,0,1)
+        ridge=.010*fade*np.exp(-((z-.23)/.022)**2)
+        part[...,5]-=part[...,3]*np.sign(x)*ridge*(-2*(z-.23)/.022**2)
+        part[...,5]/=1+rise*6*(u*(1-u)/.16-v*(1-v)/.22)
+        part[...,3:6]=unit(part[...,3:6])
+        x+=np.sign(x)*ridge
+        z+=rise*(ss(.158,.318,z)-ss(.318,.538,z))
+
+import sedan_details
+sedan_details.exterior(out,put,tree,yp,PLATE_R[0]+.004,PLATE_R[1],(u0,u1))
+sedan_details.lamps(out,put)
+sedan_details.cabin(put,(u0,u1))
+
 # ---------- build ----------
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
 M={}
@@ -642,7 +841,7 @@ def mat(n,col,metal=0,rough=.5,alpha=1,tex=None,nor=None):
     m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value=(*col,1); b.inputs['Metallic'].default_value=metal; b.inputs['Roughness'].default_value=rough; b.inputs['Alpha'].default_value=alpha
     def im(f):
-        i=bpy.data.images.load(TEX+f); s=512; 
+        i=bpy.data.images.load(TEX+f); s=1024 if f=='instruments.png' else 512
         if max(i.size)>s: r=s/max(i.size); i.scale(max(1,int(i.size[0]*r)),max(1,int(i.size[1]*r)))
         i.pack(); t=nt.nodes.new('ShaderNodeTexImage'); t.image=i; return t
     if tex: t=im(tex); nt.links.new(t.outputs[0],b.inputs['Base Color'])
@@ -650,9 +849,10 @@ def mat(n,col,metal=0,rough=.5,alpha=1,tex=None,nor=None):
     if alpha<1: m.surface_render_method='BLENDED'
     m.use_backface_culling=False; M[n]=m
 mat('paint',(.012,.012,.014),.25,.22); mat('gap',(.006,.006,.007),0,.9); mat('glass',(.03,.04,.045),0,.05,.42); mat('trim',(.012,.012,.013),0,.55)
-mat('mirror',(.6,.65,.7),1,.05); mat('chrome',(.75,.76,.78),1,.15); mat('lens',(.85,.9,.95),0,.05,.22); mat('amber',(.85,.20,.008),0,.15,.93); mat('tail',(.55,.015,.012),0,.12,.55); mat('tailamber',(.95,.30,.03),0,.12,.6)
+mat('mirror',(.6,.65,.7),1,.05); mat('chrome',(.75,.76,.78),1,.15); mat('lens',(.15,.17,.19),0,.05,.13); mat('amber',(.78,.155,.003),0,.15,.54); mat('tail',(.48,.006,.003),0,.12,.38); mat('tailamber',(.85,.18,.004),0,.12,.46); mat('tailclear',(.6,.62,.56),0,.08,.24); mat('tailred',(.30,.006,.006),.1,.35)
 mat('lighttex',(1,1,1),.2,.35,tex='Car_BMW_E46328i_1999_Light_D.png'); mat('plate',(.75,.75,.73),0,.5); mat('badge',(1,1,1),.3,.3,tex='Car_BMW_E46328i_1999_Badge_D.png')
 mat('trim-matte',(.010,.010,.011),0,.75); mat('interior',(.05,.05,.055),0,.8,tex='Car_BMW_E46328i_1999_Interior_D.png'); mat('tyre',(.022,.022,.023),0,.88); mat('steelbolt',(.22,.21,.20),.8,.45); mat('rim',(.42,.43,.45),.75,.42)
+sedan_details.materials(mat,TEX)
 nodes={}
 for (n,m),L in out.items(): nodes.setdefault(n,[]).append((m,np.concatenate(L)))
 tot=0; man={}

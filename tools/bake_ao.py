@@ -2,7 +2,7 @@
 import json, re, struct, sys, os, numpy as np
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
-R = '/home/claude/e46/'; N = 64; REACH = .55
+R = os.environ.get('MODEL_ROOT',os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'; N = 64; REACH = .55
 CT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 OPEN = re.compile(r'^(hood|roof|windscreen|rear-window|underbody-shield|badges__front|glass|windscreen__glass|rear-window__glass)')   # moves away or lets light through
 def load(p):

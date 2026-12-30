@@ -1,11 +1,11 @@
 {
 "files": [
 {
-"url": "/models/body.glb?v=1798419841",
-"bytes": 5885264
+"url": "/models/body.glb?v=1798649663",
+"bytes": 8724272
 },
 {
-"url": "/models/mech.glb?v=1798419841",
+"url": "/models/mech.glb?v=1798649663",
 "bytes": 10897024
 }
 ],
@@ -38,6 +38,11 @@
 "51-bumper-rear/1",
 "51-bumper-rear/1-2",
 "51-bumper-rear/2"
+],
+"bumper-rear__moulding": [
+"51-bumper-rear/2",
+"51-bumper-rear/3",
+"51-bumper-rear/4"
 ],
 "cluster__gauges": [
 "62-cluster-unit/01",
@@ -204,6 +209,12 @@
 "51-mirror/1-4",
 "51-mirror/3-2"
 ],
+"pedals__brake": [
+"35-pedals/4"
+],
+"pedals__clutch": [
+"35-pedals/13"
+],
 "quarter-l__panel": [
 "41-quarter/1",
 "41-quarter/x"
@@ -217,8 +228,21 @@
 "41-quarter/1-2",
 "41-quarter/x"
 ],
+"radio__face": [
+"65-radio-business/01"
+],
 "rear-window__glass": [
 "51-glass/5"
+],
+"seatbelts__front-l": [
+"72-belt-fl/01",
+"72-belt-fl/01-2",
+"72-belt-fl/01-3"
+],
+"seatbelts__front-r": [
+"72-belt-fr/01",
+"72-belt-fr/01-2",
+"72-belt-fr/01-3"
 ],
 "seats__front-l": [
 "52-seat-rail/01",
@@ -233,6 +257,12 @@
 "52-seat-rail/01-2",
 "52-seat-rail/02"
 ],
+"shifter__boot": [
+"25-knob/06"
+],
+"shifter__knob": [
+"25-knob/01"
+],
 "sill__panel-l": [
 "51-sill/1",
 "51-sill/1-3"
@@ -240,6 +270,12 @@
 "sill__panel-r": [
 "51-sill/1-2",
 "51-sill/1-4"
+],
+"speakers__front-l": [
+"65-speakers-front/02"
+],
+"speakers__front-r": [
+"65-speakers-front/02"
 ],
 "steering-wheel__wheel": [
 "32-wheel-sport/01",

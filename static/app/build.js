@@ -3,7 +3,7 @@
 import * as T from '../vendor/three.js';
 import { surface } from './grime.js';
 
-export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, debadge: false, parts: {} };
+export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, debadge: false, wood: false, parts: {} };
 export const FINISH = {
   gloss: ['Gloss', { metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.45 }],
   metallic: ['Metallic', { metalness: .72, roughness: .36, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.1 }],
@@ -91,12 +91,21 @@ export class Build {
     for (const m of s.meshes) {
       const u = m.userData; if (u.kit) continue;
       if (u.mat === 'chrome' && /^(glass-side|door-[fr][lr]|windscreen|rear-window|roof|quarter-[lr])$/.test(u.zone)) { u.stock ??= u.base; if (b.trim === 'black') { this.blackTrim ??= surface(Object.assign(u.stock.clone(), { name: 'chrome', metalness: .1, roughness: .3 }), false); this.blackTrim.color.set('#08080a'); u.base = this.blackTrim; } else u.base = u.stock; }
+      if (u.mat === 'walnut') { u.stock ??= u.base; u.base = b.wood ? u.stock : this.plainTrim ??= surface(Object.assign(u.stock.clone(), { name: 'walnut', map: null, color: new T.Color('#1b1c1e'), roughness: .6 }), false); }
       if (u.mat === 'glass') { const rear = /-?r[lr]$/.test(u.detail) || u.zone === 'rear-window' || /quarter/.test(u.node); u.stock ??= u.base; const tint = (rear ? b.tintR : b.tintF) / 100, slot = rear ? 'glassR' : 'glassF'; if (u.zone === 'windscreen') continue; if (!tint) u.base = u.stock; else { const g = this[slot] ??= surface(Object.assign(u.stock.clone(), { name: 'glass' }), false); g.color.copy(u.stock.color).multiplyScalar(1 - .85 * tint); g.opacity = u.stock.opacity + (.985 - u.stock.opacity) * tint; u.base = g; } }
       if (/^brake-/.test(u.zone) && /caliper/.test(u.detail) && !/bolt|pin/.test(u.detail)) { u.stock ??= u.base; if (!b.caliper) u.base = u.stock; else { this.caliper ??= surface(new T.MeshStandardMaterial({ name: 'caliper', roughness: .4, metalness: .1 }), false); this.caliper.color.set(b.caliper); u.base = this.caliper; } }
     }
-    set('tail', m => { m.color.set(0x8c0405).lerp(new T.Color(0x120303), b.smoke / 100); m.opacity = .6 + .3 * b.smoke / 100; m.emissive.set(b.lamps ? 0xff1206 : 0); m.emissiveIntensity = b.lamps ? 1.6 : 0; });
-    set('tailamber', m => { m.color.set(b.clearInd ? 0xd8dadc : 0xe06a10).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = .6 + .3 * b.smoke / 100; });
-    set('amber', m => { m.userData.was ??= m.color.getHex(); m.color.set(b.clearInd ? 0xdfe3e6 : m.userData.was); m.opacity = b.clearInd ? .35 : .93; });
+    const stockOpacity = m => m.userData.stockOpacity ??= m.opacity;
+    const smoke = (m, min = 0) => T.MathUtils.lerp(Math.max(stockOpacity(m), min), .9, b.smoke / 100);
+    set('tail', m => {
+      m.color.set(0x8c0405).lerp(new T.Color(0x120303), b.smoke / 100);
+      // Alpha also attenuates emission. Restore the lit lens opacity while keeping the unlit reflectors visible.
+      m.opacity = smoke(m, b.lamps ? .6 : 0);
+      m.emissive.set(b.lamps ? 0xff1206 : 0); m.emissiveIntensity = b.lamps ? 1.6 : 0;
+    });
+    set('tailamber', m => { m.color.set(b.clearInd ? 0xd8dadc : 0xe06a10).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
+    set('tailclear', m => { m.color.set(0xd9dbdb).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
+    set('amber', m => { m.userData.was ??= m.color.getHex(); m.color.set(b.clearInd ? 0xdfe3e6 : m.userData.was); const opacity = stockOpacity(m); m.opacity = b.clearInd ? .35 : opacity; });
     this.lamps(b.lamps);
   }
   lamps(on) {
@@ -105,8 +114,22 @@ export class Build {
       const map = new T.CanvasTexture(c), beam = document.createElement('canvas'); beam.width = 96; beam.height = 192; const y = beam.getContext('2d'), I = y.createImageData(96, 192);
       for (let i = 0; i < 96 * 192; i++) { const u = (i % 96 + .5) / 48 - 1, v = 1 - (Math.floor(i / 96) + .5) / 192, w = .22 + .5 * v, lobe = c => Math.exp(-(((u - c) / w) ** 2) * 2.2), t = Math.min(1, v / .16); I.data.set([255, 243, 218, 255 * Math.min(1, .75 * (lobe(-.28) + lobe(.28))) * t * t * (1 - v) ** 1.6 * Math.max(0, 1 - Math.abs(u) ** 6)], i * 4); }
       y.putImageData(I, 0, 0);
-      this.glow = new T.Group(); const spot = (z, node, size, color) => { const ms = this.s.meshes.filter(m => m.userData.zone === node && !m.userData.kit), b = new T.Box3(); ms.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); }); if (b.isEmpty()) return; const p = b.getCenter(new T.Vector3()); p.z = z > 0 ? b.max.z - .09 : b.min.z + .05; p.x *= .93; const s = new T.Sprite(new T.SpriteMaterial({ map, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.position.copy(p); s.scale.setScalar(size); s.renderOrder = 4; this.glow.add(s); };
-      spot(1, 'headlight-l', .75, 0xfff1d6); spot(1, 'headlight-r', .75, 0xfff1d6); spot(-1, 'taillight-l', .5, 0xff2a14); spot(-1, 'taillight-r', .5, 0xff2a14); this.s.scene.add(this.glow);
+      this.glow = new T.Group();
+      const spot = (z, node, size, color) => {
+        const b = new T.Box3();
+        for (const m of this.s.meshes) {
+          if (m.userData.zone !== node || m.userData.kit) continue;
+          m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox);
+        }
+        if (b.isEmpty()) return;
+        const p = b.getCenter(new T.Vector3());
+        if (z > 0) { p.z = b.max.z - .09; p.x *= .93; }
+        // Centre the glow on the red chamber, clear of the fluted backing.
+        else { p.z = b.min.z + .01; p.y -= .03; }
+        const s = new T.Sprite(new T.SpriteMaterial({ map, color, opacity: z > 0 ? 1 : .43, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+        s.position.copy(p); s.scale.setScalar(size); s.renderOrder = 4; this.glow.add(s);
+      };
+      spot(1, 'headlight-l', .75, 0xfff1d6); spot(1, 'headlight-r', .75, 0xfff1d6); spot(-1, 'taillight-l', .36, 0xff2a14); spot(-1, 'taillight-r', .36, 0xff2a14); this.s.scene.add(this.glow);
       this.beam = new T.Mesh(new T.PlaneGeometry(5.6, 9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(beam), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 })); this.beam.rotation.set(-Math.PI / 2, 0, Math.PI); this.beam.position.set(0, .006, 6.6); this.beam.raycast = () => {}; this.s.ground.add(this.beam);
     }
     if (this.glow) { this.glow.visible = this.beam.visible = !!on; }

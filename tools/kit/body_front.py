@@ -45,7 +45,10 @@ def hole(part, S, q, node='bumper-front__cover', r=.006, lip=.016, depth=.07, ba
 def strip(part, node, Q, U, h=.0048, z0=.457, z1=.5100, uend=.935, mat='trim', plan=None):
     """rubbing strip: raised band that runs out in a rounded point"""
     plan = plan or PL; n = 96; t = np.linspace(-1, 1, n * D + 1); u = np.sign(t) * uend * (1 - (1 - np.abs(t)) ** 1.45); e = np.clip((uend - np.abs(u)) / .055, .004, 1); k = np.sqrt(1 - (1 - e) ** 2); zc = z0 + (z1 - z0) * .58; a, b = zc + (z1 - zc) * k, zc + (z0 - zc) * k; hh = h * np.sqrt(np.clip(e * 3, 0, 1)); K = np.stack([np.interp(u, U, Q[:, i, c]) for i in (1, 2) for c in (0, 1)], 1); d = lambda z: K[:, 0] + (K[:, 2] - K[:, 0]) * (z - K[:, 1]) / (K[:, 3] - K[:, 1]); o = -.0006
-    q = np.stack([np.stack([d(a) + o, a], 1), np.stack([d(a) + hh, a - .0015 * k], 1), np.stack([d(b) + hh, b + .0025 * k], 1), np.stack([d(b) + o, b], 1)], 1); S = sweep(plan, u, q, [.003, .003], [1, 3, 2, 3, 1]); V, N, F = gridmesh(S.P[::D, ::D]); g = np.stack(np.meshgrid(np.arange(S.nu + 1.), np.arange(S.nv + 1.), indexing='ij'), -1).reshape(-1, 2); g2 = np.clip(g, [.02, 0], [S.nu - .02, S.nv]); part.add(node, mat, S.at(g), S.nrm(g2), F); return S
+    q = np.stack([np.stack([d(a) + o, a], 1), np.stack([d(a) + hh, a - .0015 * k], 1), np.stack([d(b) + hh, b + .0025 * k], 1), np.stack([d(b) + o, b], 1)], 1); S = sweep(plan, u, q, [.003, .003], [1, 3, 2, 3, 1]); V, N, F = gridmesh(S.P[::D, ::D]); g = np.stack(np.meshgrid(np.arange(S.nu + 1.), np.arange(S.nv + 1.), indexing='ij'), -1).reshape(-1, 2); g2 = np.clip(g, [.02, 0], [S.nu - .02, S.nv]); part.add(node, mat, S.at(g), S.nrm(g2), F)
+    cover = part.m[(node.split('__')[0] + '__cover', 'paint')]      # rows of vertices along the lower edge: without them the shade behind the strip runs out in dark spikes below it
+    for z in (z0 + .0015, z0 - .0003, z0 - .0025, z0 - .006): cover[:] = [(*slice_z(V, N, F, z), uv) for V, N, F, uv in cover]
+    return S
 def ribbon(part, node, S, q, w=.0016, lift=.0004, closed=True, mat='gap'):
     """shut line drawn on the surface"""
     P, N = S.at(q), S.nrm(q); t = unit(np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else unit(np.gradient(P, axis=0)); s = np.cross(N, t); W = np.stack([P + s * w / 2, P - s * w / 2], 1) + N[:, None] * lift; V, _, F = gridmesh(W, closed); part.add(node, mat, V, np.repeat(N, 2, 0), F)

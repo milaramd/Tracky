@@ -159,6 +159,11 @@ def trimmed(S, domain, loops, margin=.32):
     assert not miss, 'boundary not recovered'
     c = q[T].mean(1); T = T[shapely.contains(poly, shapely.points(c))]; e1, e2 = q[T[:, 1]] - q[T[:, 0]], q[T[:, 2]] - q[T[:, 0]]; ar = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]); T = T[ar > 1e-6]
     ar = ar[ar > 1e-6]; assert abs(ar.sum() / 2 - poly.area) < 1e-3 * poly.area + 1e-3, ('area', ar.sum() / 2, poly.area); return S.at(q), S.nrm(q), T, B
+def slice_z(V, N, F, z):
+    """same surface with a row of vertices at height z"""
+    s = V[:, 2] - z; k = s[F] > 0; x = k.any(1) & ~k.all(1); T = F[x]; k = k[x]; i = np.where(k.sum(1) == 1, k.argmax(1), k.argmin(1)); r = np.arange(len(T)); a, b, c = (T[r, (i + j) % 3] for j in range(3))      # a is alone on its side
+    mid = lambda A, q: A[a] + (A[q] - A[a]) * (s[a] / (s[a] - s[q]))[:, None]; p = len(V) + r; q = p + len(r)
+    return np.concatenate([V, mid(V, b), mid(V, c)]), unit(np.concatenate([N, mid(N, b), mid(N, c)])), np.concatenate([F[~x], np.stack([a, p, q], 1), np.stack([p, b, c], 1), np.stack([p, c, q], 1)])
 def gridmesh(P, closed=False, n0=None, flip=False, close_other=False):
     """structured grid (a, b, 3) -> V, N, F with smooth normals; closed: along a"""
     P = np.asarray(P, float); A = np.concatenate([P[-2:-1] if False else P[-1:], P, P[:1]]) if closed else P; da = (A[2:] - A[:-2]) if closed else np.gradient(P, axis=0); Q = np.concatenate([P[:, -1:], P, P[:, :1]], 1) if close_other else P; db = (Q[:, 2:] - Q[:, :-2]) if close_other else np.gradient(P, axis=1)
