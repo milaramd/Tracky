@@ -1,0 +1,37 @@
+{
+ "id": "wheel-schnitzer-18",
+ "slot": "wheels",
+ "family": "schnitzer",
+ "name": "AC Schnitzer Type 1 style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white",
+  "gold"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "spoke",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Wide at the rear: the arches need rolling, and camber.",
+ "triangles": 14307,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-schnitzer-18-rear",
+  "triangles": 14307
+ }
+}

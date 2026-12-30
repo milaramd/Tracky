@@ -1,0 +1,36 @@
+{
+ "id": "wheel-borbet-a-17",
+ "slot": "wheels",
+ "family": "borbet-a",
+ "name": "Borbet A style 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "white",
+  "black",
+  "gold",
+  "graphite"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "One piece with a very deep dish.",
+ "triangles": 8200,
+ "rear": {
+  "width": 9.5,
+  "et": 38,
+  "tyre": "245/40 R17",
+  "file": "wheel-borbet-a-17-rear",
+  "triangles": 8200
+ }
+}

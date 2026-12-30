@@ -1,0 +1,30 @@
+{
+ "id": "wheel-bbs-chr-18",
+ "slot": "wheels",
+ "family": "bbs-chr",
+ "name": "BBS CH-R style 18\"",
+ "inch": 18,
+ "width": 8,
+ "et": 40,
+ "tyre": "225/40 R18",
+ "colours": [
+  "black",
+  "silver",
+  "graphite",
+  "white",
+  "gold"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "mesh",
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "The steel ring on the edge can be replaced after a kerb.",
+ "triangles": 15668
+}

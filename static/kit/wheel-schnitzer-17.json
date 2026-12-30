@@ -1,0 +1,37 @@
+{
+ "id": "wheel-schnitzer-17",
+ "slot": "wheels",
+ "family": "schnitzer",
+ "name": "AC Schnitzer Type 1 style 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white",
+  "gold"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "spoke",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Racing version in three pieces.",
+ "triangles": 13947,
+ "rear": {
+  "width": 9.5,
+  "et": 38,
+  "tyre": "245/40 R17",
+  "file": "wheel-schnitzer-17-rear",
+  "triangles": 14075
+ }
+}
