@@ -1,0 +1,13 @@
+{
+ "id": "lights-ubar",
+ "slot": "lights",
+ "name": "LED light bars",
+ "replaces": [
+  "headlight-l",
+  "headlight-r",
+  "indicator__front-l",
+  "indicator__front-r"
+ ],
+ "note": "Modern BMW look; retrofit bars void the approval of the lamp",
+ "triangles": 21838
+}

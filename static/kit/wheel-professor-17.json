@@ -1,0 +1,37 @@
+{
+ "id": "wheel-professor-17",
+ "slot": "wheels",
+ "family": "professor",
+ "name": "SSR Professor SP5 style 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "bronze",
+  "graphite",
+  "black",
+  "white"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "multi",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 15502,
+ "rear": {
+  "width": 9,
+  "et": 35,
+  "tyre": "245/40 R17",
+  "file": "wheel-professor-17-rear",
+  "triangles": 15502
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "id": "lights-xenon-oem",
+ "slot": "lights",
+ "name": "Original xenon",
+ "replaces": [
+  "headlight-l",
+  "headlight-r"
+ ],
+ "note": "Factory option; needs washers and self-levelling",
+ "triangles": 15014
+}

@@ -1,0 +1,11 @@
+{
+ "id": "tail-rings",
+ "slot": "taillights",
+ "name": "LED rings, black",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "Show car look; needs an E-mark and red reflectors for the road",
+ "triangles": 20732
+}

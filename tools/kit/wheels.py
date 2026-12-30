@@ -176,19 +176,14 @@ LIP = {'mesh', 'deep'}; REPL = ['wheel']
 # sizes in the table for this very car (E46 320i 110 kW, 03/1998-09/2000): club.autodoc.co.uk/tyres/bmw/3-series/3-e46
 FACTORY = {(6.5, 42, '195/65 R15'), (7, 47, '205/60 R15'), (7, 46, '205/55 R16'), (7, 47, '205/55 R16'), (7, 46, '225/50 R16'), (7, 47, '225/50 R16'), (8, 47, '225/45 R17'), (7, 47, '205/50 R17'), (7.5, 41, '225/45 R17', (8.5, 50, '245/40 R17')), (8, 47, '225/40 R18', (8.5, 50, '255/35 R18'))}
 TIGHT = {('csl', 19): 'Very tight: ride height and camber decide if it rubs.', ('deep', 18): 'Rear arches need rolling, and camber.', ('six', 17): 'Wide in front: check the strut.'}
-def notes(fam, inch, v, note): return TIGHT.get((fam, inch), note)
-if __name__ == '__main__':
-    want = sys.argv[1:]
+KINDS = {'mesh': ['mesh', 'split'], 'deep': ['spoke', 'split'], 'csl': ['mesh', 'multi'], 'turbofan': ['aero'], 'steel': ['aero'], 'rally': ['aero'], 'mixed': ['spoke', 'multi'], 'holes': ['multi'], 'round': ['multi'], 'm-double': ['multi'], 'ten': ['multi']}
+def build(S, want=(), lips=(), kinds={}, tight={}):
+    """S as above. kinds: groups for the filter in the app: mesh, spoke (5 to 7), multi (8 and more), split (two or three pieces), aero"""
     for fam, (fn, name, cols, sizes, note) in S.items():
         for inch, v in sizes.items():
             i = f'wheel-{fam}-{inch}'
             if want and not any(i.startswith('wheel-' + w.replace('wheel-', '')) for w in want): continue
-            m = Mesh(); fn(m, Size(inch, v[0], v[1])); m.save(OUT + i + '.glb'); j = dict(id=i, slot='wheels', family=fam, name=f'{name} {inch}"', inch=inch, width=v[0], et=v[1], tyre=v[2], colours=cols, lip=fam in LIP, factory=v in FACTORY, bolts='5x120', bore=72.6, replaces=REPL, note=notes(fam, inch, v, note), triangles=m.tris())
-            if len(v) > 3:
-                r = v[3]
-                rear_inch = r[3] if len(r) > 3 else inch
-                q = Mesh()
-                fn(q, Size(rear_inch, r[0], r[1]))
-                q.save(OUT + i + '-rear.glb')
-                j['rear'] = dict(width=r[0], et=r[1], tyre=r[2], file=i + '-rear', triangles=q.tris())
+            m = Mesh(); fn(m, Size(inch, v[0], v[1])); m.save(OUT + i + '.glb'); j = dict(id=i, slot='wheels', family=fam, name=f'{name} {inch}"', inch=inch, width=v[0], et=v[1], tyre=v[2], colours=cols, lip=fam in lips, factory=v in FACTORY, kinds=kinds.get(fam, ['spoke']), bolts='5x120', bore=72.6, replaces=REPL, note=tight.get((fam, inch), note), triangles=m.tris())
+            if len(v) > 3: r = v[3]; q = Mesh(); fn(q, Size(r[3] if len(r) > 3 else inch, r[0], r[1])); q.save(OUT + i + '-rear.glb'); j['rear'] = dict(width=r[0], et=r[1], tyre=r[2], file=i + '-rear', triangles=q.tris())
             json.dump(j, open(OUT + i + '.json', 'w'), indent=1, ensure_ascii=False); print(i, m.tris(), j.get('rear', {}).get('triangles', ''), flush=True)
+if __name__ == '__main__': build(S, sys.argv[1:], LIP, KINDS, TIGHT)

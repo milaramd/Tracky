@@ -1,0 +1,30 @@
+{
+ "id": "wheel-aeroring-18",
+ "slot": "wheels",
+ "family": "aeroring",
+ "name": "Aero ring 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white",
+  "gold",
+  "bronze"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "aero"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "The ring takes the colour of the car. It bolts on to a normal wheel; the bolts stay free.",
+ "triangles": 15406
+}

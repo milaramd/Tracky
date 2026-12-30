@@ -1,0 +1,16 @@
+{
+ "id": "canards-double",
+ "slot": "canards",
+ "name": "Carbon canards, double",
+ "replaces": [],
+ "note": "Two dive planes per corner; screwed through the bumper, track look",
+ "needs": [
+  "front-m3",
+  "front-csl",
+  "front-gtr",
+  "front-m-tech",
+  "front-street",
+  "front-german"
+ ],
+ "triangles": 2016
+}

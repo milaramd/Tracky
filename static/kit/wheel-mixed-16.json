@@ -14,6 +14,10 @@
  ],
  "lip": false,
  "factory": false,
+ "kinds": [
+  "spoke",
+  "multi"
+ ],
  "bolts": "5x120",
  "bore": 72.6,
  "replaces": [

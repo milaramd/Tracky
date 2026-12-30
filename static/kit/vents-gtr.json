@@ -1,0 +1,11 @@
+{
+ "id": "vents-gtr",
+ "slot": "vents",
+ "name": "Louvres on top of the wings",
+ "replaces": [
+  "fender-fl__panel",
+  "fender-fr__panel"
+ ],
+ "note": "Lets the air out of the wheel arch; the wing has to be cut",
+ "triangles": 17707
+}

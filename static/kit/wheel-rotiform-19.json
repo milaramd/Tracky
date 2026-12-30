@@ -1,0 +1,37 @@
+{
+ "id": "wheel-rotiform-19",
+ "slot": "wheels",
+ "family": "rotiform",
+ "name": "Rotiform BLQ style 19\"",
+ "inch": 19,
+ "width": 8.5,
+ "et": 35,
+ "tyre": "225/35 R19",
+ "colours": [
+  "silver",
+  "black",
+  "graphite",
+  "bronze",
+  "white"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "mesh",
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Rear arches need rolling, and camber.",
+ "triangles": 13960,
+ "rear": {
+  "width": 9.5,
+  "et": 40,
+  "tyre": "255/30 R19",
+  "file": "wheel-rotiform-19-rear",
+  "triangles": 13960
+ }
+}

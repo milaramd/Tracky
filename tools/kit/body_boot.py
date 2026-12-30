@@ -1,5 +1,5 @@
 """Boot lid parts: spoiler-csl, spoiler-lip, spoiler-gt, roof-spoiler. python3 -P tools/kit/body_boot.py [id ...]"""
-import sys; sys.path.insert(0, '/home/claude/e46/tools/kit'); from body_lib import *; import body_front as BF
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *; import body_front as BF
 def split_edges(V, N, F, size):
     """conforming refinement: every edge longer than size(mid) is halved"""
     for _ in range(9):

@@ -1,0 +1,10 @@
+{
+ "id": "hood-gtr",
+ "slot": "hood",
+ "name": "M3 GTR style bonnet",
+ "replaces": [
+  "hood__panel"
+ ],
+ "note": "Air exits in the middle and on both sides; sold in GRP and carbon, bonnet pins recommended",
+ "triangles": 23322
+}

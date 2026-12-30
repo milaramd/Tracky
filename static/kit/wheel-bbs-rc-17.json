@@ -1,0 +1,30 @@
+{
+ "id": "wheel-bbs-rc-17",
+ "slot": "wheels",
+ "family": "bbs-rc",
+ "name": "BMW style 5 (BBS RC) 17\"",
+ "inch": 17,
+ "width": 7.5,
+ "et": 41,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "gold",
+  "white"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "mesh",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Also made for the E39, with another offset and a bigger bore: check both before you buy.",
+ "triangles": 14888
+}

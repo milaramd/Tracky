@@ -19,5 +19,8 @@
   "wheel"
  ],
  "note": "For winter tyres.",
- "triangles": 14968
+ "triangles": 14968,
+ "kinds": [
+  "aero"
+ ]
 }

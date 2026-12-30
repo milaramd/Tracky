@@ -3,7 +3,7 @@
 import * as T from '../vendor/three.js';
 import { surface } from './grime.js';
 
-export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, debadge: false, wood: false, parts: {} };
+export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, bulb: 'halogen', debadge: false, wood: false, parts: {} };
 export const FINISH = {
   gloss: ['Gloss', { metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.45 }],
   metallic: ['Metallic', { metalness: .72, roughness: .36, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.1 }],
@@ -12,7 +12,8 @@ export const FINISH = {
   matte: ['Matte', { metalness: 0, roughness: .82, specularIntensity: .5, clearcoat: 0, clearcoatRoughness: 1, envMapIntensity: 1 }],
   chrome: ['Chrome', { metalness: 1, roughness: .04, specularIntensity: 1, clearcoat: 0, clearcoatRoughness: 0, envMapIntensity: 1.2 }],
 };
-export const RIMS = { silver: ['Silver', '#b9bcc0', .8, .34], graphite: ['Graphite', '#3a3d42', .8, .36], black: ['Gloss black', '#08080a', .3, .22], matte: ['Matte black', '#0d0d0f', .1, .7], gold: ['Gold', '#b08436', .85, .34], bronze: ['Bronze', '#6d4a2c', .8, .4], white: ['White', '#e6e6e2', .1, .38], chrome: ['Polished', '#d6d8da', 1, .1] };
+export const RIMS = { silver: ['Silver', '#b9bcc0', .8, .34], graphite: ['Graphite', '#666a70', .8, .36], black: ['Gloss black', '#08080a', .3, .22], matte: ['Matte black', '#0d0d0f', .1, .7], gold: ['Gold', '#b08436', .85, .34], bronze: ['Bronze', '#6d4a2c', .8, .4], white: ['White', '#e6e6e2', .1, .38], chrome: ['Polished', '#d6d8da', 1, .1] };
+export const BULBS = { halogen: ['Halogen', 0xffb865, 0xfff1d6], xenon: ['Xenon', 0xdfeaff, 0xd3e3ff] };   // name, side light, beam
 const AXLE = 1.3625, HUB = .782, CORNERS = [['fl', 1, AXLE], ['fr', -1, AXLE], ['rl', 1, -AXLE], ['rr', -1, -AXLE]];
 
 export class Build {
@@ -39,25 +40,25 @@ export class Build {
     this.s.scene.add(m); this.s.meshes.push(m); if (!this.s.zoneMeshes.has(zone)) this.s.zoneMeshes.set(zone, []); this.s.zoneMeshes.get(zone).push(m); this.fitted.push(m); return m;
   }
   /** The car's own material of that name, so that paint, glass and chrome always match; otherwise the one from the file. */
-  material(m) {
-    const own = this.mats ??= new Map(); if (own.has(m.name)) return own.get(m.name);
-    const car = this.s.meshes.find(x => !x.userData.kit && x.userData.mat === m.name)?.userData.base, use = car && !/^rim/.test(m.name) ? car : m.clone(); use.name = m.name; if (!use.userData.surface) surface(use, false); own.set(m.name, use); return use;
+  material(m, name = m.name) {
+    const own = this.mats ??= new Map(); if (own.has(name)) return own.get(name);
+    const car = this.s.meshes.find(x => !x.userData.kit && x.userData.mat === name)?.userData.base, use = car && !/^rim/.test(name) ? car : m.clone(); use.name = name; if (!use.userData.surface) surface(use, false); own.set(name, use); return use;
   }
   each(scene, f) { scene.traverse(o => { if (!o.isMesh) return; const node = (o.name.includes('__') ? o.name : o.parent.name).replace(/_\d+$/, ''), [zone, detail = ''] = node.split('__'); if (!o.userData.baked) { o.geometry = o.geometry.clone().applyMatrix4(o.matrixWorld); o.userData.baked = true; } f(o, zone, detail); }); }
   fit(scene) { this.each(scene, (o, zone, detail) => this.add(o.geometry, this.material(o.material), zone, detail)); }
   mount(k, scene, rear = scene) {
-    const tyre = { f: this.tyre(k.tyre), r: this.tyre(k.rear?.tyre ?? k.tyre) }, rubber = this.material(Object.assign(new T.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .88 }), { name: 'tyre' }));
+    const tyre = { f: this.tyre(k.tyre, k.width), r: this.tyre(k.rear?.tyre ?? k.tyre, k.rear?.width ?? k.width) }, rubber = this.material(Object.assign(new T.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .88 }), { name: 'tyre' }));
     for (const [c, side] of CORNERS) {
-      this.each(c[0] === 'r' ? rear : scene, (o, zone, detail) => { const m = this.add(o.geometry, this.material(o.material), 'wheel', `${detail}-${c}`); m.userData.corner = c; });
+      this.each(c[0] === 'r' ? rear : scene, (o, zone, detail) => { const m = this.add(o.geometry, this.material(o.material, o.material.name === 'lip' ? 'rim-lip' : undefined), 'wheel', `${detail}-${c}`); m.userData.corner = c; });
       const m = this.add(tyre[c[0]].geometry, rubber, 'tyre', c); m.userData.corner = c; m.userData.radius = tyre[c[0]].radius;
     }
     const mid = s => { const box = new T.Box3(); this.each(s, o => { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox); }); return (box.min.x + box.max.x) / 2; }; this.wheelMid = { f: mid(scene), r: mid(rear) };
     this.radius = { f: tyre.f.radius, r: tyre.r.radius };
   }
   /** Tyre from its size, e.g. 225/45 R17, turning round x. */
-  tyre(size) {
+  tyre(size, rim) {
     const [, w, a, d] = /(\d+)\/(\d+)\D+(\d+)/.exec(size).map(Number), W = w / 2000, r0 = d * .0127, h = w * a / 1e5, R = r0 + h, p = [];
-    const side = [[.80, 0], [.90, .06], [.985, .22], [1, .42], [.975, .62], [.93, .78], [.885, .90], [.82, .965]].map(([x, t]) => [x * W * 1.02, r0 - .006 + t * (h + .006)]);
+    const b = rim * .0127, side = [[b + .003, r0 + .015], [b + .004, r0 + .019], ...[[.93, .1], [.985, .24], [1, .42], [.975, .62], [.93, .78], [.885, .90], [.82, .965]].map(([x, t]) => [x * W * 1.02, r0 + .019 + t * (h - .019)])];   // starts hidden behind the rim's flange, so it never covers the lip
     for (const [x, r] of side) p.push([-x, r]); const grooves = [-.52, -.2, .2, .52], g = .035;
     for (const c of grooves) p.push([(c - g) * W, R - .0012 * c * c * 4], [(c - g) * W + .0004, R - .0075], [(c + g) * W - .0004, R - .0075], [(c + g) * W, R - .0012 * c * c * 4]);
     for (const [x, r] of side.reverse()) p.push([x, r]);
@@ -86,7 +87,7 @@ export class Build {
     set('paint', m => { m.color.set(b.paint ?? s.carPaint ?? '#0b0b0d'); Object.assign(m, { iridescence: 0 }, FINISH[b.finish]?.[1] ?? FINISH.gloss[1]); m.needsUpdate = true; });
     const [, hex, metal, rough] = RIMS[b.rim ?? this.kit.get(b.wheel)?.colours?.[0]] ?? RIMS.silver;
     for (const n of ['rim', 'rim-dark']) set(n, m => { if (!m.userData.was) m.userData.was = [m.color.getHex(), m.metalness, m.roughness]; if (!b.wheel && !b.rim) { const w = m.userData.was; m.color.set(w[0]); m.metalness = w[1]; m.roughness = w[2]; } else { m.color.set(hex); if (n === 'rim-dark') m.color.multiplyScalar(.45); m.metalness = metal; m.roughness = rough; } });
-    set('lip', m => { const c = RIMS[b.lip] ?? RIMS.chrome; m.color.set(c[1]); m.metalness = c[2]; m.roughness = c[3]; });
+    set('rim-lip', m => { const c = RIMS[b.lip] ?? RIMS.chrome; m.color.set(c[1]); m.metalness = c[2]; m.roughness = c[3]; });
     // window surrounds: bright or black. Kidneys and lamps are chrome too, so the surrounds get a material of their own
     for (const m of s.meshes) {
       const u = m.userData; if (u.kit) continue;
@@ -101,14 +102,17 @@ export class Build {
       m.color.set(0x8c0405).lerp(new T.Color(0x120303), b.smoke / 100);
       // Alpha also attenuates emission. Restore the lit lens opacity while keeping the unlit reflectors visible.
       m.opacity = smoke(m, b.lamps ? .6 : 0);
-      m.emissive.set(b.lamps ? 0xff1206 : 0); m.emissiveIntensity = b.lamps ? 1.6 : 0;
+      m.emissive.set(b.lamps ? 0xff0006 : 0); m.emissiveIntensity = b.lamps ? .8 - .5 * b.smoke / 100 : 0;   // stronger turns orange in the tone mapping
     });
+    set('lens-red', m => { m.color.set(0x8c0405).lerp(new T.Color(0x120303), b.smoke / 100); m.opacity = smoke(m); });   // over LEDs: does not glow itself
     set('tailamber', m => { m.color.set(b.clearInd ? 0xd8dadc : 0xe06a10).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
-    set('tailclear', m => { m.color.set(0xd9dbdb).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
+    set('tailclear', m => { m.color.set(0xd9dbdb).lerp(new T.Color(0x0c0b0a), Math.min(1, b.smoke / 60)); m.opacity = smoke(m); });
     set('amber', m => { m.userData.was ??= m.color.getHex(); m.color.set(b.clearInd ? 0xdfe3e6 : m.userData.was); const opacity = stockOpacity(m); m.opacity = b.clearInd ? .35 : opacity; });
-    this.lamps(b.lamps);
+    // the parts that light up in tuned lamps; lamps 'side' lights them without the beam
+    for (const [name, lit] of Object.entries({ halo: BULBS[b.bulb]?.[1] ?? BULBS.halogen[1], 'led-white': 0xeef4ff, 'led-red': 0xff0008 })) set(name, m => { m.userData.was ??= m.color.getHex(); m.color.set(b.lamps ? 0 : m.userData.was); m.emissive.set(b.lamps ? lit : 0); m.emissiveIntensity = b.lamps ? name === 'led-red' ? 1 : 1.7 : 0; });   // black while lit: white plastic would wash the colour out
+    this.lamps(b.lamps === true && b.parts.lights !== 'lights-blank', (BULBS[b.bulb] ?? BULBS.halogen)[2]);
   }
-  lamps(on) {
+  lamps(on, color) {
     if (on && !this.glow) {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,250,235,.75)'); g.addColorStop(.35, 'rgba(255,240,210,.18)'); g.addColorStop(1, 'rgba(255,235,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
       const map = new T.CanvasTexture(c), beam = document.createElement('canvas'); beam.width = 96; beam.height = 192; const y = beam.getContext('2d'), I = y.createImageData(96, 192);
@@ -132,6 +136,6 @@ export class Build {
       spot(1, 'headlight-l', .75, 0xfff1d6); spot(1, 'headlight-r', .75, 0xfff1d6); spot(-1, 'taillight-l', .36, 0xff2a14); spot(-1, 'taillight-r', .36, 0xff2a14); this.s.scene.add(this.glow);
       this.beam = new T.Mesh(new T.PlaneGeometry(5.6, 9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(beam), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 })); this.beam.rotation.set(-Math.PI / 2, 0, Math.PI); this.beam.position.set(0, .006, 6.6); this.beam.raycast = () => {}; this.s.ground.add(this.beam);
     }
-    if (this.glow) { this.glow.visible = this.beam.visible = !!on; }
+    if (this.glow) { this.glow.visible = this.beam.visible = on; for (const s of this.glow.children) if (s.position.z > 0) s.material.color.set(color); this.beam.material.color.set(color); }
   }
 }

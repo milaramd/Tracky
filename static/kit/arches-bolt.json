@@ -1,0 +1,13 @@
+{
+ "id": "arches-bolt",
+ "slot": "arches",
+ "name": "Pandem style bolt-on arches",
+ "replaces": [
+  "fender-fl__strip",
+  "fender-fr__strip",
+  "door-rl__strip",
+  "door-rr__strip"
+ ],
+ "note": "+55 mm per side, needs wide wheels and an entry in the papers; the rear pair is split so that the doors open",
+ "triangles": 23080
+}

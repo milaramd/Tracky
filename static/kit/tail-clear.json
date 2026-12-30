@@ -1,0 +1,11 @@
+{
+ "id": "tail-clear",
+ "slot": "taillights",
+ "name": "Crystal style, chrome",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "Plain bulbs; needs an E-mark and red reflectors for the road",
+ "triangles": 20100
+}

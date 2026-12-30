@@ -23,5 +23,8 @@
   "wheel"
  ],
  "note": "Wide in front: check the strut.",
- "triangles": 14000
+ "triangles": 14000,
+ "kinds": [
+  "spoke"
+ ]
 }

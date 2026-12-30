@@ -1,0 +1,12 @@
+{
+ "id": "diffuser-fins-tech",
+ "slot": "diffuser",
+ "name": "Diffuser with four fins, M-Tech",
+ "replaces": [],
+ "note": "Clips in place of the black insert; usually sold without papers",
+ "needs": [
+  "rear-m-tech",
+  "rear-facelift"
+ ],
+ "triangles": 6121
+}

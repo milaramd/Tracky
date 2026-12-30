@@ -1,0 +1,38 @@
+{
+ "id": "wheel-bbs-lm-18",
+ "slot": "wheels",
+ "family": "bbs-lm",
+ "name": "BBS LM style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "gold",
+  "black",
+  "graphite",
+  "white",
+  "bronze"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "mesh",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Wide at the rear: the arches need rolling, and camber.",
+ "triangles": 14574,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-bbs-lm-18-rear",
+  "triangles": 14574
+ }
+}

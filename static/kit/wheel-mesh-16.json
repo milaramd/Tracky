@@ -23,5 +23,9 @@
   "wheel"
  ],
  "note": "",
- "triangles": 14490
+ "triangles": 14490,
+ "kinds": [
+  "mesh",
+  "split"
+ ]
 }

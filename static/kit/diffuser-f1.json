@@ -1,0 +1,12 @@
+{
+ "id": "diffuser-f1",
+ "slot": "diffuser",
+ "name": "Diffuser with F1 light, M-Tech",
+ "replaces": [],
+ "note": "The red light may only work as a rear fog or brake light with an E mark",
+ "needs": [
+  "rear-m-tech",
+  "rear-facelift"
+ ],
+ "triangles": 7745
+}

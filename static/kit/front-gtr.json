@@ -1,0 +1,13 @@
+{
+ "id": "front-gtr",
+ "slot": "front",
+ "name": "M3 GTR style front bumper",
+ "replaces": [
+  "bumper-front",
+  "fog-l",
+  "fog-r"
+ ],
+ "note": "Meshed brake ducts instead of fog lamps, red tow strap; track look",
+ "triangles": 21878,
+ "facts": "front-street"
+}

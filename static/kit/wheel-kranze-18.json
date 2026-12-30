@@ -1,0 +1,37 @@
+{
+ "id": "wheel-kranze-18",
+ "slot": "wheels",
+ "family": "kranze",
+ "name": "Weds Kranze LXZ style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "chrome",
+  "silver",
+  "black",
+  "gold",
+  "graphite"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "multi",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Rear arches need rolling, and camber.",
+ "triangles": 14780,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-kranze-18-rear",
+  "triangles": 14780
+ }
+}

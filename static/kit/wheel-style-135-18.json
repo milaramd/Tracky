@@ -1,0 +1,34 @@
+{
+ "id": "wheel-style-135-18",
+ "slot": "wheels",
+ "family": "style-135",
+ "name": "BMW style 135 M 18\"",
+ "inch": 18,
+ "width": 8,
+ "et": 47,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "graphite",
+  "black"
+ ],
+ "lip": false,
+ "factory": true,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Factory size of the E46.",
+ "triangles": 15282,
+ "rear": {
+  "width": 8.5,
+  "et": 50,
+  "tyre": "255/35 R18",
+  "file": "wheel-style-135-18-rear",
+  "triangles": 15282
+ }
+}

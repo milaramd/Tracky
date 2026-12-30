@@ -1,0 +1,36 @@
+{
+ "id": "wheel-te37v-18",
+ "slot": "wheels",
+ "family": "te37v",
+ "name": "Volk TE37V style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 35,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "bronze",
+  "graphite",
+  "black",
+  "white"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Rear arches need rolling, and camber.",
+ "triangles": 14212,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-te37v-18-rear",
+  "triangles": 14212
+ }
+}

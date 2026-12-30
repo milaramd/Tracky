@@ -1,0 +1,11 @@
+{
+ "id": "diffuser-csl",
+ "slot": "diffuser",
+ "name": "CSL style diffuser, carbon",
+ "replaces": [],
+ "note": "Replaces the painted middle of the M3 bumper; the original CSL part is real carbon",
+ "needs": [
+  "rear-m3"
+ ],
+ "triangles": 7347
+}

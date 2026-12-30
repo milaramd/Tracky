@@ -1,0 +1,10 @@
+{
+ "id": "grille-m-colours",
+ "slot": "grille",
+ "name": "Black kidneys with M colours",
+ "replaces": [
+  "grille"
+ ],
+ "note": "Three coloured bars in each kidney; the four-door before 09/2001 has its own size",
+ "triangles": 2748
+}

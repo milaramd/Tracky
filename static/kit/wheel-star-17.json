@@ -27,5 +27,8 @@
   "tyre": "245/40 R17",
   "file": "wheel-star-17-rear",
   "triangles": 14374
- }
+ },
+ "kinds": [
+  "spoke"
+ ]
 }

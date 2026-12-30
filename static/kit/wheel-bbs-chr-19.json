@@ -1,0 +1,37 @@
+{
+ "id": "wheel-bbs-chr-19",
+ "slot": "wheels",
+ "family": "bbs-chr",
+ "name": "BBS CH-R style 19\"",
+ "inch": 19,
+ "width": 8.5,
+ "et": 35,
+ "tyre": "225/35 R19",
+ "colours": [
+  "black",
+  "silver",
+  "graphite",
+  "white",
+  "gold"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "mesh",
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Very tight: ride height and camber decide if it rubs.",
+ "triangles": 15820,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/30 R19",
+  "file": "wheel-bbs-chr-19-rear",
+  "triangles": 15820
+ }
+}

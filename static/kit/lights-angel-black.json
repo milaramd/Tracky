@@ -1,0 +1,13 @@
+{
+ "id": "lights-angel-black",
+ "slot": "lights",
+ "name": "Angel eyes, black",
+ "replaces": [
+  "headlight-l",
+  "headlight-r",
+  "indicator__front-l",
+  "indicator__front-r"
+ ],
+ "note": "Depo type; legal with an E-mark on the glass",
+ "triangles": 21886
+}

@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../static/kit')) + '/'; TAU = 2 * math.pi
-MATS = {'rim': ((.42, .43, .45), .75, .42), 'lip': ((.80, .81, .83), 1, .13), 'rim-dark': ((.055, .057, .062), .6, .5), 'steelbolt': ((.22, .21, .20), .8, .45), 'trim': ((.012, .012, .013), 0, .55), 'chrome': ((.75, .76, .78), 1, .15)}
+MATS = {'rim': ((.42, .43, .45), .75, .42), 'lip': ((.80, .81, .83), 1, .13), 'rim-dark': ((.055, .057, .062), .6, .5), 'steelbolt': ((.22, .21, .20), .8, .45), 'trim': ((.012, .012, .013), 0, .55), 'chrome': ((.75, .76, .78), 1, .15), 'machined': ((.72, .73, .75), 1, .24), 'paint': ((.36, .42, .48), .6, .4), 'accent': ((.55, .02, .025), .1, .4), 'carbon': ((.018, .018, .02), .3, .3)}   # machined: diamond cut, keeps its colour; paint: the colour of the car; accent: red detail
 PCD, BORE = 60., 36.3   # radius of the bolt circle (5x120), radius of the centre bore (72.6)
 def ss(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def ang(a): return np.array([math.cos(a), math.sin(a)])

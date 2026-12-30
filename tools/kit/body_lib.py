@@ -5,7 +5,7 @@ from scipy.interpolate import RectBivariateSpline, make_lsq_spline, CubicSpline,
 from scipy.spatial import Delaunay, cKDTree
 import shapely
 from shapely.geometry import Polygon, LineString, Point
-R = '/home/claude/e46/'; KIT = R + 'static/kit/'
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'; KIT = R + 'static/kit/'
 def ss(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def unit(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 
@@ -118,7 +118,7 @@ class Part:
     def tris(s): return sum(len(f) for L in s.m.values() for _, _, f, _ in L)
     def write(s, id, slot, name, replaces, note='', **more):
         J = {'asset': {'version': '2.0', 'generator': 'body_lib'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'materials': [], 'accessors': [], 'bufferViews': [], 'buffers': [{}]}; B = bytearray(); M = {}; nodes = {}
-        base = {'paint': (.012, .012, .014, .25, .22), 'trim': (.012, .012, .013, 0, .55), 'gap': (.006, .006, .007, 0, .9), 'chrome': (.75, .76, .78, 1, .15), 'lens': (.85, .9, .95, 0, .05, .22), 'amber': (.85, .2, .008, 0, .15, .93), 'tail': (.55, .015, .012, 0, .12, .55), 'plate': (.75, .75, .73, 0, .5), 'mirror': (.6, .65, .7, 1, .05), 'steelbolt': (.22, .21, .2, .8, .45), 'glass': (.03, .04, .045, 0, .05, .42), 'carbon': (.018, .018, .02, .3, .3), 'lip': (.01, .01, .011, 0, .32), 'mesh': (.015, .015, .016, .2, .5), 'soot': (.012, .011, .01, .2, .85)}
+        base = {'paint': (.012, .012, .014, .25, .22), 'trim': (.012, .012, .013, 0, .55), 'gap': (.006, .006, .007, 0, .9), 'chrome': (.75, .76, .78, 1, .15), 'lens': (.85, .9, .95, 0, .05, .22), 'amber': (.85, .2, .008, 0, .15, .93), 'tail': (.55, .015, .012, 0, .12, .55), 'plate': (.75, .75, .73, 0, .5), 'mirror': (.6, .65, .7, 1, .05), 'steelbolt': (.22, .21, .2, .8, .45), 'glass': (.03, .04, .045, 0, .05, .42), 'carbon': (.018, .018, .02, .3, .3), 'lip': (.01, .01, .011, 0, .32), 'mesh': (.015, .015, .016, .2, .5), 'soot': (.012, .011, .01, .2, .85), 'halo': (.86, .87, .88, 0, .35), 'led-white': (.88, .89, .90, 0, .3), 'led-red': (.42, .02, .015, 0, .3), 'led-amber': (.80, .28, .02, 0, .3), 'reflector': (.80, .81, .83, 1, .08), 'housing': (.012, .012, .013, .1, .35), 'projector': (.55, .62, .72, .2, .03, .55), 'tailclear': (.75, .76, .76, 0, .1, .4), 'tailamber': (.75, .15, .005, 0, .12, .6), 'lens-red': (.45, .012, .012, 0, .08, .42), 'lens-dark': (.02, .02, .022, 0, .06, .55), 'yellow': (.95, .72, .05, 0, .05, .45), 'burnt': (.22, .24, .42, 1, .22), 'red': (.55, .02, .025, .1, .4), 'gloss': (.010, .010, .011, 0, .06), 'm-blue': (.05, .33, .72, 0, .3), 'm-navy': (.012, .022, .16, 0, .3)}   # halo, led-*: light up in the app; burnt: blued titanium
         def acc(a, t, typ, tgt, mm=False):
             while len(B) % 4: B.append(0)
             a = np.ascontiguousarray(a, t); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(B), 'byteLength': a.nbytes, 'target': tgt}); B.extend(a.tobytes()); d = {'bufferView': len(J['bufferViews']) - 1, 'componentType': {np.float32: 5126, np.uint16: 5123, np.uint32: 5125}[t], 'count': len(a) if typ != 'SCALAR' else a.size, 'type': typ}

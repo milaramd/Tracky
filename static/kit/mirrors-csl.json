@@ -1,0 +1,15 @@
+{
+ "id": "mirrors-csl",
+ "slot": "mirrors",
+ "name": "DTM style race mirrors",
+ "replaces": [
+  "mirror-l__housing",
+  "mirror-l__glass",
+  "mirror-l__foot",
+  "mirror-r__housing",
+  "mirror-r__glass",
+  "mirror-r__foot"
+ ],
+ "note": "Small carbon housings on two blades, set by hand: no electric adjustment or heating",
+ "triangles": 8908
+}

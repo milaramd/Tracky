@@ -1,0 +1,13 @@
+{
+ "id": "exhaust-dual",
+ "slot": "exhaust",
+ "name": "One tip on each side",
+ "replaces": [
+  "exhaust-rear__tips"
+ ],
+ "note": "Needs a cross pipe behind the bumper and a bumper with room on both sides",
+ "needs": [
+  "rear-gt"
+ ],
+ "triangles": 4408
+}

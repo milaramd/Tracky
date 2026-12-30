@@ -1,5 +1,5 @@
 """Rear bumpers: rear-m-tech, rear-m3, rear-facelift. python3 -P tools/kit/body_rear.py [id ...]"""
-import sys; sys.path.insert(0, '/home/claude/e46/tools/kit'); from body_lib import *; import body_front as BF
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *; import body_front as BF
 def _plan():
     r = Rays(['bumper-rear__cover'], ('paint',)); a = np.radians(np.r_[np.linspace(0, 88, 120)]); d = np.stack([np.sin(a), np.cos(a), 0 * a], 1); o = np.array([0, 1.52, .602]); h = r.hit(o + d * 1.3, -d); k = np.isfinite(h[:, 0]) & (h[:, 1] > 1.6); q = h[k][:, :2]; q[0, 0] = 0; e = np.array([[.8765, 1.60], [.8810, 1.55]]); return Plan(np.concatenate([q[q[:, 1] > 1.64], e]), [.25, .50, .62, .70, .77, .84, .93, 1.08, 1.28], ext=.10)
 PR = _plan(); SEAM = BF.seam(PR, 'bumper-rear__cover', .662, u_of_y(PR, 1.50))

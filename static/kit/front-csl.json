@@ -1,0 +1,12 @@
+{
+ "id": "front-csl",
+ "slot": "front",
+ "name": "M3 CSL style front bumper",
+ "replaces": [
+  "bumper-front",
+  "fog-l",
+  "fog-r"
+ ],
+ "note": "One round intake, no fog lamps; made for the carbon corner splitters",
+ "triangles": 18962
+}

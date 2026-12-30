@@ -19,9 +19,9 @@ export function surface(mat, dirty = mat.userData.dirty) {
   const rust = RUST.find(([re]) => re.test(mat.name))?.[1] ?? 0;
   mat.userData.dirty = !!dirty; mat.userData.surface = true;
   mat.onBeforeCompile = s => {
-    shade(s); if (dirty) dirt(s, rust);
+    shade(s); if (dirty) dirt(s, rust); else if (mat.name === 'carbon') weave(s);
   };
-  mat.customProgramCacheKey = () => dirty ? 'dirty' : 'shaded';
+  mat.customProgramCacheKey = () => dirty ? 'dirty' : mat.name === 'carbon' ? 'carbon' : 'shaded';
   return mat;
 }
 function shade(s) {
@@ -33,6 +33,15 @@ function shade(s) {
       clearcoatSpecularIndirect *= spec; clearcoatSpecularDirect *= key;
     #endif
   }`);
+}
+/** Carbon: 2x2 twill of 5 mm tows laid on the side the surface faces, each tow shiny across its own direction. Melts into one grey from afar. */
+function weave(s) {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 cP; varying vec3 cN;').replace('#include <begin_vertex>', '#include <begin_vertex>\ncP = position; cN = normal;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 cP; varying vec3 cN;').replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+{ vec3 a = abs(cN); vec2 u = (a.y > a.x && a.y > a.z ? cP.xz : a.x > a.z ? cP.zy : cP.xy) / .005, c = floor(u), f = fract(u) - .5;
+  float warp = step(mod(c.x - c.y, 4.), 1.5), across = mix(f.y, f.x, warp), sharp = 1. - smoothstep(.25, .8, max(fwidth(u.x), fwidth(u.y)));
+  float tow = mix(.35, 1.6, warp) * (1. - 1.6 * across * across);
+  diffuseColor.rgb *= mix(1.6, 2.6 * tow, sharp); roughnessFactor = mix(roughnessFactor, mix(.55, .22, warp), sharp); }`);
 }
 function dirt(s, rust) {
     s.uniforms.gNoise = { value: noiseTexture() }; s.uniforms.gRust = { value: rust };

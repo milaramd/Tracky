@@ -1,0 +1,13 @@
+{
+ "id": "lights-blank",
+ "slot": "lights",
+ "name": "Race blanks with air ducts",
+ "replaces": [
+  "headlight-l",
+  "headlight-r",
+  "indicator__front-l",
+  "indicator__front-r"
+ ],
+ "note": "Track only: no lights at all",
+ "triangles": 8216
+}

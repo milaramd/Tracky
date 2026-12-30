@@ -1,0 +1,11 @@
+{
+ "id": "vents-m3",
+ "slot": "vents",
+ "name": "M3 style wing vents",
+ "replaces": [
+  "fender-fl__panel",
+  "fender-fr__panel"
+ ],
+ "note": "The wing has to be cut; the M3 grilles are sold with a frame and a template for normal wings",
+ "triangles": 15734
+}

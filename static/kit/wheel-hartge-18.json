@@ -1,0 +1,28 @@
+{
+ "id": "wheel-hartge-18",
+ "slot": "wheels",
+ "family": "hartge",
+ "name": "Hartge Classic style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 45,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "The flat cap hides the wheel bolts.",
+ "triangles": 12924
+}

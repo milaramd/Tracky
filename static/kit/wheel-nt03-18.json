@@ -1,0 +1,28 @@
+{
+ "id": "wheel-nt03-18",
+ "slot": "wheels",
+ "family": "nt03",
+ "name": "Enkei NT03+M style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Sold in 5x120 with ET 38.",
+ "triangles": 15608
+}

@@ -1,0 +1,38 @@
+{
+ "id": "wheel-vsxx-18",
+ "slot": "wheels",
+ "family": "vsxx",
+ "name": "Work VS-XX style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "gold",
+  "silver",
+  "black",
+  "graphite",
+  "bronze"
+ ],
+ "lip": true,
+ "factory": false,
+ "kinds": [
+  "mesh",
+  "multi",
+  "split"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Rear arches need rolling, and camber.",
+ "triangles": 15890,
+ "rear": {
+  "width": 9.5,
+  "et": 35,
+  "tyre": "255/35 R18",
+  "file": "wheel-vsxx-18-rear",
+  "triangles": 15890
+ }
+}

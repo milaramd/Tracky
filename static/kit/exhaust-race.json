@@ -1,0 +1,17 @@
+{
+ "id": "exhaust-race",
+ "slot": "exhaust",
+ "name": "Two straight race pipes",
+ "replaces": [
+  "exhaust-rear__tips"
+ ],
+ "note": "Open titanium pipes, 83 mm each; far too loud for the road",
+ "needs": [
+  "rear-street",
+  null,
+  "rear-m-tech",
+  "rear-facelift",
+  "rear-gt"
+ ],
+ "triangles": 3280
+}

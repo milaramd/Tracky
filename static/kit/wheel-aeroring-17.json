@@ -1,0 +1,30 @@
+{
+ "id": "wheel-aeroring-17",
+ "slot": "wheels",
+ "family": "aeroring",
+ "name": "Aero ring 17\"",
+ "inch": 17,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "225/45 R17",
+ "colours": [
+  "silver",
+  "graphite",
+  "black",
+  "white",
+  "gold",
+  "bronze"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "aero"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "The ring takes the colour of the car. It bolts on to a normal wheel; the bolts stay free.",
+ "triangles": 15390
+}

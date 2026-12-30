@@ -1,5 +1,5 @@
 """Everything in static/kit: baked shading into each glb (_AO), preview pictures, list for the app (kit.json), approval data (mods.json)."""
-import json, glob, os, sys, re, threading, http.server, shutil, numpy as np, cv2
+import json, glob, os, sys, re, threading, http.server, numpy as np, cv2
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'; K = R + 'static/kit/'
 os.environ['MODEL_ROOT'] = R[:-1]      # bake_ao.py runs in here and would look for the root next to this file
 src = open(R + 'tools/bake_ao.py').read(); A, B = src.split("files = {f: load"); exec(A.replace('import json, re', 'import json, re'))
@@ -31,15 +31,20 @@ def bake(gid, info, car):
     while len(d) % 4: d.append(0)
     g['buffers'][0]['byteLength'] = len(d); j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(K + gid + '.glb', 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(d)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(d), 0x004E4942) + bytes(d)); return True
+def work(gid, info): return bake(gid, info, car)
 if __name__ == '__main__':
     infos = [json.load(open(f)) for f in sorted(glob.glob(K + '*.json')) if os.path.basename(f) not in ('kit.json', 'mods.json')]; infos = [i for i in infos if os.path.exists(K + i['id'] + '.glb')]
     car = [x for f in ('body', 'mech') for x in prims(R + f'static/models/{f}.glb')[2]]; todo = []
-    for i in infos:
-        new = bake(i['id'], i, car)
-        if i.get('rear', {}).get('file'): bake(i['rear']['file'], i, car)
+    ids, nodes, laws = {i['id'] for i in infos}, {n for n, *_ in car}, json.load(open(R + 'data/mods.json'))['slots']; nodes |= {n.split('__')[0] for n in nodes}
+    for i in infos:      # a typo here would only show as a part that never fits, or fits inside the original one
+        bad = [x for x in np.atleast_1d(i.get('needs') or []).tolist() if x and x not in ids] + [x for x in i.get('replaces', []) if x not in nodes]; assert not bad, (i['id'], bad)
+        if i['slot'] != 'wheels' and not {i.get('facts'), i['id'], i['slot']} & set(laws): print('no approval facts:', i['id'])
+    from multiprocessing import get_context
+    with get_context('fork').Pool(6) as pool: baked = pool.starmap(work, [(i['id'], i) for i in infos] + [(i['rear']['file'], i) for i in infos if i.get('rear', {}).get('file')], 1)
+    for i, new in zip(infos, baked):
         if new or not os.path.exists(K + i['id'] + '.webp') or '--thumbs' in sys.argv: todo.append(i)
     for i in infos: i.pop('triangles', None)
-    json.dump(infos, open(K + 'kit.json', 'w'), ensure_ascii=False, separators=(',', ':')); shutil.copy(R + 'data/mods.json', K + 'mods.json'); print(len(infos), 'parts,', len(todo), 'new pictures')
+    json.dump(infos, open(K + 'kit.json', 'w'), ensure_ascii=False, separators=(',', ':')); json.dump(json.load(open(R + 'data/mods.json')), open(K + 'mods.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(infos), 'parts,', len(todo), 'new pictures')
     if todo:
         from playwright.sync_api import sync_playwright
         class H(http.server.SimpleHTTPRequestHandler):
@@ -47,6 +52,6 @@ if __name__ == '__main__':
             def log_message(self, *a): pass
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
         with sync_playwright() as p:
-            b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = b.new_page(viewport={'width': 640, 'height': 400}); g.set_default_timeout(120000); g.on('pageerror', lambda e: print('ERR', e)); g.goto(f'http://127.0.0.1:{srv.server_port}/t'); g.wait_for_function('window.ready')
-            for i in todo: g.evaluate('i => shot(i)', i); g.screenshot(path='/tmp/kt.png'); cv2.imwrite(K + i['id'] + '.webp', cv2.resize(cv2.imread('/tmp/kt.png'), (320, 200), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 84])
+            b = p.chromium.launch(args=['--use-angle=gl-egl', '--ignore-gpu-blocklist']); g = b.new_page(viewport={'width': 640, 'height': 400}); g.set_default_timeout(120000); g.on('pageerror', lambda e: print('ERR', e)); g.goto(f'http://127.0.0.1:{srv.server_port}/t'); g.wait_for_function('window.ready')
+            for i in todo: g.evaluate('i => shot(i)', i); cv2.imwrite(K + i['id'] + '.webp', cv2.resize(cv2.imdecode(np.frombuffer(g.screenshot(), np.uint8), 1), (320, 200), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 84])
             b.close()

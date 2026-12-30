@@ -1,0 +1,12 @@
+{
+ "id": "exhaust-quad-black",
+ "slot": "exhaust",
+ "name": "Four black tips",
+ "replaces": [],
+ "note": "Sleeves over the four pipes of the M3 or CSL style bumper",
+ "needs": [
+  "rear-m3",
+  "rear-csl"
+ ],
+ "triangles": 3696
+}

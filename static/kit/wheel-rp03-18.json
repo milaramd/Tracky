@@ -1,0 +1,29 @@
+{
+ "id": "wheel-rp03-18",
+ "slot": "wheels",
+ "family": "rp03",
+ "name": "Enkei RP03 style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "graphite",
+  "silver",
+  "bronze",
+  "black",
+  "white"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 15300
+}
