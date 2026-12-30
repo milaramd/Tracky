@@ -1,0 +1,10 @@
+{
+ "id": "rear-street",
+ "slot": "rear",
+ "name": "Smooth street bumper with finned diffuser",
+ "replaces": [
+  "bumper-rear"
+ ],
+ "note": "No rubbing strip; the red light needs an E mark for the road",
+ "triangles": 21554
+}

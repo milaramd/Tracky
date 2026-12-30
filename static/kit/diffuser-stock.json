@@ -1,0 +1,11 @@
+{
+ "id": "diffuser-stock",
+ "slot": "diffuser",
+ "name": "Diffuser with fins, original bumper",
+ "replaces": [],
+ "note": "Screwed and glued under the original bumper, no cutting",
+ "needs": [
+  null
+ ],
+ "triangles": 4484
+}

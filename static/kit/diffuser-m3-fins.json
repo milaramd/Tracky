@@ -1,0 +1,11 @@
+{
+ "id": "diffuser-m3-fins",
+ "slot": "diffuser",
+ "name": "Diffuser with fins and F1 light, M3",
+ "replaces": [],
+ "note": "Hangs 4 cm lower than the M3 bumper; mind ramps",
+ "needs": [
+  "rear-m3"
+ ],
+ "triangles": 9434
+}

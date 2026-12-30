@@ -1,0 +1,14 @@
+{
+ "id": "diffuser-race",
+ "slot": "diffuser",
+ "name": "Race diffuser, flat tray with tall fins",
+ "replaces": [],
+ "note": "Track only: sharp edges behind the bumper do not pass an inspection",
+ "needs": [
+  "rear-m-tech",
+  null,
+  "rear-facelift",
+  "rear-m3"
+ ],
+ "triangles": 6032
+}
