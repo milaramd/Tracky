@@ -55,6 +55,7 @@ rustup target add aarch64-linux-android
 cd android && ./gradlew assembleRelease    # app/build/outputs/apk/release/app-release.apk
 ```
 
+- `android/tracky.apk` is the last build, for phones with a 64-bit ARM processor. It is built without `initial.zip`: this repository is public.
 - `signing.properties` and `e46.keystore` sign it. Keep both: Android only installs an update signed with the same key,
   otherwise you have to uninstall first, which deletes the data. Raise `version` in `Cargo.toml` for each update: the app name, the version shown under Car and the Android version all come from it.
 - `app/src/main/assets/initial.zip` is the data a fresh install starts with (a zipped data dir). Without it the app starts
@@ -125,17 +126,8 @@ does not start, `tracky-deploy` puts back the old image and the data from before
 Set it up once, after `deploy/deploy.sh` has run and the first image is published:
 
 1. GitHub: profile > Packages > tracky > Package settings > Change visibility > Public. The server has no login there.
-2. Copy the files: `scp -P 10960 deploy/tracky-deploy* marcel@sofreg.it:`
-3. On the server:
-
-```sh
-sudo install -m 755 tracky-deploy /usr/local/bin/
-sudo install -m 644 tracky-deploy.service tracky-deploy.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl start tracky-deploy                 # the first run by hand, to see that it works
-sudo systemctl enable --now tracky-deploy.timer
-sudo journalctl -u tracky-deploy                   # what it did
-```
+2. `deploy/setup-auto.sh` copies `tracky-deploy` and its timer to the server, puts the published image live and turns the timer on. It asks
+   for the sudo password. `sudo journalctl -u tracky-deploy` on the server shows what each update did.
 
 From then on `main` decides what runs: an image from `deploy/deploy.sh` is replaced within 5 minutes. Changes to `tracky.container` and
 the other files in `deploy/` are not part of the image and still have to be installed by hand.
@@ -293,5 +285,9 @@ cargo test
 - `data/catalog.json`: 194 diagrams, 2180 rows. `conf` says where a number comes from: `exact` (RealOEM, type AM11),
   `e46` (listed for the E46, not this exact car), `unverified` (no source). Part ids come from diagram id + position: keep them when editing.
 - `static/models/body.glb` is the coupé model reworked into the sedan, `mech.glb` is built from scratch. `models.json` links mesh names to part ids.
-- `tools/` holds the scripts that made them, with their original absolute paths. They need Blender's `bpy` and are not needed to run the app.
+- To rebuild the sedan from the local `tools/norm.blend` with its packed textures, run `python tools/body.py`.
+  It uses `tools/sedan_details.py` for the cabin, lamps and exterior fittings. Install DejaVu Sans (`DejaVuSans.ttf`) for the instrument and radio symbols. Set `OUT` to an existing directory for a trial build.
+- To refresh the shared models from `assets/`, run `python tools/build_models.py`, then `python tools/bake_ao.py`,
+  then `python tools/bake_shadow.py`. The two models share the same lighting bake. Tracky supplies paint and plate text per car.
+- The model build uses Blender's `bpy`, NumPy, SciPy, Shapely, Pillow, Embreex and OpenCV. Running the app only needs the finished files.
 - `API.md` describes the HTTP API.
