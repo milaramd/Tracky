@@ -123,7 +123,7 @@ def borbet(M, z):
 S = {   # size: (width, et, tyre[, rear (width, et, tyre)])
  'bbs-rs': (bbs_rs, 'BBS RS style', ['gold', 'silver', 'white', 'black', 'graphite', 'chrome'], {17: (8.5, 40, '225/45 R17', (9.5, 38, '245/40 R17')), 18: (8.5, 38, '225/40 R18', (9.5, 35, '255/35 R18'))}, 'Three pieces: the lips can be changed for deeper ones.'),
  'bbs-lm': (bbs_lm, 'BBS LM style', ['silver', 'gold', 'black', 'graphite', 'white', 'bronze'], {18: (8.5, 38, '225/40 R18', (9.5, 35, '255/35 R18')), 19: (8.5, 35, '225/35 R19', (9.5, 35, '255/30 R19'))}, 'Two pieces, forged.'),
- 'bbs-rc': (bbs_rc, 'BMW style 5 (BBS RC)', ['silver', 'graphite', 'black', 'gold', 'white'], {17: (7.5, 41, '225/45 R17')}, 'The E39 version has ET 20 and a 74 mm bore; the E36 one fits like this.'),
+ 'bbs-rc': (bbs_rc, 'BMW style 5 (BBS RC)', ['silver', 'graphite', 'black', 'gold', 'white'], {17: (7.5, 41, '225/45 R17')}, 'Also made for the E39, with another offset and a bigger bore: check both before you buy.'),
  'bbs-chr': (bbs_chr, 'BBS CH-R style', ['black', 'silver', 'graphite', 'white', 'gold'], {18: (8, 40, '225/40 R18'), 19: (8.5, 35, '225/35 R19', (9.5, 35, '255/30 R19'))}, 'The steel ring on the edge can be replaced after a kerb.'),
  'schnitzer': (schnitzer, 'AC Schnitzer Type 1 style', ['silver', 'graphite', 'black', 'white', 'gold'], {17: (8.5, 40, '225/45 R17', (9.5, 38, '245/40 R17')), 18: (8.5, 38, '225/40 R18', (9.5, 35, '255/35 R18'))}, 'Racing version in three pieces.'),
  'oz-futura': (oz_futura, 'OZ Futura style', ['silver', 'white', 'gold', 'black', 'graphite'], {17: (8.5, 40, '225/45 R17', (9.5, 38, '245/40 R17')), 18: (8.5, 38, '225/40 R18', (9.5, 35, '255/35 R18'))}, 'Three pieces with 35 bolts; the cover hides the wheel bolts.'),

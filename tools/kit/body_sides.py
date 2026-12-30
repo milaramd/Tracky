@@ -138,7 +138,7 @@ def arches_gtr():
         h = np.linspace(0, np.pi / 2, 2 * D + 1)[1:]; arc = np.stack([re[:, None] - .0045 * np.sin(h), xl[:, None] - .0045 * (1 - np.cos(h))], -1); g = np.linspace(0, 1, 3 * D + 1)[1:]; ret = np.stack([re[:, None] - .0045 - 0 * g, (xl - .0045)[:, None] * (1 - g) + (xe - .020)[:, None] * g], -1); S = A.surface(np.concatenate([b, arc, ret], 1))
         if c == 'f': put(p, node, 'paint', S, (1, 0, 0), [S.nu / 2, 8.], mir=True); A.cap(p, node, S, 0); A.cap(p, node, S, S.nu)
         else: A.split(p, S, line, node, 'door-rl__flare')
-    p.write('arches-gtr', 'arches', 'M3 GTR style flared arches', [], '+38 mm per side; needs wheels with a low ET and an entry in the papers'); return p
+    p.write('arches-gtr', 'arches', 'M3 GTR style flared arches', [], '+38 mm per side; needs wheels with a low ET and an entry in the papers', facts='arches-bolt'); return p
 
 # ---------- skirts ----------
 def sill(y, z=.330): B = Rays(['sill', 'fender-fl', 'quarter-l'], ('paint', 'trim')); x = B.hit(np.stack([0 * y + 1.3, y, 0 * y + z], 1), [-1, 0, 0])[:, 0]; x[~((x > .80) & (x < .87))] = np.nan; return smooth(filled(y, x), 24)

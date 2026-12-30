@@ -38,7 +38,7 @@ def csl():
     for s in (1, -1):
         for x in (.2535, .3465): BR.pipe(p, s * x, 2.185, 2.3245 - (x - .25) * .10, .3255, .0385)
     p.add('exhaust-rear__cross-silencer', 'steelbolt', *lathe([(0, -.462), (.030, -.462), (.043, -.455), (.047, -.440), (.047, .440), (.043, .455), (.030, .462), (0, .462)], (0, 2.200, .348), (1, 0, 0), n=28, scale=(.75, .85))); p.add('exhaust-rear__cross-silencer', 'steelbolt', *lathe([(.027, 2.09), (.027, 2.19)], (.415, 0, .345), (0, 1, 0), n=20))
-    p.write('rear-csl', 'rear', 'CSL style rear bumper, carbon diffuser', ['bumper-rear', 'exhaust-rear__tips'], 'With four pipes and side splitters; needs a matching rear silencer'); return p
+    p.write('rear-csl', 'rear', 'CSL style rear bumper, carbon diffuser', ['bumper-rear', 'exhaust-rear__tips'], 'With four pipes and side splitters; needs a matching rear silencer', facts='rear-m3'); return p
 def gt():
     p = Part()
     def Lc(u, x, y): f = ss(1.98, 2.22, y); s = 1 - f; return [(.0005 * f + .011 * s, .596), (-.0090 * f + .021 * s, .490), (-.0130 * f + .018 * s, .455), (.0015 * f + .026 * s, .420), (-.0010 * f + .021 * s, .300), (-.0140 * f - .002 * s, .180)]
@@ -56,7 +56,7 @@ def gt():
     a = np.linspace(0, 2 * np.pi, 26, endpoint=False); C = lambda r, t: np.stack([np.full(26, -.268 + t), Y_(-.268) + .024 + r * np.cos(a), .318 + r * np.sin(a)], 1); O, o, I, i = C(.036, -.005), C(.036, .005), C(.023, .005), C(.023, -.005)
     loft(p, 'bumper-rear__tow-hook', [('red', [O, o]), ('red', [o, I]), ('red', [I, i]), ('red', [i, O])]); p.add('bumper-rear__tow-hook', 'steelbolt', *lathe([(.0095, Y_(-.268) - .10), (.0095, Y_(-.268) - .006)], (-.268, 0, .318), (0, 1, 0), n=14))
     b = float(u_of_y(PR, 1.80)); blade(p, SATIN, -b, b, foot(S, U, .202), lambda u: np.full(len(u), .1985), .034, inner=.07, n=72, fade=.09)
-    p.write('rear-gt', 'rear', 'GT style wide bumper with side vents', ['bumper-rear'], 'Swells out 2 cm behind the wheels; goes with wide arches and has to be entered in the papers'); return p
+    p.write('rear-gt', 'rear', 'GT style wide bumper with side vents', ['bumper-rear'], 'Swells out 2 cm behind the wheels; goes with wide arches and has to be entered in the papers', facts='rear-street'); return p
 ALL = {'rear-street': street, 'rear-csl': csl, 'rear-gt': gt}
 if __name__ == '__main__':
     for k in sys.argv[1:] or ALL: ALL[k]()

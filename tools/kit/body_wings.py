@@ -50,13 +50,13 @@ def m3gt():
 def duck():
     p = Part(); lipped(p, Boot(), 'lip', .046, lambda x: .056 + .006 * (x / .58) ** 2, .150, 2.00, lambda y: np.interp(y, [2.00, 2.12, 2.21], [.005, .022, .050]), 66, (13, 26), .16, w=.105, taper=.3, under=.014, edge=.0022, ramp=.42, lift=.30, mid=.80, leg=(.45, .36)); p.write('spoiler-duck', 'spoiler', 'Ducktail', [], 'Satin black, glued on; sticks out 45 mm behind the edge of the lid'); return p
 def mperf():
-    p = Part(); lipped(p, Boot(), 'carbon', .011, lambda x: .0165 + .0075 * (x / .58) ** 4, .066, 2.08, lambda y: np.interp(y, [2.08, 2.20], [.003, .020]), 60, (9, 18), .10, w=.058, taper=.3, edge=.0020, ramp=.40, lift=.30, leg=(.42, .34)); p.write('spoiler-m-perf', 'spoiler', 'M Performance style carbon lip', [], 'Low carbon lip, glued on'); return p
+    p = Part(); lipped(p, Boot(), 'carbon', .011, lambda x: .0165 + .0075 * (x / .58) ** 4, .066, 2.08, lambda y: np.interp(y, [2.08, 2.20], [.003, .020]), 60, (9, 18), .10, w=.058, taper=.3, edge=.0020, ramp=.40, lift=.30, leg=(.42, .34)); p.write('spoiler-m-perf', 'spoiler', 'M Performance style carbon lip', [], 'Low carbon lip, glued on', facts='spoiler-lip'); return p
 def schnitzer():
     p = Part(); b = Boot(); over, dep = .015, .105; high = lambda x: .034 + .004 * (x / .6) ** 2; side = lambda y: np.interp(y, [1.98, 2.16], [.006, .032]); xs = np.linspace(0, 1, 14)
     E, I, *_ = paths([(x, b.ye(x) + over) for x in xs * .5865], [(x, b.ye(x) - dep) for x in xs * .5915], 44, 5); S, _ = brim(b, E, I, over, high, side, ramp=.50, lift=.38, leg=(.50, .40)); put(p, N_, 'paint', S, at=[S.nu / 2, 5.]); end(p, N_, 'paint', S, 0, (-1, 0, 0)); end(p, N_, 'paint', S, S.nu, (1, 0, 0))
     y0 = float(b.ye(.592)); A = [(.592, y0 + over), (.612, 2.2065 + over), (.630, 2.196 + over), (.650, 2.180 + over), (.654, 2.140), (.656, 2.08), (.657, 2.03), (.657, 1.965)]; B = [(.5975, y0 - dep), (.600, 2.108), (.602, 2.106), (.605, 2.098), (.607, 2.085), (.608, 2.055), (.609, 2.02), (.622, 1.965)]
     E, I, u, L = paths(A, B, 26, 5, 3, 2., False); S, _ = brim(b, E, I, over, high, side, u, L, .09, 2.195, ramp=.50, lift=.38, leg=(.50, .40)); put(p, 'quarter-l__spoiler', 'paint', S, at=[2., 5.], mir=True); end(p, 'quarter-l__spoiler', 'paint', S, 0, (-1, 0, 0), True)
-    p.write('spoiler-schnitzer', 'spoiler', 'AC Schnitzer style three-part spoiler', [], 'Glued on in three parts, so the boot still opens: the lid and both rear wings'); return p
+    p.write('spoiler-schnitzer', 'spoiler', 'AC Schnitzer style three-part spoiler', [], 'Glued on in three parts, so the boot still opens: the lid and both rear wings', facts='spoiler-lip'); return p
 # ---------- wings on stands ----------
 def flat(p, node, mat, G):
     """closed sections (n, k, 3) with sharp corners -> flat faces along the length"""
@@ -94,7 +94,7 @@ def low():
     p = Part(); b = Boot(); w = Wing(p, 'lip', .660, .235, 2.048, 1.112, 5., .085, .030, .009); X = .455; ty = np.linspace(2.232, 2.098, 7); fy = np.linspace(2.055, 2.202, 6); O = np.concatenate([np.c_[fy, b.z(np.c_[np.full(6, X), fy]) + .003], np.c_[ty, w.under(ty) + .003]]); slab(p, N_, 'lip', dense(O), X, .008, windows(O, .014, .010)); pad(p, b, 'lip', X, 2.042, 2.213, .026, .005, [(s * .0165, y) for s in (1, -1) for y in (2.06, 2.127, 2.195)])
     slab(p, N_, 'lip', rounded([(2.022, 1.066), (2.286, 1.044), (2.318, 1.066), (2.326, 1.194), (2.022, 1.154)], [.012, .014, .014, .012, .012], .014, 5), .6630, .006)
     for q in (.07, .165): bolt(p, (.666, *w.at((q, 0))), (1, 0, 0), .0055)
-    p.write('spoiler-race-low', 'spoiler', 'Low race wing with big end plates', [], 'Flat wing on short stands, bolted through the boot lid'); return p
+    p.write('spoiler-race-low', 'spoiler', 'Low race wing with big end plates', [], 'Flat wing on short stands, bolted through the boot lid', facts='spoiler-gtc'); return p
 def swan():
     p = Part(); b = Boot(); w = Wing(p, 'carbon', .760, .275, 2.110, 1.268, 9., .118, .070); X = .400; fy = np.linspace(1.965, 2.110, 5); zf = b.z(np.c_[np.full(5, X), fy]) + .003; ty = np.linspace(2.142, 2.268, 7); top = w.over(ty) - .002
     front = spl([(ty[-1], top[-1]), (2.232, top[-1] + .022), (2.160, 1.356), (2.085, 1.352), (2.028, 1.308), (1.998, 1.210), (1.965, zf[0])], 26)[1:-1]; back = spl([(2.110, zf[-1]), (2.080, 1.130), (2.070, 1.210), (2.072, 1.265), (2.092, 1.300), (2.142, top[0])], 18)[1:-1]; O = np.concatenate([np.c_[fy, zf], back, np.c_[ty, top], front])
@@ -103,13 +103,13 @@ def swan():
     for s in (1, -1): [bolt(p, (X + s * .0125, y, w.over(y) + .0045), n, .0050) for y in (2.165, 2.247)]
     e = rounded([(2.080, 1.195), (2.225, 1.195), (2.262, 1.232), (2.418, 1.248), (2.430, 1.372), (2.385, 1.384), (2.092, 1.330)], [.030, .018, .018, .016, .014, .020, .024], .014, 5); cuts = [rounded([(y, 1.300 + k * .008), (y + .040, 1.305 + k * .008), (y + .043, 1.313 + k * .008), (y + .003, 1.308 + k * .008)], .0035, .012, 3) for k, y in enumerate((2.125, 2.180, 2.235))]; slab(p, N_, 'carbon', e, .7625, .005, cuts)
     for q in (.09, .20): bolt(p, (.765, *w.at((q, .002))), (1, 0, 0), .0055)
-    p.write('spoiler-swan', 'spoiler', 'Swan neck carbon wing', [], 'Hangs from two curved stands, so the underside stays clean; track use'); return p
+    p.write('spoiler-swan', 'spoiler', 'Swan neck carbon wing', [], 'Hangs from two curved stands, so the underside stays clean; track use', facts='spoiler-gtc'); return p
 # ---------- rear window ----------
 def rschnitzer():
     p = Part(); t = Top(['roof__panel', 'rear-window', 'quarter'], ('paint', 'glass', 'trim')); n = 74
     A = [(0, 1.468), (.10, 1.467), (.20, 1.463), (.30, 1.456), (.38, 1.447), (.462, 1.434), (.492, 1.480), (.514, 1.540), (.535, 1.600), (.556, 1.660), (.580, 1.725)]; B = [(0, 1.321), (.11, 1.3165), (.22, 1.311), (.33, 1.302), (.43, 1.2905), (.530, 1.272), (.556, 1.340), (.576, 1.435), (.593, 1.530), (.608, 1.625), (.618, 1.725)]
     E, I, u, L = paths(A, B, n, 11, 5, 2.); k = np.sqrt(1 - (1 - np.clip((L - np.abs(u)) / .22, .0004, 1)) ** 2); I = E + (I - E) * (.35 + .65 * k)[:, None]; W = np.linalg.norm(I - E, axis=1); d = unit(I - E); at = lambda q: E + d * (W * q)[:, None]; m = ss(1.44, 1.53, E[:, 1]); zi, zg = np.maximum(t.z(I, 8), t.z(I - d * -.010, 8) - .003 * (1 - m)), t.z(E, 8); h = (.028 - .012 * m) * k; zt = zg + h; z2 = np.maximum(t.z(at(.55), 8) + .003 * k, (zi + zt) / 2 + .0055 * k)
-    Q = [(W, zi - .0015), (W * .985, zi + .0022 * k), (W * .5, z2), (0 * W, zt), (.0012 * k, zt - .0065 * k), (W * .45, t.z(at(.45), 8) - .002)]; S = strip(E, I, np.stack([np.stack(q, 1) for q in Q], 1), [.002, .16, .0022, .002], [1, 2, 4, 5, 4, 2, 1, 2, 3]); put(p, 'roof__spoiler', 'paint', S, at=[S.nu / 2, 6.]); p.write('roof-schnitzer', 'roof', 'AC Schnitzer style roof spoiler', [], 'Shades the rear window and runs down both sides of the glass; glued on'); return p
+    Q = [(W, zi - .0015), (W * .985, zi + .0022 * k), (W * .5, z2), (0 * W, zt), (.0012 * k, zt - .0065 * k), (W * .45, t.z(at(.45), 8) - .002)]; S = strip(E, I, np.stack([np.stack(q, 1) for q in Q], 1), [.002, .16, .0022, .002], [1, 2, 4, 5, 4, 2, 1, 2, 3]); put(p, 'roof__spoiler', 'paint', S, at=[S.nu / 2, 6.]); p.write('roof-schnitzer', 'roof', 'AC Schnitzer style roof spoiler', [], 'Shades the rear window and runs down both sides of the glass; glued on', facts='roof-spoiler'); return p
 def louvre():
     p = Part(); t = Top(['rear-window', 'roof__panel', 'trunk__lid'], ('glass', 'trim', 'paint')); nd = 'rear-window__louvre'; n = 6; xs = lambda y: np.interp(y, [1.30, 1.40, 1.50, 1.60, 1.70, 1.78], [.528, .553, .573, .591, .606, .610]); bow = lambda x, v: -(.045 + .070 * v) * (np.abs(x) / .55) ** 2.2; y0, y1 = 1.345, 1.850; pitch = (y1 - y0) / n; g = lambda x, y: t.z(np.c_[x, y], 6)
     for i in range(n):

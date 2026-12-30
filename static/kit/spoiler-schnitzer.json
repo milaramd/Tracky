@@ -4,5 +4,6 @@
  "name": "AC Schnitzer style three-part spoiler",
  "replaces": [],
  "note": "Glued on in three parts, so the boot still opens: the lid and both rear wings",
- "triangles": 3916
+ "triangles": 3916,
+ "facts": "spoiler-lip"
 }

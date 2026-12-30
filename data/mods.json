@@ -1,15 +1,19 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-30",
  "spain": {
-  "summary": "What counts: a change to the car after registration that alters one of its characteristics is a 'reforma' (Real Decreto 866/2010). You must then take the car to the ITV within 15 days, with the papers for that code.\n\nThe papers: 1) proyecto técnico and final certificate, signed by an engineer; 2) informe de conformidad, from a Spanish technical service for reforms or the car maker; 3) certificado de taller, from the workshop. Not every code needs all of them.\n\nNot a reform by the manual: strut bar, change of colour, silencer that meets Directive 96/20/EC, exhaust tips, equivalent tyres, approved LED rear lights in the original place.\n\nGerman papers: an ABE or a TÜV Teilegutachten does not replace the Spanish report. It is proof for the engineer, and it makes the job easier. The manual accepts reports from technical services of other EEA states only if they clearly cover the rules that the reform touches and rest on approvals by the authority. So send the PDF to the engineer before you buy.\n\nCost for one file: about 150 to 220 euro for one reform. Springs or coilovers plus wheels: 200 euro at IngeNaga, 219 euro at Gomis (199 plus 20 for each extra reform). Front and rear bumper, lip and diffuser: 279 euro at Gomis. The ITV fee is extra. Gomis includes VAT; IngeNaga does not say. Ask if the workshop certificate is included. Do all changes first, then one file.\n\nLimits of this text: the current manual is the 2nd correction of revision 7, in force since February 2026. Only the 1st correction (April 2023) could be read here, so codes and exemptions can have changed. The ITV inspection manual could not be opened. Ask an engineer or your ITV station before you spend money.",
+  "summary": "What counts: a change to the car after registration that alters one of its characteristics is a 'reforma' (Real Decreto 866/2010). You must then take the car to the ITV within 15 days, with the papers for that code.\n\nThe papers: 1) proyecto técnico and final certificate, signed by an engineer; 2) informe de conformidad, from a Spanish technical service for reforms or the car maker; 3) certificado de taller, from the workshop. Not every code needs all of them.\n\nNot a reform by the manual: strut bar, change of colour, silencer that meets Directive 96/20/EC, exhaust tips, equivalent tyres, approved LED rear lights in the original place.\n\nGerman papers: an ABE or a TÜV Teilegutachten does not replace the Spanish report. It is proof for the engineer, and it makes the job easier. The manual accepts reports from technical services of other EEA states only if they clearly cover the rules that the reform touches and rest on approvals by the authority. So send the PDF to the engineer before you buy.\n\nCost for one file: about 150 to 220 euro for one reform. Springs or coilovers plus wheels: 200 euro at IngeNaga, 219 euro at Gomis (199 plus 20 for each extra reform). Front and rear bumper, lip and diffuser: 279 euro at Gomis. The ITV fee is extra. Gomis includes VAT; IngeNaga does not say. Ask if the workshop certificate is included. Do all changes first, then one file.\n\nLimits of this text: it rests on the current manual (2nd correction of revision 7, in force since February 2026) and the ITV inspection manual v7.9, both read. The manual leaves room for judgement, so the ITV station and the engineer decide. A reform that is not in the car's papers is a serious defect at the ITV. Ask an engineer or your ITV station before you spend money.",
   "sources": [
    {
     "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
     "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
    },
    {
-    "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-    "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+    "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+    "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+   },
+   {
+    "title": "ITV inspection manual v7.9 (in force 1 January 2026): chapters 8.2 wheels and 8.3 tyres",
+    "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
    },
    {
     "title": "Real Decreto 866/2010, consolidated text",
@@ -33,17 +37,25 @@
   "wheels-16": {
    "title": "Wheels 16 inch",
    "germany": "With an ABE that names 346L and your tyre size, the wheel normally needs no entry in the papers. Read the conditions (Auflagen). With a Teilegutachten the car must go to TÜV after fitting.",
-   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, and diameter no more than 3% bigger. A non-original wheel with the same offset is not clear in the text: ask the ITV. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers.",
+   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider; all new wheels listed here stay below that. The wheel must not be able to touch other parts of the car. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, diameter no more than 3% bigger, and a rim that suits the tyre. The manual says nothing about E-marked wheels (ECE R124), ABE or TÜV papers. An E-marked replacement wheel must have the same diameter, width and offset as a BMW wheel for this car. So the track does not change, and by the text code 4.4 does not apply. Ask the ITV to confirm it. We found no E-marked wheel in 5x120 for the E46. A wheel with another offset always needs code 4.4. The ABE or Teilegutachten is then the proof for the engineer. Going back to the original track later is not a reform, only a note in the papers. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers.",
    "reforma": "depends",
    "code": "4.4 (tyres: 4.5)",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
      "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force 1 January 2026): chapters 8.2 wheels and 8.3 tyres",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "ECE Regulation 124: replacement wheels for passenger cars (E-mark)",
+     "url": "https://www.boe.es/doue/2006/375/L00611-00646.pdf"
     },
     {
      "title": "IngeNaga: homologation prices 2026",
@@ -60,6 +72,10 @@
     {
      "title": "bmw-syndikat parts list: 16 inch wheels",
      "url": "https://www.bmw-syndikat.de/bmw-teile_felgen-16zoll_297_36.html"
+    },
+    {
+     "title": "BBS application list 2020, E46 on PDF page 56",
+     "url": "https://cdn.bbs.com/static/assets/images/service/pdfDe/Anwendungsliste_2020.pdf"
     }
    ],
    "products": [
@@ -124,93 +140,108 @@
      "qty": 4
     },
     {
-     "name": "Rial X10 7x16 ET31",
-     "maker": "Rial",
-     "ref": "X10-70631W34-5",
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 105.99,
-     "url": "https://www.reifenleader.de/alufelgenmarken/rial/x10-4282/7x16-et31-5x120-72-6-648534?car=7893",
+     "name": "BBS SR 7x16 ET36",
+     "maker": "BBS",
+     "ref": "SR 009",
+     "fits": "5x120, with BBS centring ring 09.31.368. The ABE names 346L with 110 kW and tyre 205/55R16.",
+     "price_eur": null,
+     "url": "https://cdn.bbs.com/gutachten/sr/sr009_bmw_0931368.pdf",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/R04/55055313-3N-1-3-001.pdf"
+      "type": "ABE",
+      "number": "KBA 49564",
+      "url": "https://cdn.bbs.com/gutachten/sr/sr009_bmw_0931368.pdf"
      },
-     "note": "Price for one wheel. Track gets about 32 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order. The shop links a certificate PDF; it could not be opened here.",
+     "note": "BBS puts it in category I for the E46: no change to the car needed. Track gets about 22 mm wider than with an original ET47 wheel. No price seen.",
      "qty": 4
     },
     {
-     "name": "Borbet XR 7x16 ET31",
-     "maker": "Borbet",
+     "name": "Ronal RR10 Turbo 7.5x16 ET35, bronze with polished lip",
+     "maker": "Ronal",
      "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 105.79,
-     "url": "https://www.reifenleader.de/alufelgenmarken/borbet/xr-647/7x16-et31-5x120-72-5-1436020?car=7893",
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 205/55R16.",
+     "price_eur": 543.79,
+     "url": "https://www.reifenleader.de/alufelgenmarken/ronal/rr10-6522/7-5x16-et35-5x120-72-5-1361522?car=7893",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
+      "type": "ABE",
+      "number": "KBA 55766",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/R05/RA-001416-104-A0-16-1-001.pdf"
      },
-     "note": "Price for one wheel. Track gets about 32 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order. Bore given as 72.5 mm.",
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Turbofan look of the 1980s. No body work and no TÜV visit asked in Germany. Wider tyres need work on the arches.",
      "qty": 4
     },
     {
-     "name": "Borbet Y 7x16 ET31",
-     "maker": "Borbet",
+     "name": "MAK Zenith 7x16 ET44",
+     "maker": "MAK",
      "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 108.99,
-     "url": "https://www.reifenleader.de/alufelgenmarken/borbet/y-3820/7x16-et31-5x120-72-5-1436021?car=7893",
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 205/55R16.",
+     "price_eur": 146.08,
+     "url": "https://www.reifenleader.de/alufelgenmarken/mak/zenith-1278/7x16-et44-5x120-72-6-1313634?car=7893",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
+      "type": "ABE",
+      "number": "KBA 49411",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/M01/366-0151-13-WIRD-N3-2-8-001.pdf"
      },
-     "note": "Price for one wheel. Track gets about 32 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order. Bore given as 72.5 mm.",
-     "qty": 4
-    },
-    {
-     "name": "MAM RS4 7x16 ET35",
-     "maker": "MAM",
-     "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 95.69,
-     "url": "https://www.reifenleader.de/alufelgenmarken/mam/rs4-5173/7x16-et35-5x120-72-6-1403185?car=7893",
-     "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
-     },
-     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order.",
-     "qty": 4
-    },
-    {
-     "name": "Keskin KT15 7x16 ET35",
-     "maker": "Keskin",
-     "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 94.49,
-     "url": "https://www.reifenleader.de/alufelgenmarken/keskin/kt15-4420/7x16-et35-5x120-72-6-1362777?car=7893",
-     "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
-     },
-     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order. Cheapest new wheel found.",
+     "note": "Price for one wheel. Track gets about 6 mm wider than with an original ET47 wheel. Closest new 16 inch wheel to the original offset. No body work asked.",
      "qty": 4
     },
     {
      "name": "ATS Evolution 7x16 ET40",
      "maker": "ATS",
      "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 205/55R16 and 225/50R16.",
      "price_eur": 101.89,
      "url": "https://www.reifenleader.de/alufelgenmarken/ats/evolution-1511/7x16-et40-5x120-72-6-1370136?car=7893",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
+      "type": "ABE",
+      "number": "KBA 51148",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/A14/55099516-1N-3-3-001.pdf"
      },
-     "note": "Price for one wheel. Track gets about 14 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order. Closest new wheel to the original offset.",
+     "note": "Price for one wheel. Track gets about 14 mm wider than with an original ET47 wheel. Double spoke, like BMW M wheels. No body work and no TÜV visit asked in Germany.",
+     "qty": 4
+    },
+    {
+     "name": "Rial X10 7x16 ET40",
+     "maker": "Rial",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 205/55R16 and 225/50R16.",
+     "price_eur": 132.69,
+     "url": "https://www.reifenleader.de/alufelgenmarken/rial/x10-60/7x16-et40-5x120-72-6-1364722?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 49509",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/R04/55055313-3N-2-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 14 mm wider than with an original ET47 wheel. No body work and no TÜV visit asked in Germany. The same wheel with ET31 is cheaper (105.99 euro) but needs work on the arches even with 205/55R16.",
+     "qty": 4
+    },
+    {
+     "name": "MAM RS4 7x16 ET35",
+     "maker": "MAM",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 205/55R16.",
+     "price_eur": 95.69,
+     "url": "https://www.reifenleader.de/alufelgenmarken/mam/rs4-5173/7x16-et35-5x120-72-6-1403185?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55434",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/M02/55047824-1N-23-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Fine cross spokes, like the BBS CH. No body work and no TÜV visit asked in Germany. 225/50R16 needs a TÜV visit and work on the arches.",
+     "qty": 4
+    },
+    {
+     "name": "Keskin KT15 7x16 ET35",
+     "maker": "Keskin",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 205/55R16.",
+     "price_eur": 94.49,
+     "url": "https://www.reifenleader.de/alufelgenmarken/keskin/kt15-4420/7x16-et35-5x120-72-6-1362777?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55433",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/K01/55057224-1N-21-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Cheapest new wheel found. No body work and no TÜV visit asked in Germany. 225/50R16 needs a TÜV visit and work on the arches.",
      "qty": 4
     }
    ]
@@ -218,17 +249,25 @@
   "wheels-17": {
    "title": "Wheels 17 inch",
    "germany": "With an ABE that names 346L and your tyre size, the wheel normally needs no entry in the papers. Read the conditions (Auflagen). With a Teilegutachten the car must go to TÜV after fitting.",
-   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, and diameter no more than 3% bigger. A non-original wheel with the same offset is not clear in the text: ask the ITV. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers.",
+   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider; all new wheels listed here stay below that. The wheel must not be able to touch other parts of the car. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, diameter no more than 3% bigger, and a rim that suits the tyre. The manual says nothing about E-marked wheels (ECE R124), ABE or TÜV papers. An E-marked replacement wheel must have the same diameter, width and offset as a BMW wheel for this car. So the track does not change, and by the text code 4.4 does not apply. Ask the ITV to confirm it. We found no E-marked wheel in 5x120 for the E46. A wheel with another offset always needs code 4.4. The ABE or Teilegutachten is then the proof for the engineer. Going back to the original track later is not a reform, only a note in the papers. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers.",
    "reforma": "depends",
    "code": "4.4 (tyres: 4.5)",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
      "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force 1 January 2026): chapters 8.2 wheels and 8.3 tyres",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "ECE Regulation 124: replacement wheels for passenger cars (E-mark)",
+     "url": "https://www.boe.es/doue/2006/375/L00611-00646.pdf"
     },
     {
      "title": "IngeNaga: homologation prices 2026",
@@ -241,6 +280,14 @@
     {
      "title": "ReifenLeader: wheels for the E46 sedan (346L)",
      "url": "https://fahrzeugauswahl.reifenleader.de/alufelgen/bmw/3er-reihe/3er-limousine-927/7893"
+    },
+    {
+     "title": "BBS application list 2020, E46 on PDF page 56",
+     "url": "https://cdn.bbs.com/static/assets/images/service/pdfDe/Anwendungsliste_2020.pdf"
+    },
+    {
+     "title": "bmw-syndikat parts list: 17 inch wheels",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_felgen-17zoll_298_36.html"
     }
    ],
    "products": [
@@ -249,15 +296,15 @@
      "maker": "BMW",
      "ref": "36111094506",
      "fits": "Listed in the parts catalogue of this car (AM11).",
-     "price_eur": null,
-     "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=36_0343",
+     "price_eur": 459,
+     "url": "https://www.ebay.de/itm/327501474416",
      "approval": {
       "type": "OEM",
       "number": "TÜV 0017318",
       "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=36_0343"
      },
-     "note": "Discontinued at BMW, so used only. No price looked up. Original tyre 225/45R17 91W.",
-     "qty": 4
+     "note": "Discontinued at BMW, so used only. A used set of 4 (style 44, 8Jx17 ET47) was listed at 459 euro. Original tyre 225/45R17 91W. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
     },
     {
      "name": "BMW style 137 spider spoke, 8Jx17 ET47",
@@ -271,37 +318,157 @@
       "number": null,
       "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=36_0687"
      },
-     "note": "No price looked up. Ask a BMW dealer if it can still be ordered.",
+     "note": "No price for a set found. One used wheel was listed at 39.95 euro (eBay 267866140462, from the bmw-syndikat list). Ask a BMW dealer if it can still be ordered.",
      "qty": 4
     },
     {
-     "name": "Carmani 16 Anton 7.5x17 ET37",
-     "maker": "Carmani",
-     "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 100.89,
-     "url": "https://www.reifenleader.de/alufelgenmarken/carmani/16-anton-4827/7-5x17-et37-5x120-72-6-1373274?car=7893",
+     "name": "BMW style 42 made by BBS (RS 723), 7.5Jx17 ET41",
+     "maker": "BMW / BBS",
+     "ref": "RS 723",
+     "fits": "5x120, bore 72.6. The seller names E36, E46 and Z3. Not checked in the parts catalogue of this car.",
+     "price_eur": 1950,
+     "url": "https://www.ebay.de/itm/137725103914",
      "approval": {
-      "type": "unknown",
+      "type": "OEM",
       "number": null,
       "url": null
      },
-     "note": "Price for one wheel. Track gets about 20 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order.",
+     "note": "The BBS RS look with a BMW number. Used set of 4. Track gets about 12 mm wider than with an original ET47 wheel. Ask BMW for a letter that it is approved for your car. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "OZ Ultraleggera 8x17 ET40, matt black",
+     "maker": "OZ",
+     "ref": "type 01710",
+     "fits": "5x120, bore 79 with ring. The Teilegutachten names 346L with 110 kW and tyre 225/45R17.",
+     "price_eur": 347.03,
+     "url": "https://www.ebay.de/itm/137185469976",
+     "approval": {
+      "type": "TÜV",
+      "number": "type 01710",
+      "url": "https://files.pneu.jfnet.de/pdf/00212951/00212951.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 14 mm wider than with an original ET47 wheel. No body work asked for 225/45R17. 235/40R17 and wider need work on the arches. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 4
+    },
+    {
+     "name": "BMW Alpina style 8x17 ET46, new",
+     "maker": "Not named",
+     "ref": null,
+     "fits": "5x120. The seller names E36, E46 and Z3.",
+     "price_eur": 1260,
+     "url": "https://www.ebay.de/itm/376115646012",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": null
+     },
+     "note": "Set of 4. Track gets about 2 mm wider than with an original ET47 wheel. The title says TÜV Teilegutachten but gives no number. Ask for the PDF and check that it names 346L. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "BBS SR 7.5x17 ET35, grey",
+     "maker": "BBS",
+     "ref": "SR 003",
+     "fits": "5x120, with BBS centring ring 09.31.368. BBS lists it for the E46 type 346L.",
+     "price_eur": 272.99,
+     "url": "https://www.ebay.de/itm/394437270588",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://cdn.bbs.com/static/assets/images/service/pdfDe/Anwendungsliste_2020.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. With tyre 215/45R17 BBS asks for no change to the car (category I, ABE). With 225/45R17 it is category III: TÜV visit and work on the arches. ABE number not read. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
      "qty": 4
     },
     {
      "name": "ATS Evolution 7.5x17 ET43",
      "maker": "ATS",
      "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 225/45R17 and 235/40R17.",
      "price_eur": 111.79,
      "url": "https://www.reifenleader.de/alufelgenmarken/ats/evolution-1511/7-5x17-et43-5x120-72-6-1370135?car=7893",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
+      "type": "ABE",
+      "number": "KBA 51147",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/A14/55088716-1N-6-3-001.pdf"
      },
-     "note": "Price for one wheel. Track gets about 8 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order. Closest new 17 inch wheel to the original offset.",
+     "note": "Price for one wheel. Track gets about 8 mm wider than with an original ET47 wheel. Best value with papers. Double spoke, like BMW M wheels. No body work and no TÜV visit asked in Germany.",
+     "qty": 4
+    },
+    {
+     "name": "MAK Mark 8x17 ET43",
+     "maker": "MAK",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 225/45R17 91.",
+     "price_eur": 184.09,
+     "url": "https://www.reifenleader.de/alufelgenmarken/mak/mark-1278/8x17-et43-5x120-72-6-1076375?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 52960",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/M01/19-00353-CX-GBM-01-3-0-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 8 mm wider than with an original ET47 wheel. Same width as the original 17 inch wheel. No body work asked for 225/45R17.",
+     "qty": 4
+    },
+    {
+     "name": "Rial X10 7.5x17 ET43",
+     "maker": "Rial",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 225/45R17 and 235/40R17.",
+     "price_eur": 148.58,
+     "url": "https://www.reifenleader.de/alufelgenmarken/rial/x10-4282/7-5x17-et43-5x120-72-6-1430374?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 49510",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/R04/55055113-2N-3-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 8 mm wider than with an original ET47 wheel. No body work and no TÜV visit asked in Germany.",
+     "qty": 4
+    },
+    {
+     "name": "Axxion X2 7x17 ET37",
+     "maker": "Axxion",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 205/50R17, 215/45R17 and 225/45R17.",
+     "price_eur": 120.29,
+     "url": "https://www.reifenleader.de/alufelgenmarken/axxion/x2-6572/7x17-et37-5x120-72-6-1438013?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55568",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/A23/55046124-1N-4-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 20 mm wider than with an original ET47 wheel. Eight thin spokes, rally look. No body work with 205/50R17 or 215/45R17. 225/45R17 needs a TÜV visit and work on the arches.",
+     "qty": 4
+    },
+    {
+     "name": "Brock B24 7.5x17 ET35",
+     "maker": "Brock",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 205/50R17, 215/45R17 and 225/45R17.",
+     "price_eur": 170.88,
+     "url": "https://www.reifenleader.de/alufelgenmarken/brock/b24-4674/7-5x17-et35-5x120-72-6-1390648?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 47900",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/B06/55105009-4N-21-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Many thin spokes, close to the Alpina and Hartge look. No body work with 205/50R17 or 215/45R17. 225/45R17 needs a TÜV visit and work on the arches.",
+     "qty": 4
+    },
+    {
+     "name": "Carmani 20 Ludwig 7.5x17 ET35",
+     "maker": "Carmani",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 205/50R17, 215/45R17 and 225/45R17.",
+     "price_eur": 117.99,
+     "url": "https://www.reifenleader.de/alufelgenmarken/carmani/20-ludwig-697/7-5x17-et35-5x120-72-6-1337854?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 53691",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/C09/55027621-1N-21-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Mesh wheel, BBS look. No body work with 205/50R17 or 215/45R17. 225/45R17 needs a TÜV visit and work on the arches.",
      "qty": 4
     }
    ]
@@ -309,17 +476,25 @@
   "wheels-18": {
    "title": "Wheels 18 inch",
    "germany": "With an ABE that names 346L and your tyre size, the wheel normally needs no entry in the papers. Read the conditions (Auflagen). With a Teilegutachten the car must go to TÜV after fitting.",
-   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, and diameter no more than 3% bigger. A non-original wheel with the same offset is not clear in the text: ask the ITV. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers. A wider rear wheel or tyre than the car had needs a check by the engineer.",
+   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider; all new wheels listed here stay below that. The wheel must not be able to touch other parts of the car. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, diameter no more than 3% bigger, and a rim that suits the tyre. The manual says nothing about E-marked wheels (ECE R124), ABE or TÜV papers. An E-marked replacement wheel must have the same diameter, width and offset as a BMW wheel for this car. So the track does not change, and by the text code 4.4 does not apply. Ask the ITV to confirm it. We found no E-marked wheel in 5x120 for the E46. A wheel with another offset always needs code 4.4. The ABE or Teilegutachten is then the proof for the engineer. Going back to the original track later is not a reform, only a note in the papers. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers. A wider rear wheel or tyre than the car had needs a check by the engineer.",
    "reforma": "depends",
    "code": "4.4 (tyres: 4.5)",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
      "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force 1 January 2026): chapters 8.2 wheels and 8.3 tyres",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "ECE Regulation 124: replacement wheels for passenger cars (E-mark)",
+     "url": "https://www.boe.es/doue/2006/375/L00611-00646.pdf"
     },
     {
      "title": "IngeNaga: homologation prices 2026",
@@ -332,6 +507,14 @@
     {
      "title": "ReifenLeader: wheels for the E46 sedan (346L)",
      "url": "https://fahrzeugauswahl.reifenleader.de/alufelgen/bmw/3er-reihe/3er-limousine-927/7893"
+    },
+    {
+     "title": "BBS application list 2020, E46 on PDF page 56",
+     "url": "https://cdn.bbs.com/static/assets/images/service/pdfDe/Anwendungsliste_2020.pdf"
+    },
+    {
+     "title": "bmw-syndikat parts list: 18 inch wheels",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_felgen-18zoll_299_36.html"
     }
    ],
    "products": [
@@ -340,59 +523,179 @@
      "maker": "BMW",
      "ref": "36112229145",
      "fits": "Listed in the parts catalogue of this car (AM11).",
-     "price_eur": null,
-     "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=36_0429",
+     "price_eur": 1250,
+     "url": "https://www.ebay.de/itm/257537735052",
      "approval": {
       "type": "OEM",
       "number": null,
       "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=36_0429"
      },
-     "note": "Staggered set: the rear is 8.5Jx18 ET50, number 36112229155, tyre 255/35R18. Both numbers come from a US list. Check them by VIN. No price looked up.",
-     "qty": 4
+     "note": "Staggered set: the rear is 8.5Jx18 ET50, number 36112229155, tyre 255/35R18. Both numbers come from a US list. Check them by VIN. A used set was listed at 1250 euro. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
     },
     {
-     "name": "Carmani 20 Ludwig 8x18 ET35",
-     "maker": "Carmani",
-     "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 122.89,
-     "url": "https://www.reifenleader.de/alufelgenmarken/carmani/20-ludwig-696/8x18-et35-5x120-72-6-1437876?car=7893",
+     "name": "BMW style 135 M, front 8Jx18 ET47, rear 8.5Jx18 ET50",
+     "maker": "BMW",
+     "ref": "style 135 M",
+     "fits": "5x120. The seller names the E46 and Z4. Not checked in the parts catalogue of this car.",
+     "price_eur": 1199,
+     "url": "https://www.ebay.de/itm/327384328304",
      "approval": {
-      "type": "unknown",
+      "type": "OEM",
       "number": null,
       "url": null
      },
-     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order.",
+     "note": "Used set of 4 with the original BMW offsets, so the track stays as with style 72. Ask BMW for a letter that it is approved for your car. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "BBS LM, front 8.5x18 ET30, rear 9.5x18 ET34",
+     "maker": "BBS",
+     "ref": "LM 124 / LM 125",
+     "fits": "5x120. Two Teilegutachten name 346L and the model code AM11 (320i, 110 kW). Front 225/40R18, rear 225/40, 245/35, 255/35 or 265/35R18.",
+     "price_eur": null,
+     "url": "https://cdn.bbs.com/gutachten/lm/lm124_bmw_3er_346l.pdf",
+     "approval": {
+      "type": "TÜV",
+      "number": "18 10 08 0716 (front), 18 10 08 0717 (rear)",
+      "url": "https://cdn.bbs.com/gutachten/lm/lm124_bmw_3er_346l.pdf"
+     },
+     "note": "The best papers of all the famous wheels. Front track gets about 34 mm wider. The front arches need more cover, and with 255 or wider the rear arch lip must be folded flat. Rear paper: https://cdn.bbs.com/gutachten/lm/lm125_bmw_3er_346l.pdf. No price for a new set seen.",
      "qty": 4
     },
     {
-     "name": "MAM W4 7.5x18 ET35",
-     "maker": "MAM",
-     "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 124.28,
-     "url": "https://www.reifenleader.de/alufelgenmarken/mam/w4-19/7-5x18-et35-5x120-72-6-1161835?car=7893",
+     "name": "BBS CH-R 8x18 ET40",
+     "maker": "BBS",
+     "ref": "CH 132",
+     "fits": "5x120, with BBS centring ring 09.31.149. The Teilegutachten names 346L up to 142 kW with tyre 225/40R18 88Y on all four wheels, if no axle may carry more than 1120 kg.",
+     "price_eur": null,
+     "url": "https://cdn.bbs.com/gutachten/ch/ch132_bmw_0931149.pdf",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
+      "type": "TÜV",
+      "number": "366-0069-13-MURD-TG/N3",
+      "url": "https://cdn.bbs.com/gutachten/ch/ch132_bmw_0931149.pdf"
      },
-     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order.",
+     "note": "Track gets about 14 mm wider than with an original ET47 wheel. No body work asked for 225/40R18. BBS category II: none or a little work. Rear option 9x18 ET44 (CH 133) with 255/35R18. No price read on a shop page.",
      "qty": 4
     },
     {
-     "name": "Carmani 18 Knut 8x18 ET35",
-     "maker": "Carmani",
-     "ref": null,
-     "fits": "5x120. The shop lists it for the E46 sedan type 346L (its page for the 316i). Choose your 320i in the shop before you buy.",
-     "price_eur": 125.39,
-     "url": "https://www.reifenleader.de/alufelgenmarken/carmani/18-knut-696/8x18-et35-5x120-72-6-1364234?car=7893",
+     "name": "BBS SR 8x18 ET44, diamond cut",
+     "maker": "BBS",
+     "ref": "SR 035",
+     "fits": "5x120, with BBS centring ring 09.31.368. The ABE names 346L with 110 kW and tyre 225/40R18.",
+     "price_eur": 1048,
+     "url": "https://www.ebay.de/itm/253923055118",
      "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
+      "type": "ABE",
+      "number": "KBA 49585",
+      "url": "https://cdn.bbs.com/gutachten/sr/sr035_bmw_0931368.pdf"
      },
-     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. No KBA number on the page: ask the shop for the ABE or Gutachten that names 346L before you order.",
+     "note": "Easiest BBS for the papers. Track gets about 6 mm wider than with an original ET47 wheel. BBS category I: no change to the car needed. The seller asks 1048 euro; it looks like the price for 4, but check. The title names the 1 Series. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "OZ Ultraleggera 8x18 ET34, matt graphite",
+     "maker": "OZ",
+     "ref": "type 01712",
+     "fits": "5x120, bore 79 with ring. The Teilegutachten names 346L with 110 kW and tyre 225/40R18.",
+     "price_eur": 456.99,
+     "url": "https://www.ebay.de/itm/394437859747",
+     "approval": {
+      "type": "TÜV",
+      "number": "type 01712",
+      "url": "https://files.pneu.jfnet.de/pdf/00205899/00205899.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 26 mm wider than with an original ET47 wheel. Needs work on the front and rear arches. The OZ Leggera HLT 8x18 ET45 (KBA 49542, 421 euro, eBay 137185206427) also names 346L and needs no body work: https://files.pneu.jfnet.de/pdf/00268742/00268742.pdf. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 4
+    },
+    {
+     "name": "OZ Superturismo GT 8x18 ET40",
+     "maker": "OZ",
+     "ref": "type 01669",
+     "fits": "5x120. The Teilegutachten names 346L with 110 kW and tyre 225/40R18.",
+     "price_eur": null,
+     "url": "https://files.pneu.jfnet.de/pdf/00289438/00289438.pdf",
+     "approval": {
+      "type": "TÜV",
+      "number": "type 01669",
+      "url": "https://files.pneu.jfnet.de/pdf/00289438/00289438.pdf"
+     },
+     "note": "Track gets about 14 mm wider than with an original ET47 wheel. The arches need a little more cover and the rear bumper edge must be reworked. No price for a new wheel seen.",
+     "qty": 4
+    },
+    {
+     "name": "Momo Heritage 8x18 ET37",
+     "maker": "Momo",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 225/40R18.",
+     "price_eur": 197.59,
+     "url": "https://www.reifenleader.de/alufelgenmarken/momo/heritage-4562/8x18-et37-5x120-72-6-1129290?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55126",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/M09/55806623-1N-3-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 20 mm wider than with an original ET47 wheel. Six spokes, close to the Volk TE37, which has no German papers that we found. Needs a TÜV visit, more arch cover and work on the rear bumper edge.",
+     "qty": 4
+    },
+    {
+     "name": "Keskin KT22 Retro 8x18 ET35",
+     "maker": "Keskin",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 225/40R18.",
+     "price_eur": 160.89,
+     "url": "https://www.reifenleader.de/alufelgenmarken/keskin/kt22-retro-5271/8x18-et35-5x120-72-6-1162178?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 53654",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/K01/55020321-1N-14-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Mesh with a stepped polished lip, close to the BBS RS and LM. Needs a TÜV visit, more arch cover and work on the rear bumper edge.",
+     "qty": 4
+    },
+    {
+     "name": "Ronal R73 8x18 ET35",
+     "maker": "Ronal",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW. Tyres 205/40R18 and 215/40R18 without work, 225/40R18 with work.",
+     "price_eur": 211.69,
+     "url": "https://www.reifenleader.de/alufelgenmarken/ronal/r73-6523/8x18-et35-5x120-82-1458203?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55094",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/R05/RA-001429-104-A0-6-1-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Many spokes, rally look like the Speedline Turini or OZ Superturismo. Bore 82, so order the 72.6 ring. With 225/40R18: TÜV visit, more front arch cover and the rear arch edges folded flat.",
+     "qty": 4
+    },
+    {
+     "name": "Avus AC-MB4 8x18 ET43",
+     "maker": "Avus",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW, but 225/40R18 for the front axle only. The rear then takes 255/35R18.",
+     "price_eur": 160.59,
+     "url": "https://www.reifenleader.de/alufelgenmarken/avus/ac-mb4-3025/8x18-et43-5x120-72-6-904649?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 51462",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/A21/366-0090-17-MURD-N1-5-0-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 8 mm wider than with an original ET47 wheel. Look of the BMW 359 M wheel. The wide rear tyre needs the rear arch edges worked. 225/40R18 on all four wheels is only allowed up to 105 kW.",
+     "qty": 4
+    },
+    {
+     "name": "Tomason TN1 8x18 ET45",
+     "maker": "Tomason",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 225/40R18 on all four wheels.",
+     "price_eur": 131.19,
+     "url": "https://www.reifenleader.de/alufelgenmarken/tomason/tn1-4049/8x18-et45-5x120-72-6-1436763?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 52753",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/T10/55023220-1N-15-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 4 mm wider than with an original ET47 wheel. Ten thin spokes. Best value in 18 inch: nearly the original offset. No body work and no TÜV visit asked in Germany.",
      "qty": 4
     }
    ]
@@ -400,17 +703,25 @@
   "wheels-19": {
    "title": "Wheels 19 inch",
    "germany": "With an ABE that names 346L and your tyre size, the wheel normally needs no entry in the papers. Read the conditions (Auflagen). With a Teilegutachten the car must go to TÜV after fitting. 19 inch on this car usually means work on the arches: read the conditions.",
-   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, and diameter no more than 3% bigger. A non-original wheel with the same offset is not clear in the text: ask the ITV. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers. The manual forbids the change if the wheel can touch other parts of the car. Check the tyre load index with care: low 19 inch tyres can be below the original value.",
+   "spain": "Wheels that change the track width are a reform (code 4.4): report of conformity plus workshop certificate. A technical project is needed only if the track gets more than 60 mm wider; all new wheels listed here stay below that. The wheel must not be able to touch other parts of the car. Tyres that are not equivalent are code 4.5. Equivalent means: load and speed index the same or higher, diameter no more than 3% bigger, and a rim that suits the tyre. The manual says nothing about E-marked wheels (ECE R124), ABE or TÜV papers. An E-marked replacement wheel must have the same diameter, width and offset as a BMW wheel for this car. So the track does not change, and by the text code 4.4 does not apply. Ask the ITV to confirm it. We found no E-marked wheel in 5x120 for the E46. A wheel with another offset always needs code 4.4. The ABE or Teilegutachten is then the proof for the engineer. Going back to the original track later is not a reform, only a note in the papers. An original BMW wheel with the size and offset already approved for your car should need nothing, but ask the ITV to confirm it for your papers. Check the tyre load index with care: low 19 inch tyres can be below the original value.",
    "reforma": "depends",
    "code": "4.4 (tyres: 4.5)",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
      "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force 1 January 2026): chapters 8.2 wheels and 8.3 tyres",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "ECE Regulation 124: replacement wheels for passenger cars (E-mark)",
+     "url": "https://www.boe.es/doue/2006/375/L00611-00646.pdf"
     },
     {
      "title": "IngeNaga: homologation prices 2026",
@@ -423,52 +734,165 @@
     {
      "title": "bmw-syndikat parts list: 19 inch wheels",
      "url": "https://www.bmw-syndikat.de/bmw-teile_felgen-19zoll_300_36.html"
+    },
+    {
+     "title": "BBS application list 2020, E46 on PDF page 56",
+     "url": "https://cdn.bbs.com/static/assets/images/service/pdfDe/Anwendungsliste_2020.pdf"
+    },
+    {
+     "title": "ReifenLeader: wheels for the E46 sedan (346L)",
+     "url": "https://fahrzeugauswahl.reifenleader.de/alufelgen/bmw/3er-reihe/3er-limousine-927/7893"
     }
    ],
    "products": [
     {
-     "name": "Ultra Wheels UA3 19 inch, silver",
-     "maker": "Ultra Wheels",
-     "ref": null,
-     "fits": "The title says for the BMW E46. Width and offset are not in the title.",
-     "price_eur": 949,
-     "url": "https://www.ebay.de/itm/201779442824",
-     "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
-     },
-     "note": "The title says 'Gutachten' but gives no type or number. Ask for the document and check that it names 346L. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
-     "qty": 1
-    },
-    {
-     "name": "Ultra Wheels UA3 8.5 and 9.5x19, new",
-     "maker": "Ultra Wheels",
-     "ref": null,
-     "fits": "In the E46 list. Offset not given.",
-     "price_eur": 819,
-     "url": "https://www.ebay.de/itm/267879283249",
-     "approval": {
-      "type": "unknown",
-      "number": null,
-      "url": null
-     },
-     "note": "No approval in the title. Not clear if the price is for the full set. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
-     "qty": 1
-    },
-    {
-     "name": "Alloy wheel 9.5x19 ET35 (maker not named)",
-     "maker": null,
-     "ref": null,
-     "fits": "5x120, in the E46 list. 9.5 inch is very wide for a normal E46 body.",
-     "price_eur": 516.99,
-     "url": "https://www.ebay.de/itm/237221402267",
+     "name": "BBS CI-R 8x19 ET45",
+     "maker": "BBS",
+     "ref": "CI 2002",
+     "fits": "5x120, with BBS centring ring 09.31.368. The ABE names 346L with 110 kW and tyre 225/35R19.",
+     "price_eur": 479,
+     "url": "https://www.ebay.de/itm/394595804556",
      "approval": {
       "type": "ABE",
-      "number": "KBA 51464",
-      "url": null
+      "number": "KBA 50606",
+      "url": "https://cdn.bbs.com/gutachten/ci/ci2002_bmw_0931368.pdf"
      },
-     "note": "The KBA number stands in the title only. Not checked that this ABE covers the 346L sedan. Price for one wheel. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "note": "Easiest 19 inch wheel for the papers. Price for one wheel. Track gets about 4 mm wider than with an original ET47 wheel. BBS category I: no change to the car needed. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 4
+    },
+    {
+     "name": "BBS LM 8.5x19 ET32",
+     "maker": "BBS",
+     "ref": "LM 278",
+     "fits": "5x120, with BBS centring ring 09.31.149. The Teilegutachten names 346L with 110 kW. Tyre 235/35R19, or 225/35R19 front with 255/30R19 rear.",
+     "price_eur": null,
+     "url": "https://cdn.bbs.com/gutachten/lm/lm278_bmw_0931149.pdf",
+     "approval": {
+      "type": "TÜV",
+      "number": "366-0247-15-MURD-TG",
+      "url": "https://cdn.bbs.com/gutachten/lm/lm278_bmw_0931149.pdf"
+     },
+     "note": "Track gets about 30 mm wider than with an original ET47 wheel. BBS category III: arch edges folded and more arch cover. No price seen.",
+     "qty": 4
+    },
+    {
+     "name": "BBS CH-R 8.5x19 ET32",
+     "maker": "BBS",
+     "ref": "CH 104",
+     "fits": "5x120, with BBS centring ring 09.31.149. The Teilegutachten names 346L. Tyre 235/35R19, or 225/35R19 front with 255/30R19 rear.",
+     "price_eur": null,
+     "url": "https://files.pneu.jfnet.de/pdf/52237505/52237505.pdf",
+     "approval": {
+      "type": "TÜV",
+      "number": "366-0096-13-MURD-TG/N4",
+      "url": "https://files.pneu.jfnet.de/pdf/52237505/52237505.pdf"
+     },
+     "note": "Track gets about 30 mm wider than with an original ET47 wheel. BBS category III: arch edges folded and more arch cover. No price seen.",
+     "qty": 4
+    },
+    {
+     "name": "OZ Superturismo LM 8.5x19 ET34",
+     "maker": "OZ",
+     "ref": "type 01852",
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 235/35R19. The part read is for the front axle.",
+     "price_eur": null,
+     "url": "https://files.pneu.jfnet.de/pdf/00284985VA/00284985VA.pdf",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 50119",
+      "url": "https://files.pneu.jfnet.de/pdf/00284985VA/00284985VA.pdf"
+     },
+     "note": "Track gets about 26 mm wider than with an original ET47 wheel. Needs a TÜV visit, more front arch cover, reworked arch edges and a speedometer check. No price seen.",
+     "qty": 4
+    },
+    {
+     "name": "JR Wheels SL01 8x19 ET40",
+     "maker": "JR Wheels (Japan Racing)",
+     "ref": null,
+     "fits": "5x120. The Teilegutachten names 346L up to 142 kW with tyre 235/35R19 91.",
+     "price_eur": 357.99,
+     "url": "https://www.reifenleader.de/alufelgenmarken/jr-wheels/sl01-6587/8x19-et40-5x120-72-6-1464927?car=7893",
+     "approval": {
+      "type": "TÜV",
+      "number": "366-0104-22-WIRD-TG/N4",
+      "url": "https://jr-wheels.com/certyfikaty/2025/01/16/801/08/66302511-120-5-72-40.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 14 mm wider than with an original ET47 wheel. The arch edges must be folded and the arches need more cover.",
+     "qty": 4
+    },
+    {
+     "name": "Borbet Design DB8GT2 8.5x19 ET35",
+     "maker": "Borbet",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 225/35R19 and 235/35R19.",
+     "price_eur": 323.09,
+     "url": "https://www.reifenleader.de/alufelgenmarken/borbet/design-db8gt2-1004/8-5x19-et35-5x120-72-5-1141806?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55255",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/B04/55051823-1N-19-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Six spokes, close to the Volk TE37. Needs a TÜV visit, more arch cover front and rear, reworked arch edges and wider rear wings.",
+     "qty": 4
+    },
+    {
+     "name": "Keskin KT22 Retro 8.5x19 ET35",
+     "maker": "Keskin",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 225/35R19 and 235/35R19.",
+     "price_eur": 188.39,
+     "url": "https://www.reifenleader.de/alufelgenmarken/keskin/kt22-retro-4766/8-5x19-et35-5x120-72-6-991191?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 52743",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/K01/55046419-1N-16-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Mesh with a stepped polished lip, close to the BBS RS and LM. Needs a TÜV visit, more arch cover front and rear, reworked arch edges and wider rear wings.",
+     "qty": 4
+    },
+    {
+     "name": "Ultra Wheels UA3 LM 8.5x19 ET35",
+     "maker": "Ultra Wheels",
+     "ref": null,
+     "fits": "5x120. The Gutachten names 346L with 110 kW and tyres 225/35R19 and 235/35R19.",
+     "price_eur": 209.49,
+     "url": "https://www.reifenleader.de/alufelgenmarken/ultra-wheels/ua3-lm-4404/8-5x19-et35-5x120-72-6-630390?car=7893",
+     "approval": {
+      "type": "TÜV",
+      "number": "150349-A00-V01",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/U02/15-0349-V02-A06-3-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. BBS LM look. Needs a TÜV visit, more arch cover front and rear, reworked arch edges and wider rear wings.",
+     "qty": 4
+    },
+    {
+     "name": "Ronal R73 8.5x19 ET35",
+     "maker": "Ronal",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyres 215/35R19 and 225/35R19.",
+     "price_eur": 244.09,
+     "url": "https://www.reifenleader.de/alufelgenmarken/ronal/r73-5070/8-5x19-et35-5x120-82-1451714?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 55612",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/R05/RA-001430-104-A0-8-1-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 24 mm wider than with an original ET47 wheel. Many spokes, rally look like the Speedline Turini. Bore 82, so order the 72.6 ring. TÜV visit in all cases. With 215/35R19 the rear arch edges must be folded flat; 225/35R19 needs more.",
+     "qty": 4
+    },
+    {
+     "name": "Etabeta Venti-R 8.5x19 ET33",
+     "maker": "Etabeta",
+     "ref": null,
+     "fits": "5x120. The ABE names 346L with 110 kW and tyre 235/35R19 91.",
+     "price_eur": 296.9,
+     "url": "https://www.reifenleader.de/alufelgenmarken/etabeta/venti-r-5902/8-5x19-et33-5x120-72-6-1022381?car=7893",
+     "approval": {
+      "type": "ABE",
+      "number": "KBA 50873",
+      "url": "https://cdn.tiresleader.com/static/img/auto/certificates/ga/E07/16-00004-CX-GBM-03-4-0-001.pdf"
+     },
+     "note": "Price for one wheel. Track gets about 28 mm wider than with an original ET47 wheel. Many thin spokes, close to the Alpina look. The arch edges must be folded and the arches need more cover.",
      "qty": 4
     }
    ]
@@ -481,8 +905,8 @@
    "code": "5.1",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -538,8 +962,8 @@
    "code": "5.1",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -625,8 +1049,8 @@
    "code": null,
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     }
    ],
    "products": [
@@ -670,8 +1094,8 @@
    "code": "4.4",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -727,8 +1151,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -803,8 +1227,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -883,8 +1307,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -944,8 +1368,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1020,8 +1444,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1057,13 +1481,13 @@
   "skirts": {
    "title": "Side skirts",
    "germany": "With an ABE for this car, normally no entry in the papers. Keep the paper in the car. With a Teilegutachten, TÜV must check it.",
-   "spain": "A reform, code 8.52: 'taloneras' (sill trims) are on the list. Same papers as a bumper. Non-metal trim that is only glued on is not a reform, but do not count on this for full skirts: ask the ITV.",
+   "spain": "A reform, code 8.52: 'taloneras' (sill trims) are on the list. Below 3% of the car's mass, so for any normal skirts, no project is needed: only the report of conformity, which must say so, and the workshop certificate. Non-metal trim that is only glued on is not a reform, but do not count on this for full skirts: ask the ITV.",
    "reforma": "yes",
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1138,8 +1562,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1214,8 +1638,8 @@
    "code": "8.52 / 8.51",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1290,8 +1714,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1332,8 +1756,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1389,8 +1813,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1426,33 +1850,18 @@
      "qty": 1
     },
     {
-     "name": "CSR front lip FA024",
-     "maker": "CSR",
-     "ref": "FA024",
-     "fits": "E46 1998-2001.",
-     "price_eur": 130.11,
-     "url": "https://www.tuning-parts24.de/p/frontansatz-passend-fuer-bmw-e46-3er-1998-2001.html",
-     "approval": {
-      "type": "TÜV",
-      "number": null,
-      "url": "https://www.tuning-parts24.de/auto-tuning/aerodynamik/frontansaetze/116603/rieger-spoilerlippe-fuer-bmw-3er-e46-lim.-02.98-12.01-bis-facelift"
-     },
-     "note": "Teilegutachten by the shop's text, no number.",
-     "qty": 1
-    },
-    {
      "name": "JMS Racelook front lip",
      "maker": "JMS",
      "ref": "272401",
      "fits": "Sedan and Touring up to the 2002 facelift.",
-     "price_eur": 199,
+     "price_eur": 95.2,
      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/JMS-Racelook-Frontlippe-Style-passend-fuer-BMW-E46::138817.html",
      "approval": {
       "type": "TÜV",
       "number": null,
       "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/JMS-Racelook-Frontlippe-Style-passend-fuer-BMW-E46::138817.html"
      },
-     "note": "The shop says 'with Teilegutachten', no number.",
+     "note": "The shop says 'with Teilegutachten', no number. Offer price until 28 January 2027, before that 199 euro.",
      "qty": 1
     },
     {
@@ -1480,8 +1889,8 @@
    "code": "8.51",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1514,8 +1923,8 @@
    "code": null,
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "bmw-syndikat parts list: body",
@@ -1578,8 +1987,8 @@
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1625,14 +2034,14 @@
   },
   "arches": {
    "title": "Wide arches",
-   "germany": "No approved kit for the sedan was found. TÜV must approve it as a single case.",
+   "germany": "No approved wide arches for the sedan were found: TÜV must approve them as a single case. Only the glued FENDER-X strips come with a TÜV release, by the text of the shop.",
    "spain": "A reform: wider wheel arches ('pasos de rueda ensanchados') are named in code 8.52. Project, report and workshop certificate. The wheels under them are a second reform (4.4).",
    "reforma": "yes",
    "code": "8.52",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1648,6 +2057,21 @@
     }
    ],
    "products": [
+    {
+     "name": "FENDER-X strips, set of 4",
+     "maker": "RDX",
+     "ref": "SW9605",
+     "fits": "Universal, 4 x 150 cm, cut to length.",
+     "price_eur": 72.09,
+     "url": "https://www.tuning-parts24.de/p/rdx-universal-radlaufverbreiterungen-fender-x-kotfluegelverbreiterung.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rdx-universal-radlaufverbreiterungen-fender-x-kotfluegelverbreiterung.html"
+     },
+     "note": "The mild option: soft plastic, glued with 3M tape, no drilling. TÜV release, no entry needed in Germany by the shop's text.",
+     "qty": 1
+    },
     {
      "name": "Wide body kit, sedan, front and rear",
      "maker": null,
@@ -1666,23 +2090,23 @@
    ]
   },
   "exhaust": {
-   "title": "Sport silencer / tips",
-   "germany": "A silencer with ABE for this engine needs no entry. Without ABE, TÜV must check it.",
-   "spain": "Code 2.6. Not a reform if the silencer meets Directive 96/20/EC: look for the EC mark and ask for the paper. If not, it is a reform with report of conformity and workshop certificate, but no project. Tips alone are not a reform if the silencer stays as it is.",
+   "title": "Sport silencer",
+   "germany": "A silencer with ABE or EC approval for this engine needs no entry. Without one, TÜV must check it.",
+   "spain": "Code 2.6. Not a reform if the silencer meets Directive 96/20/EC: look for the EC mark (e1 or another number) and ask for the certificate. If not, it is a reform with report of conformity and workshop certificate, but no project. Tips alone are free if the rear silencer stays as it is; a change from one to two pipes is not free. If the power changes, code 2.9 applies too.",
    "reforma": "depends",
    "code": "2.6",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
-     "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
-     "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
     },
     {
-     "title": "Gomis Ingeniería: homologation prices",
-     "url": "https://gomisingenieria.es/precios/"
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
     },
     {
      "title": "bmw-syndikat parts list: exhausts",
@@ -1691,63 +2115,78 @@
    ],
    "products": [
     {
-     "name": "TA sport silencer, 98-00",
+     "name": "Stainless steel system, 2x76 mm",
      "maker": "TA Technix",
-     "ref": null,
-     "fits": "The title says E46 4- and 6-cylinder, 1998-2000.",
-     "price_eur": 199,
-     "url": "https://www.ebay.de/itm/403672184134",
+     "ref": "SW260700",
+     "fits": "Sedan 320i with engine M52B20, 1998 to 09/2000, one inlet pipe.",
+     "price_eur": 450.11,
+     "url": "https://www.tuning-parts24.de/p/ta-technix-edelstahlanlage-2x76mm-passend-fuer-bmw-3er-serie-e46-320i-323i-328i.html",
      "approval": {
-      "type": "ABE",
-      "number": null,
-      "url": null
+      "type": "ECE",
+      "number": "e1-0311376",
+      "url": "https://www.tuning-parts24.de/p/ta-technix-edelstahlanlage-2x76mm-passend-fuer-bmw-3er-serie-e46-320i-323i-328i.html"
      },
-     "note": "ABE in the title: ask for the paper and check that the 320i 110 kW is in it. An ABE is German; for Spain ask also for the EC mark. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "note": "Best documented: the EC approval number is on the page. Ask for the certificate and check that it names Directive 96/20 or a newer one.",
      "qty": 1
     },
     {
-     "name": "Eisenmann silencer 2x70 mm",
-     "maker": "Eisenmann",
-     "ref": null,
-     "fits": "The title says 320i, 325i and 330i. Check that it fits the M52TU of 1999.",
-     "price_eur": 810,
-     "url": "https://www.ebay.de/itm/281210384783",
+     "name": "Sport silencer, 2 round pipes 80 mm",
+     "maker": "Ulter Sport",
+     "ref": "SW313804",
+     "fits": "Sedan 320i 110 kW, one inlet pipe.",
+     "price_eur": 292.53,
+     "url": "https://www.tuning-parts24.de/p/ulter-sportauspuff-passend-fuer-bmw-e46-mit-2-endrohren-oe80-eg-genehmigung.html",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/ulter-sportauspuff-passend-fuer-bmw-e46-mit-2-endrohren-oe80-eg-genehmigung.html"
+     },
+     "note": "EC approval by the shop's text, number not given: ask. You must cut the bumper a little, by the page.",
+     "qty": 1
+    },
+    {
+     "name": "Sport silencer, 2 pipes 80x65 mm",
+     "maker": "Ulter Sport",
+     "ref": "SW313817",
+     "fits": "Sedan 320i 110 kW, one inlet pipe.",
+     "price_eur": 303.27,
+     "url": "https://www.tuning-parts24.de/p/ulter-sportauspuff-passend-fuer-bmw-e46-6-zyl.-1998-2005-mit-2-endrohren-rechteckig-80-65.html",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/ulter-sportauspuff-passend-fuer-bmw-e46-6-zyl.-1998-2005-mit-2-endrohren-rechteckig-80-65.html"
+     },
+     "note": "EC approval by the shop's text, number not given: ask. You must cut the bumper a little, by the page.",
+     "qty": 1
+    },
+    {
+     "name": "Sport silencer 2x76 mm DTM",
+     "maker": "Novus",
+     "ref": "A3002ED76",
+     "fits": "Sedan 320i 1998 to 09/2000.",
+     "price_eur": 239.5,
+     "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-sport-exhaust/e46-novus/novus-sportexhaust-fit-for-bmw-3er-e46-316i-318i-320i-323i-328i-2x76-dtm.html",
      "approval": {
       "type": "unknown",
       "number": null,
       "url": null
      },
-     "note": "No approval in the title. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "note": "No approval on the page: ask for the EC certificate before you buy. The shop ships abroad.",
      "qty": 1
     },
     {
-     "name": "Stainless exhaust system 2x76 mm",
+     "name": "Sport silencer 2x76 mm DTM + ABE",
      "maker": null,
      "ref": null,
-     "fits": "The title says E46 with M52 and M54 engine.",
-     "price_eur": 489.99,
-     "url": "https://www.ebay.de/itm/206121972640",
+     "fits": "The title says 316i to 320i, 98-00.",
+     "price_eur": 199,
+     "url": "https://www.ebay.de/itm/304405325436",
      "approval": {
-      "type": "none",
+      "type": "ABE",
       "number": null,
       "url": null
      },
-     "note": "No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
-     "qty": 1
-    },
-    {
-     "name": "BMW rear silencer 320i",
-     "maker": "BMW",
-     "ref": "18101437601",
-     "fits": "The original part of this car.",
-     "price_eur": null,
-     "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=18_0326",
-     "approval": {
-      "type": "OEM",
-      "number": null,
-      "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=18_0326"
-     },
-     "note": "For comparison: original, no papers needed. No price looked up.",
+     "note": "An ABE is German; for Spain ask also for the EC mark. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
      "qty": 1
     }
    ]
@@ -1821,93 +2260,139 @@
    ]
   },
   "lights": {
-   "title": "Smoked rear lights, clear indicators, headlights",
-   "germany": "Lights with an E-mark need no entry. Film or spray on lights makes the light lose its approval (general rule, no source read here).",
-   "spain": "Code 9.2. Not a reform: spare parts, and approved LED rear or side lights in place of bulb lights, in the original place. Other headlights can be a reform: report of conformity and workshop certificate. Every lamp needs its E-mark. Do not use smoke film or spray.",
+   "title": "Headlights: angel eyes, xenon, LED bulbs",
+   "germany": "A headlight with an E-mark needs no entry. A lamp may only have the kind of bulb it was made for (StVZO § 49a), so no xenon bulb in a halogen lamp. Real xenon lamps need automatic levelling and headlight washers (StVZO § 50). LED bulbs are legal only with a German approval for your exact headlight: keep the paper in the car.",
+   "spain": "Code 9.2. Not a reform: a spare part like the original, or LED bulbs that are approved for your exact headlight, with a maker's certificate. Another type of headlight (angel eyes, xenon) is normally a reform: report of conformity and workshop certificate, no project. The manual does not say if an E-marked aftermarket lamp counts as a spare part, so ask your ITV first. Xenon needs a lamp made for it (mark DC or DR), washers and automatic levelling. A xenon or LED bulb without approval in a halogen lamp (mark HC or HR) fails the ITV. Rings are legal as a white position light (mark A). As daytime light they need the mark RL and must go off when the headlights go on. Low and high beam must be white if the car was first registered from 26 July 1999. A black housing is fine if the lamp has its E-mark. Do not put film or paint on the glass.",
    "reforma": "depends",
-   "code": "9.2",
+   "code": "9.2 (added daytime lights: 9.1)",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
-     "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
-     "url": "https://boe.es/boe/dias/2026/02/05/pdfs/BOE-A-2026-2709.pdf"
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
     },
     {
-     "title": "Gomis Ingeniería: homologation prices",
-     "url": "https://gomisingenieria.es/precios/"
+     "title": "Reglamento General de Vehículos, consolidated text (articles 15 to 17)",
+     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826"
     },
     {
-     "title": "Carparts-Online: 3 Series parts",
-     "url": "https://carparts-online.de/Autoteile/Teile-fuer-BMW/3er-BMW/"
+     "title": "Ministry guide on homologation v1.3 (December 2025): equivalent spare parts, LED bulbs",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/InfoAdicionalHomologacion/Gu%C3%ADa%20de%20Reglamentaci%C3%B3n%20sobre%20Homologaci%C3%B3n%20de%20veh%C3%ADculos%20v1.3.pdf"
     },
     {
-     "title": "bmw-syndikat parts list: tuning",
-     "url": "https://www.bmw-syndikat.de/bmw-teile_tuning_5_36.html"
+     "title": "UN Regulation 48, version of 1997 (point 6.2.9: xenon needs washers)",
+     "url": "https://www.boe.es/doue/1997/203/L00001-00038.pdf"
+    },
+    {
+     "title": "UN Regulation 48, version of 2026",
+     "url": "https://www.boe.es/doue/2026/2595/L00001-00146.pdf"
+    },
+    {
+     "title": "OSRAM NIGHT BREAKER LED compatibility list, 22 July 2026 (page 13: E46)",
+     "url": "https://look.ams-osram.com/m/53d49e38cbd618f2/original/Night-Breaker-LED-Compatibility-List-Cars-Campers-Special-Vehicles-DE.pdf"
+    },
+    {
+     "title": "StVZO § 49a: only the lamps that the law allows",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__49a.html"
+    },
+    {
+     "title": "StVZO § 50: headlights, xenon",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__50.html"
     }
    ],
    "products": [
     {
-     "name": "LED rear lights, black smoke, set",
-     "maker": "Carparts-Online",
-     "ref": "14487",
-     "fits": "Sedan 05/1998-08/2001: matches 07/1999.",
-     "price_eur": 158,
-     "url": "https://carparts-online.de/LED-Rueckleuchten-Set-Schwarz-Smoke-passt-fuer-BMW-3ER-E46-Limousine-1998-2001/14487",
-     "approval": {
-      "type": "ECE",
-      "number": null,
-      "url": "https://carparts-online.de/LED-Rueckleuchten-Set-Schwarz-Smoke-passt-fuer-BMW-3ER-E46-Limousine-1998-2001/14487"
-     },
-     "note": "Best documented smoked option. In stock when checked. The E number is on the lens, not on the page: ask for a photo.",
-     "qty": 1
-    },
-    {
-     "name": "BMW white indicators, front and rear",
-     "maker": "BMW",
-     "ref": "63136902769 / 63136902770 (front), 63218383821 / 63218383822 (rear)",
-     "fits": "Up to 09/2001, factory option S785A.",
-     "price_eur": null,
-     "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=63_0455",
-     "approval": {
-      "type": "OEM",
-      "number": null,
-      "url": "https://www.realoem.com/bmw/enUS/showparts?id=AM11-EUR---E46-BMW-320i&diagId=63_0455"
-     },
-     "note": "The original way to clear indicators. They need yellow bulbs and the matching sockets. No price looked up.",
-     "qty": 1
-    },
-    {
-     "name": "Side indicators, black smoke, set",
-     "maker": "Carparts-Online",
-     "ref": "44389",
+     "name": "Angel eyes headlights, black, LED rings, H7/H7",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV60234",
      "fits": "Sedan and Touring 1998-2001.",
-     "price_eur": 14.8,
-     "url": "https://carparts-online.de/Seitenblinker-SET-schwarz-smoke-fuer-BMW-3ER-Limousine-Touring-E46-1998-2001/44389",
+     "price_eur": 329,
+     "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/50234-black-angel-eyes-led-headlights-bmw-e46-1998-2001-approved.html",
      "approval": {
       "type": "ECE",
       "number": null,
-      "url": "https://carparts-online.de/Seitenblinker-SET-schwarz-smoke-fuer-BMW-3ER-Limousine-Touring-E46-1998-2001/44389"
+      "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/50234-black-angel-eyes-led-headlights-bmw-e46-1998-2001-approved.html"
      },
-     "note": "E-mark by the shop's text, number not given. In stock when checked.",
+     "note": "Best documented choice. The rings are the position light. The levelling motor is built in. E9 by the shop's text, number not given: ask for a photo of the marks on the lens. In stock when checked. The shop delivers to Spain.",
      "qty": 1
     },
     {
-     "name": "Angel Eyes headlights, black, H1/H1",
-     "maker": "Carparts-Online",
-     "ref": "26197",
-     "fits": "Sedan and Touring 05/1998-08/2001.",
-     "price_eur": 245,
-     "url": "https://carparts-online.de/CCFL-Angel-Eyes-Scheinwerfer-Schwarz-fuer-BMW-3ER-E46-Limo-Touring-1998-2001/26197",
+     "name": "Angel eyes headlights, black, LED rings, H7/H7",
+     "maker": "Tuning-Tec",
+     "ref": "SW323703",
+     "fits": "Sedan 1998-2001, Touring 1999-2001.",
+     "price_eur": 252.49,
+     "url": "https://www.tuning-parts24.de/p/scheinwerfer-angel-eyes-led-schwarz-passend-fuer-bmw-e46-05-98-08-01.html",
      "approval": {
       "type": "ECE",
       "number": null,
-      "url": "https://carparts-online.de/CCFL-Angel-Eyes-Scheinwerfer-Schwarz-fuer-BMW-3ER-E46-Limo-Touring-1998-2001/26197"
+      "url": "https://www.tuning-parts24.de/p/scheinwerfer-angel-eyes-led-schwarz-passend-fuer-bmw-e46-05-98-08-01.html"
      },
-     "note": "E-mark by the shop's text, number not given. Out of stock when checked. Ask the ITV if they accept it as a spare part.",
+     "note": "Same data as the lamp above, for less: E9, rings as position light, levelling motor built in. Ask the shop if it delivers to Spain.",
      "qty": 1
+    },
+    {
+     "name": "Angel eyes headlights, black, H1/H1",
+     "maker": "Tuning-Tec",
+     "ref": "SW323589",
+     "fits": "Sedan and Touring 05/1998-08/2001.",
+     "price_eur": 201.62,
+     "url": "https://www.tuning-parts24.de/p/scheinwerfer-angel-eyes-schwarz-passend-fuer-bmw-e46-limousine-touring-05-1998-08-2001.html",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/scheinwerfer-angel-eyes-schwarz-passend-fuer-bmw-e46-limousine-touring-05-1998-08-2001.html"
+     },
+     "note": "Better not: the electric levelling cannot be fitted, so the wheel in the car does nothing. The ITV lists that as a defect. E-mark by the shop's text, number not given.",
+     "qty": 1
+    },
+    {
+     "name": "LED bulbs H7, NIGHT BREAKER LED SPEED",
+     "maker": "OSRAM",
+     "ref": "64210DWNBSP-2HB",
+     "fits": "Low and high beam of the E46 sedan 1998-2001, only in the original headlight with the approval E13 9175 on the lens.",
+     "price_eur": 117.81,
+     "url": "https://www.tuning-parts24.de/p/osram-night-braker-h7-led-speed.html",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": "https://look.ams-osram.com/m/53d49e38cbd618f2/original/Night-Breaker-LED-Compatibility-List-Cars-Campers-Special-Vehicles-DE.pdf"
+     },
+     "note": "The clean way to white light with the original lamps. Look for E13 9175 on your lens first. For Spain you need OSRAM's certificate (certificado de fabricación) for this bulb: ask OSRAM, it was not found here. Not for angel eyes lamps. Not in stock when checked.",
+     "qty": 1
+    },
+    {
+     "name": "Halogen headlight, black inside, H7/H7",
+     "maker": null,
+     "ref": null,
+     "fits": "Sedan and Touring up to 09/2001, cars without xenon. This link is the left one.",
+     "price_eur": 85.99,
+     "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-headlights/headlight-black-left-side-bmw-3er-e46-sedan-touring-up-to-09-01.html",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "Price for one lamp, you need two. The closest to a normal spare part. The page shows no approval: ask for the E-mark. The shop ships abroad.",
+     "qty": 2
+    },
+    {
+     "name": "Xenon headlight",
+     "maker": null,
+     "ref": null,
+     "fits": "Sedan and Touring up to 09/2001, by the page for cars with factory xenon. This link is the left one.",
+     "price_eur": 559.99,
+     "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-headlights/xenon-headlight-left-side-bmw-3er-e46-sedan-touring-up-to-09-01.html",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "Price for one lamp. On a car with halogen lamps you must also add washers and automatic levelling, and it is a reform. The page shows no approval.",
+     "qty": 2
     }
    ]
   },
@@ -1919,8 +2404,8 @@
    "code": "7.1 only for other brakes",
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1968,8 +2453,8 @@
    "code": null,
    "sources": [
     {
-     "title": "Manual de Reformas de Vehículos, Rev. 7, 1st correction (April 2023), copy at AECA-ITV - the version read",
-     "url": "https://www.aeca-itv.com/wp-content/uploads/2023/04/Manual-de-Reformas-de-Vehiculos-Revision-7-Correccion-1-1.pdf"
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026), Ministry of Industry - current version, read",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
     },
     {
      "title": "BOE 5 Feb 2026: 2nd correction of Rev. 7 approved (current version)",
@@ -1977,6 +2462,1441 @@
     }
    ],
    "products": []
+  },
+  "taillights": {
+   "title": "Rear lights: LED, smoked, light bar",
+   "germany": "Rear lights with an E-mark need no entry. Film or spray on a lamp means it no longer matches its approval. Only the lamps that the law allows may be fitted (StVZO § 49a), and one or two rear fog lights are a must (§ 53d).",
+   "spain": "Code 9.2. Not a reform: approved LED rear lights in the original place. That is true for smoked ones and light bars too, if the maker gave them the E-mark. Smoke film or spray at home is not allowed: only approved devices may be used. Behind you need two position lights, two brake lights, amber indicators, a plate light, two red reflectors and, for a car registered from 26 July 1999, a rear fog light and a white reversing light. If a new lamp has no reflector (mark IA), add two approved ones. Third brake light: only one, red, raised, steady, with the mark S3. An F1 light that flashes is illegal. No more than one third brake light and two fog lights in total. If only one fog light is fitted, it must be in the middle or on the left.",
+   "reforma": "depends",
+   "code": "9.2 (added lamp: 9.1)",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "Reglamento General de Vehículos, consolidated text (articles 15 to 17)",
+     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826"
+    },
+    {
+     "title": "UN Regulation 48, version of 2026",
+     "url": "https://www.boe.es/doue/2026/2595/L00001-00146.pdf"
+    },
+    {
+     "title": "StVZO § 22a: lamps and bulbs need an approval mark",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__22a.html"
+    },
+    {
+     "title": "StVZO § 49a: only the lamps that the law allows",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__49a.html"
+    },
+    {
+     "title": "StVZO § 53d: rear fog light",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__53d.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "LED rear lights, black smoke, set",
+     "maker": "Carparts-Online",
+     "ref": "14487",
+     "fits": "Sedan 1998-2001.",
+     "price_eur": 158,
+     "url": "https://carparts-online.de/LED-Rueckleuchten-Set-Schwarz-Smoke-passt-fuer-BMW-3ER-E46-Limousine-1998-2001/14487",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://carparts-online.de/LED-Rueckleuchten-Set-Schwarz-Smoke-passt-fuer-BMW-3ER-E46-Limousine-1998-2001/14487"
+     },
+     "note": "The page lists rear lights and reflectors in the set. The E number is on the lens, not on the page: ask for a photo.",
+     "qty": 1
+    },
+    {
+     "name": "LED bar rear lights, smoked",
+     "maker": "Tuning-Tec",
+     "ref": "SW325259",
+     "fits": "Sedan 05/1998-08/2001.",
+     "price_eur": 168.58,
+     "url": "https://www.tuning-parts24.de/p/led-bar-ruecklichter-grau-passend-fuer-bmw-e46-limousine-05.98-08.01.html",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/led-bar-ruecklichter-grau-passend-fuer-bmw-e46-limousine-05.98-08.01.html"
+     },
+     "note": "The light bar look with an approval: E4 by the shop's text. Position light, brake light and indicators are LED. Reversing light and rear fog light use bulbs. The page does not name a reflector: ask.",
+     "qty": 1
+    },
+    {
+     "name": "LED rear lights, smoked black, 4 pieces",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV136813",
+     "fits": "Sedan 05/1998-08/2001.",
+     "price_eur": 219.9,
+     "url": "https://www.jaimemavoiture.fr/en/nouveaux/126813-smoked-black-led-tail-lights-bmw-3-series-e46-sedan-1998-2001.html",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.jaimemavoiture.fr/en/nouveaux/126813-smoked-black-led-tail-lights-bmw-3-series-e46-sedan-1998-2001.html"
+     },
+     "note": "E approval by the shop's text, number not given. Made to work without error messages. In stock when checked. The shop delivers to Spain.",
+     "qty": 1
+    },
+    {
+     "name": "LED rear lights, red and smoke",
+     "maker": "MTUNING",
+     "ref": "AM-TLIBM0012",
+     "fits": "Sedan before the facelift, 1998-2001, for cars with bulb rear lights.",
+     "price_eur": 265.6,
+     "url": "https://www.llracing.eu/spd/AM-TLIBM0012/Lights-BMW-3-E46-Rear-LED-Red-Smoke",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.llracing.eu/spd/AM-TLIBM0012/Lights-BMW-3-E46-Rear-LED-Red-Smoke"
+     },
+     "note": "E-mark by the shop's text, number not given. The page names position light, brake light and indicator. Ask about fog light, reversing light and reflector.",
+     "qty": 1
+    },
+    {
+     "name": "Rear lights, red and white, with bulbs",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV59301",
+     "fits": "Sedan 05/1998-08/2001.",
+     "price_eur": 127.9,
+     "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/49301-red-white-tail-lights-bmw-e46-sedan-1998-2001-e-approved.html",
+     "approval": {
+      "type": "ECE",
+      "number": null,
+      "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/49301-red-white-tail-lights-bmw-e46-sedan-1998-2001-e-approved.html"
+     },
+     "note": "The quiet option. E-mark by the shop's text, number not given. In stock when checked. The shop delivers to Spain.",
+     "qty": 1
+    },
+    {
+     "name": "BMW third brake light",
+     "maker": "BMW",
+     "ref": "63257219086",
+     "fits": "Sedan and Coupé by the shop page, 320i named.",
+     "price_eur": null,
+     "url": "https://www.bimmerworld.com/Lighting/Lenses-Assemblies/Third-Brake-Light-Genuine-BMW-E46.html",
+     "approval": {
+      "type": "OEM",
+      "number": null,
+      "url": "https://www.bimmerworld.com/Lighting/Lenses-Assemblies/Third-Brake-Light-Genuine-BMW-E46.html"
+     },
+     "note": "The original part, if yours is broken or tinted. 164.93 US dollars in this US shop: ask a BMW dealer in Spain. No F1 style light with an approval number was found.",
+     "qty": 1
+    }
+   ]
+  },
+  "diffuser": {
+   "title": "Rear diffuser",
+   "germany": "With an ABE for this car, normally no entry in the papers. With a Teilegutachten, TÜV must check it after fitting. Without a document, TÜV must approve it as a single case. A material report (Materialgutachten) is not an approval.",
+   "spain": "Treat it as a reform, code 8.52: it changes the bumper or adds a part to the body. Project, final certificate, report of conformity and workshop certificate. The rear fog light, the reflectors and the plate must stay visible, and no edge may be sharp. A small non-metal strip that is only glued on can be free: ask your ITV.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: diffusers",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_diffusorr_203_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Rear skirt extension with mesh",
+     "maker": "Rieger",
+     "ref": "50106",
+     "fits": "Sedan 02/1998-12/2001. Not for the M-Technik bumper.",
+     "price_eur": 172,
+     "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-carstyling/e46-rieger/rieger-rear-skirt-extension-fit-for-bmw-3er-e46-sedan.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-carstyling/e46-rieger/rieger-rear-skirt-extension-fit-for-bmw-3er-e46-sedan.html"
+     },
+     "note": "Entry free in Germany by two shops. JMS sells it for the same price. Send the paper to the engineer before you buy.",
+     "qty": 1
+    },
+    {
+     "name": "U-Diff rear diffuser",
+     "maker": "RDX",
+     "ref": "SW9284",
+     "fits": "All E46, also with M-Technik bumper. Not with a tow bar or an exhaust in the middle.",
+     "price_eur": 95.9,
+     "url": "https://www.tuning-parts24.de/p/rdx-u-diff-heckdiffusor-passend-fuer-bmw-e46.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rdx-u-diff-heckdiffusor-passend-fuer-bmw-e46.html"
+     },
+     "note": "Small part, 52.5 cm wide, fixed with screws. The shop says TÜV release, no entry needed.",
+     "qty": 1
+    },
+    {
+     "name": "Insert for the Rieger rear bumper, matt black",
+     "maker": "Rieger",
+     "ref": "SW307986",
+     "fits": "Sedan 02/1998-12/2001, only on the Rieger bumpers 50248 to 50251.",
+     "price_eur": 133.85,
+     "url": "https://www.tuning-parts24.de/p/rieger-heckeinsatz-matt-schwarz-fuer-bmw-3er-e46-lim.-02.98-12.01-bis-facelift.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rieger-heckeinsatz-matt-schwarz-fuer-bmw-3er-e46-lim.-02.98-12.01-bis-facelift.html"
+     },
+     "note": "For a double tail pipe on the left. Entry free in Germany by the shop's text.",
+     "qty": 1
+    },
+    {
+     "name": "Top Secret diffuser, black fibreglass",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "BMW 3 Series E46 by the shop, body and bumper not named.",
+     "price_eur": 275.99,
+     "url": "https://gramsstyling.com/eu/products/bmw-e46-top-secret-diffuser-shine-style",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "From-price without fins. Race style. The shop says part certificates for TÜV on request: ask before you order. Orders for the EU ship from a workshop in the EU.",
+     "qty": 1
+    },
+    {
+     "name": "CSR rear diffuser HA134",
+     "maker": "CSR",
+     "ref": "HA134",
+     "fits": "The title says sedan and Touring.",
+     "price_eur": 174.99,
+     "url": "https://www.ebay.de/itm/198799953621",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "No approval in the title. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "Race diffuser, adjustable",
+     "maker": null,
+     "ref": null,
+     "fits": "E46 by the title. Ask if it fits the sedan bumper.",
+     "price_eur": 199,
+     "url": "https://www.ebay.de/itm/195796681724",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    }
+   ]
+  },
+  "canards": {
+   "title": "Canards (small wings on the front bumper)",
+   "germany": "No approved canards for the E46 were found. Without a document, TÜV must approve them as a single case.",
+   "spain": "The manual does not name them. A rigid part screwed to the bumper is an added exterior element, code 8.52, with project, report and workshop certificate. Only a non-metal trim that is just glued on can be free of papers, and your ITV decides if it accepts a canard as a trim. Sharp edges are a serious defect at the ITV.",
+   "reforma": "depends",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: tuning",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_tuning_5_36.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: bumpers",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_stosstange_308_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Canards for the standard bumper",
+     "maker": "ST Trackparts",
+     "ref": null,
+     "fits": "E46 before the facelift, bumper without M-Technik.",
+     "price_eur": null,
+     "url": "https://r44performance.com/products/e46-canards-dive-planes-non-m-pre-facelift",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "The only set found for the bumper of your car. 149.95 British pounds. ABS plastic with 3M tape, the maker advises extra bolts for high speed. A UK shop: add customs. Only the web search result was read: the shop page could not be opened automatically.",
+     "qty": 1
+    },
+    {
+     "name": "Carbon flaps, front",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says sedan with M-Technik II bumper.",
+     "price_eur": 79.9,
+     "url": "https://www.ebay.de/itm/277762891621",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Only for the M bumper. No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "Front flaps, 2 pieces",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says E46 with M package.",
+     "price_eur": 94,
+     "url": "https://www.ebay.de/itm/356166979822",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Only for the M bumper. No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "GT Club Sport corners",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says bumper of the M package.",
+     "price_eur": 101.77,
+     "url": "https://www.ebay.de/itm/123980075621",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Only for the M bumper. No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    }
+   ]
+  },
+  "vents": {
+   "title": "Wing vents",
+   "germany": "A glued trim normally needs no entry. A hole cut in the wing is a change that TÜV must look at.",
+   "spain": "Glued plastic vents without a hole are not a reform: the manual exempts non-metal mouldings fixed with glue. A real opening in the wing is a body change, code 8.51. It needs no project if the structure is not touched, and the report of conformity must say so. You still need the report and the workshop certificate. The exemption for ventilation grilles is only for the cabin and the load area.",
+   "reforma": "depends",
+   "code": "8.51 / 8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Glue-on vents, pair, universal",
+     "maker": "CSR",
+     "ref": "ZB004",
+     "fits": "Universal. Made for the front bumper by the text, so try the place first.",
+     "price_eur": 38.1,
+     "url": "https://www.tuning-parts24.de/p/kiemen-paar-universal-zum-nachruesten-zb004.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "The easy way: glued, no hole, no paper needed in Germany by the maker. To be painted. Delivery 4 to 5 weeks.",
+     "qty": 1
+    },
+    {
+     "name": "Wing grilles, M3 style, black chrome, pair",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV16755",
+     "fits": "Made for the wing of the M3. The sedan wing has no opening for them.",
+     "price_eur": 69,
+     "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-3-series-e46-coupe-convertible/6755-grids-of-wing-for-bmw-e46-m3.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Only with an opening in the wing, so a reform. In stock when checked. The shop delivers to Spain.",
+     "qty": 1
+    },
+    {
+     "name": "Weld-in frame for M3 grilles, pair",
+     "maker": "CSR",
+     "ref": "ZB008",
+     "fits": "Universal, for M3 grilles.",
+     "price_eur": 89.44,
+     "url": "https://www.tuning-parts24.de/p/kotfluegel-einschweissrahmen-passend-fuer-bmw-m3-kiemen-zb008.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "The way to fit real M3 grilles in a sedan wing: cut, weld and paint. Not available when checked.",
+     "qty": 1
+    },
+    {
+     "name": "Wing louvres, left and right",
+     "maker": "ST Trackparts",
+     "ref": "E46CMPFENDLOUV",
+     "fits": "Listed for the E46 Compact. Ask if the sedan wing fits.",
+     "price_eur": null,
+     "url": "https://r44performance.com/products/e46-fender-louvres-vents-compact",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "145.95 British pounds. Fixed with tape or glue. They only work with holes in the wing. Only the web search result was read: the shop page could not be opened automatically.",
+     "qty": 1
+    }
+   ]
+  },
+  "spoiler-m3-gt": {
+   "title": "M3 GT wing",
+   "germany": "With a Teilegutachten, TÜV must check it after fitting. Without a document, TÜV must approve it as a single case. A material report (Materialgutachten) is not an approval.",
+   "spain": "'Alerones' (spoilers) are on the list of reforms, code 8.52. Project, final certificate, report of conformity and workshop certificate. A TÜV paper for the sedan does not replace the Spanish report, but it helps the engineer. The third brake light must stay visible: one only, red and steady.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: spoilers",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_spoiler_26_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Rear wing, 3 parts, without brake light",
+     "maker": "Kerscher",
+     "ref": "KER-3067370KER",
+     "fits": "Sedan 1998-2005 by the article text. The page title says Coupé: ask.",
+     "price_eur": 650,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Heckfluegel-ohne-Bremslicht-3-tlg-passend-fuer-BMW-E46-Limousine::562389.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Heckfluegel-ohne-Bremslicht-3-tlg-passend-fuer-BMW-E46-Limousine::562389.html"
+     },
+     "note": "Best documented wing for the sedan: with Teilegutachten. 12 euro extra for the big parcel in Germany. The shop also sells abroad.",
+     "qty": 1
+    },
+    {
+     "name": "Rear wing HF101",
+     "maker": "CSR",
+     "ref": "HF101",
+     "fits": "Universal, with a Teilegutachten that lists the E46 with four doors.",
+     "price_eur": 183.56,
+     "url": "https://www.tuning-parts24.de/p/heckfluegel-hf101-passend-fuer-universal-fahrzeuge.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/heckfluegel-hf101-passend-fuer-universal-fahrzeuge.html"
+     },
+     "note": "122 cm wide, 21 cm high, screwed. Not available when checked: ask CSR.",
+     "qty": 1
+    },
+    {
+     "name": "Class II GT rear wing",
+     "maker": null,
+     "ref": null,
+     "fits": "E46 by the title. Ask if it fits the sedan boot lid.",
+     "price_eur": 249,
+     "url": "https://www.ebay.de/itm/168828671480",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "The M3 GT look. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "M3 GT wing, class 2",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says Coupé 1998-2006, not the sedan.",
+     "price_eur": 289,
+     "url": "https://www.ebay.de/itm/256483770088",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "Listed for the look. The boot lid of the sedan is different. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "STW style boot spoiler, fibreglass",
+     "maker": "Tuning-GT",
+     "ref": "E46.34",
+     "fits": "Sedan (Stufenheck) by the name.",
+     "price_eur": 109,
+     "url": "https://www.tuning-gt.com/shop/bmw/e-46/bmw-e46-stufenheck-heckspoiler-heckfl%C3%BCgel-stw-detail",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Comes with a material report only. That is not an approval.",
+     "qty": 1
+    },
+    {
+     "name": "Boot spoiler, hard polyurethane",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV136983",
+     "fits": "E46 by the shop, body not named: ask.",
+     "price_eur": 169,
+     "url": "https://www.jaimemavoiture.fr/en/nouveaux/126983-bmw-3-series-e46-boot-spoiler-hard-polyurethane.html",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "Unpainted. The page says 'TTG (ABE)', which are two different papers: ask which one. On back order when checked. The shop delivers to Spain.",
+     "qty": 1
+    }
+   ]
+  },
+  "spoiler-duck": {
+   "title": "Ducktail spoiler",
+   "germany": "With a Teilegutachten, TÜV must check it after fitting. A material report (Materialgutachten) is not an approval. Without a document, TÜV must approve it as a single case.",
+   "spain": "'Alerones' (spoilers) are on the list of reforms, code 8.52. Project, final certificate, report of conformity and workshop certificate. The manual frees non-metal trims that are only glued on. A thin lip can pass as a trim, a real ducktail hardly: ask your ITV. A complete boot lid with ducktail is a reform too.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: spoilers",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_spoiler_26_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "CSL look ducktail, ABS",
+     "maker": null,
+     "ref": "SW284276",
+     "fits": "Sedan with four doors, 1998-2007.",
+     "price_eur": 147.91,
+     "url": "https://www.tuning-parts24.de/p/heckspoiler-passend-fuer-bmw-3er-e46-limousine-m3-csl-look.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Comes with a material report only. That is not an approval. Unpainted. Try the fit before painting.",
+     "qty": 1
+    },
+    {
+     "name": "CSL ducktail, ABS",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says sedan 1998-2005.",
+     "price_eur": 159.8,
+     "url": "https://www.ebay.de/itm/900193718294",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "CSL ducktail, gloss black",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says sedan 98-05.",
+     "price_eur": 92.8,
+     "url": "https://www.ebay.de/itm/366517492560",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "Boot spoiler with TÜV paper",
+     "maker": "RDX",
+     "ref": "SW8181",
+     "fits": "Sedan, Coupé and Convertible, before and after the facelift.",
+     "price_eur": 108,
+     "url": "https://www.tuning-parts24.de/p/rdx-heckspoiler-passend-fuer-bmw-e46-limousine-coupe-cabrio.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rdx-heckspoiler-passend-fuer-bmw-e46-limousine-coupe-cabrio.html"
+     },
+     "note": "Not sold as a ducktail: look at the shape first. The one with a Teilegutachten.",
+     "qty": 1
+    },
+    {
+     "name": "Carbon boot lid, CSL conversion",
+     "maker": "Edenhofer Motorsport",
+     "ref": "EM10233",
+     "fits": "Sedan.",
+     "price_eur": 1349,
+     "url": "https://edenhofer-motorsport.de/Carbon-Heckklappe-passend-fuer-BMW-E46-Limousine-CSL-Umbau/EM10233",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Complete lid with the ducktail shape. Comes with a material report only. The shop ships worldwide on request.",
+     "qty": 1
+    },
+    {
+     "name": "Boot lip, taped",
+     "maker": "RDX",
+     "ref": "SW9398",
+     "fits": "Sedan with the standard boot lid.",
+     "price_eur": 43.95,
+     "url": "https://www.tuning-parts24.de/p/rdx-hecklippe-passend-fuer-bmw-e46-limousine.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "A small lip, not a ducktail. Flexible plastic with tape, no drilling: the best chance to count as a glued trim.",
+     "qty": 1
+    }
+   ]
+  },
+  "spoiler-gtc": {
+   "title": "High race wing",
+   "germany": "No high race wing with a document for the sedan was found. Without one, TÜV must approve it as a single case. A material report (Materialgutachten) is not an approval.",
+   "spain": "'Alerones' (spoilers) are on the list of reforms, code 8.52. Project, final certificate, report of conformity and workshop certificate. A high wing is the hardest part to get passed: edges, strength and the view of the brake light are looked at. Ask the engineer before you buy, or use it on the track only. The third brake light must stay visible: one only, red and steady.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "GT-Race boot spoiler",
+     "maker": "RDX",
+     "ref": "SW9308",
+     "fits": "Sedan, Coupé and Convertible, before and after the facelift.",
+     "price_eur": 140.1,
+     "url": "https://www.tuning-parts24.de/p/rdx-gt-race-heckspoiler-passend-fuer-bmw-e46.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rdx-gt-race-heckspoiler-passend-fuer-bmw-e46.html"
+     },
+     "note": "Lower than a real GT wing, but with a Teilegutachten that covers the sedan by the shop's text. Fixed with screws.",
+     "qty": 1
+    },
+    {
+     "name": "GT wing 160 cm, black fibreglass",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "Universal.",
+     "price_eur": 435.99,
+     "url": "https://gramsstyling.com/eu/products/universal-rear-wing-spoiler-gt-160cm",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "From-price. Brackets, legs from 20 to 35 cm and side plates to choose. The 175 cm version is wider than the sedan (174 cm). No approval. Orders for the EU ship from a workshop in the EU.",
+     "qty": 1
+    },
+    {
+     "name": "Swan neck legs, black fibreglass, pair",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "Universal.",
+     "price_eur": 118.99,
+     "url": "https://gramsstyling.com/eu/products/swan-neck-spoiler-legs",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "From-price, legs only. No approval.",
+     "qty": 1
+    },
+    {
+     "name": "Carbon boot-lid domes for mounting a wing",
+     "maker": "Edenhofer Motorsport",
+     "ref": "EM10128",
+     "fits": "E46 by the name.",
+     "price_eur": 209,
+     "url": "https://edenhofer-motorsport.de/Carbon-Heckklappe-Verstaerkungsdome-zur-Heckfluegelmontage-passend-fuer-BMW-E46/EM10128",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Spreads the load of the wing in the boot lid. Not a wing and not an approval.",
+     "qty": 1
+    },
+    {
+     "name": "Rear wing, 4 parts, without brake light",
+     "maker": "Kerscher",
+     "ref": "KER-3067170KER",
+     "fits": "The name says sedan, the article text says Coupé 1999-2006: ask.",
+     "price_eur": 990,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Heckfluegel-ohne-Bremslicht-4-tlg-Limousine-Kerscher-Tuning-passend-fuer-BMW-E46::562381.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Heckfluegel-ohne-Bremslicht-4-tlg-Limousine-Kerscher-Tuning-passend-fuer-BMW-E46::562381.html"
+     },
+     "note": "With Teilegutachten. Check that the paper names the sedan before you pay.",
+     "qty": 1
+    }
+   ]
+  },
+  "front-csl": {
+   "title": "Front bumper CSL style",
+   "germany": "With an ABE for this car, normally no entry in the papers. With a Teilegutachten, TÜV must check it after fitting. Without a document, TÜV must approve it as a single case. A material report (Materialgutachten) is not an approval.",
+   "spain": "A reform, code 8.52: replacing a bumper is on the list. Project, final certificate, report of conformity and workshop certificate. The plate must keep its place and the splitter may not have sharp edges. If the fog lights go away, that is not a reform, but it is noted in the car's papers.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "CSL look bumper with carbon splitter",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV57215",
+     "fits": "Sedan and Touring 1998-2005.",
+     "price_eur": 497.9,
+     "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/47215-carbon-csl-look-front-bumper-for-bmw-e46-sedan-touring-1998-2005.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Polypropylene. No approval on the page: ask. In stock when checked. The shop delivers to Spain.",
+     "qty": 1
+    },
+    {
+     "name": "Bumper CS look",
+     "maker": "Rieger",
+     "ref": "K00050144",
+     "fits": "Sedan only, version without fog lights.",
+     "price_eur": 362,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Rieger-Stossstange-CS-Look-passend-fuer-BMW-E46::668557.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Rieger-Stossstange-CS-Look-passend-fuer-BMW-E46::668557.html"
+     },
+     "note": "Not a copy of the CSL, but the one with papers: entry free in Germany, ABE by tuning-parts24. 80 euro extra for the big parcel in Germany.",
+     "qty": 1
+    },
+    {
+     "name": "CSL style front bumper",
+     "maker": null,
+     "ref": "CSLE46/4FT",
+     "fits": "Sedan and Touring 1999-2005.",
+     "price_eur": null,
+     "url": "https://www.bimmerworld.com/Body-Aero/Front-Spoilers/E46-Sedan-Front-Bumper-CSL-Style.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "621.99 US dollars, shop in the USA, out of stock when checked. No approval.",
+     "qty": 1
+    }
+   ]
+  },
+  "front-street": {
+   "title": "Complete front bumper, other makers",
+   "germany": "With an ABE for this car, normally no entry in the papers. With a Teilegutachten, TÜV must check it after fitting. Without a document, TÜV must approve it as a single case. A material report (Materialgutachten) is not an approval.",
+   "spain": "A reform, code 8.52: replacing a bumper is on the list. Project, final certificate, report of conformity and workshop certificate. New fog lights need an E-mark. Front fog lights that the car did not have are a second reform, code 9.1.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Front bumper V2",
+     "maker": "Rieger",
+     "ref": "50411",
+     "fits": "Sedan and Touring 02/1998 up to the facelift.",
+     "price_eur": 298,
+     "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-carstyling/e46-rieger/rieger-front-bumper-v2-fit-for-bmw-3er-e46-sedan-touring.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-carstyling/e46-rieger/rieger-front-bumper-v2-fit-for-bmw-3er-e46-sedan-touring.html"
+     },
+     "note": "With holders for the original fog lights. This shop says entry free, JMS says Teilegutachten for the same number: ask Rieger for the paper. The shop ships abroad.",
+     "qty": 1
+    },
+    {
+     "name": "Front bumper FSK119, ABS",
+     "maker": "CSR",
+     "ref": "FSK119",
+     "fits": "Sedan and Touring 1998-2007.",
+     "price_eur": 333.64,
+     "url": "https://www.tuning-parts24.de/p/frontstossstange-passend-fuer-bmw-e46-3er.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/frontstossstange-passend-fuer-bmw-e46-3er.html"
+     },
+     "note": "With Teilegutachten for this car. Bolts to the original points. Fog lights not included. Delivery 4 to 5 weeks.",
+     "qty": 1
+    },
+    {
+     "name": "Front bumper 2",
+     "maker": "Kerscher",
+     "ref": "KER-3067400KER",
+     "fits": "All E46 1998-2007 by the shop.",
+     "price_eur": 439,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontstossstange-2-alle-Modelle-Kerscher-Tuning-passend-fuer-BMW-E46::562393.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontstossstange-2-alle-Modelle-Kerscher-Tuning-passend-fuer-BMW-E46::562393.html"
+     },
+     "note": "With Teilegutachten. 80 euro extra for the big parcel in Germany.",
+     "qty": 1
+    },
+    {
+     "name": "Front bumper without diesel",
+     "maker": "Rieger",
+     "ref": "50127",
+     "fits": "Sedan and Touring up to 2002, petrol cars.",
+     "price_eur": 398,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontstossstange-Lim-Touring-ohne-Diesel-Rieger-Tuning-passend-fuer-BMW-E46::138890.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontstossstange-Lim-Touring-ohne-Diesel-Rieger-Tuning-passend-fuer-BMW-E46::138890.html"
+     },
+     "note": "With Teilegutachten. The Rieger blade of the race splitter list fits this bumper.",
+     "qty": 1
+    },
+    {
+     "name": "Sport bumper with smoked fog lights",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV125486",
+     "fits": "Sedan and Touring 1998 to 08/2001.",
+     "price_eur": 219,
+     "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/115486-sport-front-bumper-bmw-e46-sedan-touring-1998-2001-with-abe.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/115486-sport-front-bumper-bmw-e46-sedan-touring-1998-2001-with-abe.html"
+     },
+     "note": "Shop says ABE for the bumper and E-mark for the fog lights, no numbers. In stock when checked. The shop delivers to Spain.",
+     "qty": 1
+    }
+   ]
+  },
+  "rear-street": {
+   "title": "Complete rear bumper, other makers",
+   "germany": "With an ABE for this car, normally no entry in the papers. With a Teilegutachten, TÜV must check it after fitting. Without a document, TÜV must approve it as a single case. A material report (Materialgutachten) is not an approval.",
+   "spain": "A reform, code 8.52: replacing a bumper is on the list. Project, final certificate, report of conformity and workshop certificate. Plate, reflectors and fog light must stay where they can be seen. If the car has a tow bar, tell the engineer.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: bumpers",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_stosstange_308_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Rear bumper 50248",
+     "maker": "Rieger",
+     "ref": "50248",
+     "fits": "Sedan, Coupé and Convertible 02/1998-12/2001.",
+     "price_eur": 286,
+     "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-carstyling/e46-rieger/rieger-rear-bumper-50248-fit-for-bmw-3er-e46-limousine-coupe-convertible-bj-02-98-12-01-before-facelift.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.fmw-tuning.de/bmw/3er-e46/e46-carstyling/e46-rieger/rieger-rear-bumper-50248-fit-for-bmw-3er-e46-limousine-coupe-convertible-bj-02-98-12-01-before-facelift.html"
+     },
+     "note": "Entry free in Germany by the shop's text. The shop ships abroad. Send the paper to the engineer before you buy.",
+     "qty": 1
+    },
+    {
+     "name": "Rear bumper HSK082, fibreglass",
+     "maker": "CSR",
+     "ref": "HSK082",
+     "fits": "Sedan, Coupé and Convertible 1999-2006.",
+     "price_eur": 333.64,
+     "url": "https://www.tuning-parts24.de/p/heckstossstange-passend-fuer-bmw-e46-3er-1999-2006.html",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "With an expert statement; entry free in Germany by the shop's text. Delivery 4 to 5 weeks.",
+     "qty": 1
+    },
+    {
+     "name": "Rear bumper HSK270, fibreglass",
+     "maker": "CSR",
+     "ref": "HSK270",
+     "fits": "Sedan, Coupé, Convertible and Compact 1998-2007, not the M3.",
+     "price_eur": 376.42,
+     "url": "https://www.tuning-parts24.de/p/heckstossstange-passend-fuer-bmw-3er-e46-hsk270.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/heckstossstange-passend-fuer-bmw-3er-e46-hsk270.html"
+     },
+     "note": "With Teilegutachten. Holes for parking sensors are not drilled. Delivery 4 to 5 weeks.",
+     "qty": 1
+    },
+    {
+     "name": "Sport rear bumper",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV136691",
+     "fits": "Sedan 1998-2005.",
+     "price_eur": 263.9,
+     "url": "https://www.jaimemavoiture.fr/en/tuning-parts-bmw-series-3-e46-sedan/126691-sport-rear-bumper-for-bmw-e46-sedan-1998-2005.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Polypropylene. No approval on the page: ask. In stock when checked. The shop delivers to Spain.",
+     "qty": 1
+    },
+    {
+     "name": "Sport rear bumper + ABE",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says sedan.",
+     "price_eur": 364.2,
+     "url": "https://www.ebay.de/itm/940042568239",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": null
+     },
+     "note": "ABE in the title: ask for the paper. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    }
+   ]
+  },
+  "arches-bolt": {
+   "title": "Bolt-on wheel arches",
+   "germany": "No overfenders made for the sedan with a document were found. TÜV must approve them as a single case. Only the glued universal strips come with a TÜV release.",
+   "spain": "A reform: wider wheel arches ('pasos de rueda ensanchados') are named in code 8.52. Project, final certificate, report of conformity and workshop certificate. Wider wheels or spacers under them are a second reform (4.4). Cutting the original arch is a body change (8.51). Screw heads and edges must be rounded. A narrow plastic strip that is only glued on can pass as a trim: ask your ITV.",
+   "reforma": "yes",
+   "code": "8.52 (wheels: 4.4)",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    },
+    {
+     "title": "bmw-syndikat parts list: body kits",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_bodykit_307_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "FENDER-X strips, set of 4",
+     "maker": "RDX",
+     "ref": "SW9605",
+     "fits": "Universal, 4 x 150 cm, cut to length.",
+     "price_eur": 72.09,
+     "url": "https://www.tuning-parts24.de/p/rdx-universal-radlaufverbreiterungen-fender-x-kotfluegelverbreiterung.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rdx-universal-radlaufverbreiterungen-fender-x-kotfluegelverbreiterung.html"
+     },
+     "note": "The mild option: soft plastic, glued with 3M tape, no drilling. TÜV release, no entry needed in Germany by the shop's text.",
+     "qty": 1
+    },
+    {
+     "name": "Bolt-on flares 50 mm, 2 pairs, black fibreglass",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "Universal, 84 x 29 cm, 50 mm wider on each side.",
+     "price_eur": 130.99,
+     "url": "https://gramsstyling.com/eu/products/universal-fender-flares-50mm",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "You cut and fit them yourself. The rear ones must follow the edge of the back door. No approval. Orders for the EU ship from a workshop in the EU.",
+     "qty": 1
+    },
+    {
+     "name": "M3 style flares, full set with door pieces",
+     "maker": "HARD Motorsport",
+     "ref": "e46flare4d-full",
+     "fits": "Made for the sedan and Touring, before and after the facelift.",
+     "price_eur": null,
+     "url": "https://www.turnermotorsport.com/p-556669-hard-motorsport-m3-style-motorsport-fender-flares-bmw-e46-sedan-touring",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "The only set found that is made for four doors. 499 US dollars, shop in the USA: add shipping and customs. Plastic, fixed with rivets. Only the web search result was read: the shop page could not be opened automatically.",
+     "qty": 1
+    },
+    {
+     "name": "Wide body kit, front and rear",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says sedan.",
+     "price_eur": 285,
+     "url": "https://www.ebay.de/itm/407424460779",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "No document found. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "Wide front flares V2, black fibreglass",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "Coupé 1998-2006 only, not the sedan.",
+     "price_eur": 263.99,
+     "url": "https://gramsstyling.com/eu/products/bmw-e46-coupe-version-2-wide-front-wings-fender-flares",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Listed for the look. From-price.",
+     "qty": 1
+    }
+   ]
+  },
+  "lip-race": {
+   "title": "Race splitter",
+   "germany": "With an ABE no entry. With a Teilegutachten, TÜV must check it. A universal splitter without a document needs a single approval.",
+   "spain": "A splitter changes the bumper or adds a spoiler: treat it as a reform, code 8.52. Project, final certificate, report of conformity and workshop certificate. Flat splitters with a hard front edge are risky: a sharp edge is a serious defect at the ITV. Rounded plastic is easier than carbon or metal.",
+   "reforma": "yes",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Front lip Race",
+     "maker": "Rieger",
+     "ref": "K00050117",
+     "fits": "Sedan up to the facelift, bumper without M-Technik.",
+     "price_eur": 229,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontlippe-Race-Limousine-Rieger-Tuning-passend-fuer-BMW-E46::175958.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontlippe-Race-Limousine-Rieger-Tuning-passend-fuer-BMW-E46::175958.html"
+     },
+     "note": "Best match: a race lip for the standard bumper of your car, with Teilegutachten. 35 euro extra for the big parcel in Germany.",
+     "qty": 1
+    },
+    {
+     "name": "Front spoiler extension",
+     "maker": "Kerscher",
+     "ref": "KER-3067000KER",
+     "fits": "Sedan 1998-2002, bumper without M-Technik.",
+     "price_eur": 285.01,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontspoileransatz-Limousine-Kerscher-Tuning-passend-fuer-BMW-E46::562371.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/Frontspoileransatz-Limousine-Kerscher-Tuning-passend-fuer-BMW-E46::562371.html"
+     },
+     "note": "Entry free in Germany by the shop's text; it does not name the paper, so ask.",
+     "qty": 1
+    },
+    {
+     "name": "Racelook front lip",
+     "maker": "JMS",
+     "ref": "272401",
+     "fits": "Sedan and Touring up to the facelift.",
+     "price_eur": 95.2,
+     "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/JMS-Racelook-Frontlippe-Style-passend-fuer-BMW-E46::138817.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.jms-fahrzeugteile.de/Aerodynamik-Styling/BMW-Tuning/E46/JMS-Racelook-Frontlippe-Style-passend-fuer-BMW-E46::138817.html"
+     },
+     "note": "With Teilegutachten. Offer until 28 January 2027, before that 199 euro.",
+     "qty": 1
+    },
+    {
+     "name": "Blade for the M bumper, 2 pieces",
+     "maker": "Rieger",
+     "ref": "SW309605",
+     "fits": "Sedan 02/1998-12/2001 with M-Technik bumper and Rieger lip 50118.",
+     "price_eur": 73.02,
+     "url": "https://www.tuning-parts24.de/p/rieger-spoilerschwert-passend-fuer-bmw-3er-e46-limousine-02-1998-12-2001.html",
+     "approval": {
+      "type": "ABE",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rieger-spoilerschwert-passend-fuer-bmw-3er-e46-limousine-02-1998-12-2001.html"
+     },
+     "note": "Only valid together with the Rieger lip, which has a Teilegutachten and costs 171.91 euro.",
+     "qty": 1
+    },
+    {
+     "name": "Front spoiler, fibreglass",
+     "maker": "RDX",
+     "ref": "SW8320",
+     "fits": "Sedan and Touring up to 2002, bumper without M-Technik.",
+     "price_eur": 141.09,
+     "url": "https://www.tuning-parts24.de/p/rdx-frontspoiler-passend-fuer-bmw-e46-limousine-touring-bis-2002.html",
+     "approval": {
+      "type": "TÜV",
+      "number": null,
+      "url": "https://www.tuning-parts24.de/p/rdx-frontspoiler-passend-fuer-bmw-e46-limousine-touring-bis-2002.html"
+     },
+     "note": "With Teilegutachten.",
+     "qty": 1
+    },
+    {
+     "name": "Flat splitter 169 cm, black fibreglass",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "Universal, you cut it to shape.",
+     "price_eur": 196.99,
+     "url": "https://gramsstyling.com/eu/products/universal-front-bumper-splitter-lip-169cm",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "The real race look. Without support rods; with one pair 232.99 euro. Fixed with rivets or M6 bolts. No approval. Orders for the EU ship from a workshop in the EU.",
+     "qty": 1
+    }
+   ]
+  },
+  "roof-louvre": {
+   "title": "Rear window louvre",
+   "germany": "No louvre for the rear window of the sedan was found. A cover with a paper from the maker needs no entry; a material report (Materialgutachten) is not an approval.",
+   "spain": "The manual does not name louvres. A part screwed or bonded over the rear window is an added exterior element: code 8.52, with project, report and workshop certificate. It can be free only if it is a glued non-metal trim, or if it goes on and off without tools. Your ITV decides. It must not hide the third brake light.",
+   "reforma": "depends",
+   "code": "8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "Reglamento General de Vehículos, consolidated text (articles 15 to 17)",
+     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826"
+    },
+    {
+     "title": "bmw-syndikat parts list: spoilers",
+     "url": "https://www.bmw-syndikat.de/bmw-teile_spoiler_26_36.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "Rear window cover, ABS",
+     "maker": "Rieger",
+     "ref": "SW309047",
+     "fits": "Sedan 02/1998-12/2001.",
+     "price_eur": 83.42,
+     "url": "https://www.tuning-parts24.de/p/rieger-heckscheibenblende-passend-fuer-bmw-3er-e46-limousine-02-1998-12-2001.html",
+     "approval": {
+      "type": "unknown",
+      "number": null,
+      "url": null
+     },
+     "note": "A cover at the top of the window, not a louvre. Only allowed with a wing that has its own third brake light. With a paper, no entry in Germany by the shop's text.",
+     "qty": 1
+    },
+    {
+     "name": "Rear window spoiler, gloss black",
+     "maker": null,
+     "ref": null,
+     "fits": "The title says sedan 98-05.",
+     "price_eur": 46.8,
+     "url": "https://www.ebay.de/itm/366503178128",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "A cover, not a louvre. No document found. Check that the third brake light stays free. Price and title come from the bmw-syndikat list, which can be some weeks old. The eBay page itself was not opened.",
+     "qty": 1
+    },
+    {
+     "name": "Roof spoiler, polyurethane",
+     "maker": "Jaimemavoiture",
+     "ref": "JMV137002",
+     "fits": "Sedan.",
+     "price_eur": 114,
+     "url": "https://www.jaimemavoiture.fr/en/nouveaux/127002-bmw-3-series-e46-sedan-roof-spoiler.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Not a louvre. Unpainted. No approval on the page. On back order when checked. The shop delivers to Spain.",
+     "qty": 1
+    },
+    {
+     "name": "Louvred rear side windows, polycarbonate, pair",
+     "maker": "Plastics 4 Performance",
+     "ref": null,
+     "fits": "Coupé only, not the sedan.",
+     "price_eur": null,
+     "url": "https://www.plastics4performance.com/bmw-e46-coupe-louvered-lexan-polycarbonate-rear-quarter-window-pair",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "From 46.80 British pounds. Listed for the look.",
+     "qty": 1
+    },
+    {
+     "name": "Louvre covers for the rear side windows, ABS",
+     "maker": null,
+     "ref": null,
+     "fits": "Sedan 1998-2005 by the search result.",
+     "price_eur": null,
+     "url": "https://www.ebay.de/itm/167956393839",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Glued on, no change to the glass. Only the web search result was read: the shop page could not be opened automatically.",
+     "qty": 1
+    }
+   ]
+  },
+  "hood-gtr": {
+   "title": "GTR bonnet with vents",
+   "germany": "No approved GTR bonnet for the sedan was found. A material report (Materialgutachten) is not an approval. TÜV must approve it as a single case.",
+   "spain": "A different bonnet is a reform: code 8.51 (body) or 8.52 (exterior parts), with project, report and workshop certificate. If you keep the original bonnet and only cut openings that do not touch the structure, no project is needed, but the report of conformity must say so. Edges must not be sharp.",
+   "reforma": "yes",
+   "code": "8.51 / 8.52",
+   "sources": [
+    {
+     "title": "Manual de Reformas de Vehículos, Rev. 7, 2nd correction (January 2026, the version in force)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/Documents/Manual%20de%20Reformas%20de%20Veh%C3%ADculos%20Revisi%C3%B3n%207.2.pdf"
+    },
+    {
+     "title": "ITV inspection manual v7.9 (in force since 1 January 2026)",
+     "url": "https://industria.gob.es/Calidad-Industrial/vehiculos/itv1/Manual%20de%20procedimiento%20de%20inspecci%C3%B3n/Manual%20de%20procedimiento%20de%20inspeccion%20de%20estaciones%20ITV-V%207.9_final2.pdf"
+    },
+    {
+     "title": "StVZO § 19: when a change ends the approval of the car",
+     "url": "https://www.gesetze-im-internet.de/stvzo_2012/__19.html"
+    }
+   ],
+   "products": [
+    {
+     "name": "GTR bonnet, fibreglass",
+     "maker": "Duraflex",
+     "ref": null,
+     "fits": "E46 with four doors, 1999-2001.",
+     "price_eur": null,
+     "url": "https://www.vividracing.com/19992001-bmw-series-e46-4dr-duraflex-gtr-hood-piece-p-155872564.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "The only GTR bonnet found for the early sedan. Shop in the USA, no price seen. Bonnet pins are required. Only the web search result was read: the shop page could not be opened automatically.",
+     "qty": 1
+    },
+    {
+     "name": "Carbon bonnet, sedan",
+     "maker": "Edenhofer Motorsport",
+     "ref": "EM10122",
+     "fits": "Sedan, before and after the facelift by the name: order the early one.",
+     "price_eur": 1379,
+     "url": "https://edenhofer-motorsport.de/Carbon-Motorhaube-passend-fuer-BMW-E46-Limousine-FL-VFL-Powerdome-Option/EM10122",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "From-price. Power dome and grilles as an option. Comes with a material report only. The shop ships worldwide on request.",
+     "qty": 1
+    },
+    {
+     "name": "Carbon GTR bonnet",
+     "maker": "Edenhofer Motorsport",
+     "ref": "EM10121",
+     "fits": "Coupé (not M3) only, not the sedan.",
+     "price_eur": 1679,
+     "url": "https://edenhofer-motorsport.de/Carbon-Motorhaube-passend-fuer-BMW-E46-Coupe-GTR-kein-M3/EM10121",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "Listed for the look. Comes with a material report only.",
+     "qty": 1
+    },
+    {
+     "name": "Side bonnet vents",
+     "maker": "BimmerWorld",
+     "ref": "100.41.536.0015",
+     "fits": "All E46 by the shop.",
+     "price_eur": null,
+     "url": "https://www.bimmerworld.com/Body-Aero/BimmerWorld-Side-Hood-Vents-E36-E46.html",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "To cut into the original bonnet. 189.99 US dollars, shop in the USA, out of stock when checked.",
+     "qty": 1
+    },
+    {
+     "name": "Bonnet vent, black fibreglass",
+     "maker": "GRAMS Styling",
+     "ref": null,
+     "fits": "Universal.",
+     "price_eur": 101.99,
+     "url": "https://gramsstyling.com/eu/products/universal-bonnet-vent-dmax-style",
+     "approval": {
+      "type": "none",
+      "number": null,
+      "url": null
+     },
+     "note": "To cut into the original bonnet. No approval. Orders for the EU ship from a workshop in the EU.",
+     "qty": 1
+    }
+   ]
   }
  }
 }

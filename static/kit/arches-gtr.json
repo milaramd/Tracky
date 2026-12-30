@@ -4,5 +4,6 @@
  "name": "M3 GTR style flared arches",
  "replaces": [],
  "note": "+38 mm per side; needs wheels with a low ET and an entry in the papers",
- "triangles": 9412
+ "triangles": 9412,
+ "facts": "arches-bolt"
 }

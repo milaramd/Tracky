@@ -13,11 +13,11 @@ X = lambda u: np.abs(PL(u)[:, 0]); LIP = 'bumper-front__splitter'
 def csl():
     p = Part(); u = spaced(.352, .800, 40, lambda t: 1 + 1.2 * np.exp(-((t - .352) / .05) ** 2)); x = X(u); t = (u - u[0]) / np.ptp(u); f = skin('front-m3'); g = skin('front-csl'); zb = .1475 + .012 * ss(.70, .84, x); zt = zb + .018 + .052 * ss(0, .20, t); sk = lambda z: smooth(u, np.fmax(f(u, z), g(u, z)), 21); top = sk(zt); zm = zt - .50 * (zt - zb); low = np.maximum(sk(zb + .016), sk(zb + .024)); o = np.maximum(.056 - .024 * ss(.35, 1, t) - .034 * ss(.70, .84, x), low + .015); m = np.maximum(top + .35 * (o - top), sk(zm) + .006)
     q = sec((top - .012, zt), (top + .0035, zt), (m, zm), (o, zb + .007), (o, zb), (o - .050, zb), (o - .060, zb + .013)); solid(p, LIP, 'carbon', u, q, [.0025, .03, .003, .003, .004], [1, 2, 4, 4, 4, 2, 1, 2, 4, 1, 1], both=True)
-    p.write('lip-csl-splitters', 'lip', 'M3 CSL style corner splitters', [], 'Two carbon flaps for the lower corners of the CSL or M3 style bumper', needs=['front-csl', 'front-m3']); return p
+    p.write('lip-csl-splitters', 'lip', 'M3 CSL style corner splitters', [], 'Two carbon flaps for the lower corners of the CSL or M3 style bumper', needs=['front-csl', 'front-m3'], facts='lip-race'); return p
 def mtech():
     p = Part(); u = spaced(-.980, .980, 116, dens((.462, .05, 2.2), (.80, .15, .5))); x = X(u); foot = ss(.405, .468, x); side = ss(.70, .84, x); e = np.clip((.980 - np.abs(u)) / .10, .0, 1); k = np.sqrt(1 - (1 - e) ** 2); zL = .200 - .032 * foot + .014 * side; d = .015 + .011 * foot - .034 * side; o = d + .008 + (.034 + .008 * foot) * k
     q = sec((d - .055, zL + .001), (d - .004, zL - .001), (d + .0035, zL + .004), (d + .0035, zL + .020), (d + .0065, zL + .020), (d + .009, zL + .004), (o, zL - .008), (o, zL - .013), (d - .055, zL - .006)); solid(p, LIP, 'carbon', u, q, [.003, .002, .0012, .0012, .012, .0025, .0025], [1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 1, 2, 1, 2, 2])
-    p.write('lip-m-tech', 'lip', 'M-Tech style carbon lip', [], 'One piece, follows the stepped lower edge of the M-Tech bumper', needs='front-m-tech'); return p
+    p.write('lip-m-tech', 'lip', 'M-Tech style carbon lip', [], 'One piece, follows the stepped lower edge of the M-Tech bumper', needs='front-m-tech', facts='front-lip'); return p
 def rod(p, a, b, r=.0042):
     """turnbuckle between two points: rod, hexagon sleeve, two eyes"""
     L = np.linalg.norm(b - a); ax = unit(b - a); p.both('bumper-front__rods', 'steelbolt', *lathe([(r, L), (r, 0)][::-1], a, ax, n=10)); p.both('bumper-front__rods', 'lip', *lathe([(0, .30 * L), (.0075, .30 * L), (.0075, .30 * L), (.0075, .46 * L), (.0075, .46 * L), (0, .46 * L)], a, ax, n=6))
@@ -37,12 +37,12 @@ def race():
 def street():
     p = Part(); u = spaced(-.955, .955, 108, dens((.80, .16, 1.2))); a = np.abs(u); f = skin(None); b = smooth(u, np.fmax(f(u, .212), f(u, .218)), 41); x = X(u); up = ss(.70, .91, a); z = .2064 - .0065 * ss(.66, .76, x); o = b + .050 - .012 * up; h = .004 + .058 * up
     q = sec((b - .09, z), (o - .006, z), (o - .0045, z + h), (o, z + h), (o + .0015, z - .008), (b - .09, z - .008)); solid(p, LIP, 'lip', u, q, [.010, .0015, .0015, .0035], [3, 3, 3, 1, 1, 1, 4, 2, 2])
-    p.write('lip-street', 'lip', 'Street chin lip', [], 'Satin black, ends turned up; screws under the original bumper', needs=None); return p
+    p.write('lip-street', 'lip', 'Street chin lip', [], 'Satin black, ends turned up; screws under the original bumper', needs=None, facts='front-lip'); return p
 def schnitzer():
     p = Part(); u = spaced(-.966, .966, 124, dens((.42, .10, 1.2), (.80, .14, .6))); a = np.abs(u); x = X(u); f = skin(None); w = ss(.30, .50, x); side = ss(.70, .84, x)
     zt = .226 + .034 * ss(.46, .66, x); top = smooth(u, np.fmax.reduce([f(u, zt + v) for v in (-.006, 0, .006)]), 41); zb = .190 - .038 * w + .004 * side; d = np.maximum(top + .010, .010 + .014 * w - .040 * side); y = zb + .30 * (zt - zb)
     q = sec((top - .010, zt), (top + .0035, zt), (d - .004, y + .012), (d, zb + .004), (d - .003, zb), (d - .060, zb + .003)); solid(p, LIP, 'paint', u, q, [.0025, .06, .006, .004], [1, 2, 5, 4, 3, 2, 1, 2, 2])
-    p.write('lip-schnitzer', 'lip', 'AC Schnitzer style front spoiler', [], 'Painted add-on for the original bumper, with the wave in the lower edge', needs=None); return p
+    p.write('lip-schnitzer', 'lip', 'AC Schnitzer style front spoiler', [], 'Painted add-on for the original bumper, with the wave in the lower edge', needs=None, facts='front-lip'); return p
 def canard(p, z0, z1, u0=.812, u1=.975, w=.095, th=.0035):
     """curved dive plane: rises to the rear, outer edge turned up; the root lies inside every bumper it fits"""
     n = 14; m = 7; s = np.linspace(0, 1, n * D + 1); t = np.linspace(0, 1, m * D + 1); u = u0 + (u1 - u0) * s; z = z0 + (z1 - z0) * s ** 1.55; c, nn = PL(u), PL.n(u); root = np.nanmin([skin(i)(u, z) for i in FIT], 0) - .004; reach = w * (.06 + .94 * np.minimum(s / .72, 1)) * (1 - .22 * ss(.72, 1, s)); d = root[:, None] + (reach - root)[:, None] * t; zz = z[:, None] + (.020 * ss(0, .6, s))[:, None] * ss(.55, 1, t) ** 1.4 + .010 * s[:, None] * t

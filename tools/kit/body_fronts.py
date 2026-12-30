@@ -71,7 +71,7 @@ def gtr():
     t = np.linspace(0, 1, 13); z = .431 - .108 * t; y0 = place(np.array([[-.352, .431]]), 0)[0][0, 1]; y = y0 + .004 - .024 * np.sin(np.pi * np.minimum(t * .62, 1)); T = np.stack([np.stack([np.full(13, -.352 + a), y + b, z], 1) for a, b in ((-.019, 0), (-.019, -.003), (.019, -.003), (.019, 0), (-.019, 0))], 1)   # tow strap
     for k, m in enumerate(([-1, 0, 0], [0, -1, .2], [1, 0, 0], [0, 1, 0])): V, _, F = gridmesh(T[:, k:k + 2]); p.add('bumper-front__tow-strap', 'red', V, np.tile(unit(np.array(m, float)), (len(V), 1)), F)
     p.add('bumper-front__tow-strap', 'red', T[-1, :4], np.tile([0, 0, -1.], (4, 1)), [[0, 1, 2], [0, 2, 3]])
-    plate_and_holder(p, -2.1535, .4300, depth=.030, wz=.0585); p.write('front-gtr', 'front', 'M3 GTR style front bumper', REP, 'Meshed brake ducts instead of fog lamps, red tow strap; track look'); return p
+    plate_and_holder(p, -2.1535, .4300, depth=.030, wz=.0585); p.write('front-gtr', 'front', 'M3 GTR style front bumper', REP, 'Meshed brake ducts instead of fog lamps, red tow strap; track look', facts='front-street'); return p
 def street():
     p = Part(); U = spaced(-1.075, 1.075, 120, dens((.62, .10, 1.0), (.79, .09, 1.3)))
     def Lc(u, x):
@@ -94,7 +94,7 @@ def german():
     wire(p, place, mid, .018, .0165, .0012)
     for s in (1, -1): x = np.linspace(.366, .600, 16); fin(p, 'chrome', place(np.stack([s * x, .2602 + 0 * x], 1), .010)[0], np.array([0, 0, .0026]), .030)
     strip(p, 'bumper-front__moulding', shell(Lc, None, [.007, .8, .35, .06, .05, .022], [1] * 13, U)[1], U, mat='paint'); plate_and_holder(p, -2.1445, .4105)
-    p.write('front-german', 'front', '2000s German style front bumper', ['bumper-front'], 'Smooth one-piece look in body colour; keeps the original fog lamps'); return p
+    p.write('front-german', 'front', '2000s German style front bumper', ['bumper-front'], 'Smooth one-piece look in body colour; keeps the original fog lamps', facts='front-street'); return p
 ALL = {'front-german': german, 'front-csl': csl, 'front-gtr': gtr, 'front-street': street}
 if __name__ == '__main__':
     for k in sys.argv[1:] or ALL: ALL[k]()
