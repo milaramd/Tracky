@@ -40,16 +40,16 @@ export class Build {
     this.s.scene.add(m); this.s.meshes.push(m); if (!this.s.zoneMeshes.has(zone)) this.s.zoneMeshes.set(zone, []); this.s.zoneMeshes.get(zone).push(m); this.fitted.push(m); return m;
   }
   /** The car's own material of that name, so that paint, glass and chrome always match; otherwise the one from the file. */
-  material(m) {
-    const own = this.mats ??= new Map(); if (own.has(m.name)) return own.get(m.name);
-    const car = this.s.meshes.find(x => !x.userData.kit && x.userData.mat === m.name)?.userData.base, use = car && !/^rim/.test(m.name) ? car : m.clone(); use.name = m.name; if (!use.userData.surface) surface(use, false); own.set(m.name, use); return use;
+  material(m, name = m.name) {
+    const own = this.mats ??= new Map(); if (own.has(name)) return own.get(name);
+    const car = this.s.meshes.find(x => !x.userData.kit && x.userData.mat === name)?.userData.base, use = car && !/^rim/.test(name) ? car : m.clone(); use.name = name; if (!use.userData.surface) surface(use, false); own.set(name, use); return use;
   }
   each(scene, f) { scene.traverse(o => { if (!o.isMesh) return; const node = (o.name.includes('__') ? o.name : o.parent.name).replace(/_\d+$/, ''), [zone, detail = ''] = node.split('__'); if (!o.userData.baked) { o.geometry = o.geometry.clone().applyMatrix4(o.matrixWorld); o.userData.baked = true; } f(o, zone, detail); }); }
   fit(scene) { this.each(scene, (o, zone, detail) => this.add(o.geometry, this.material(o.material), zone, detail)); }
   mount(k, scene, rear = scene) {
     const tyre = { f: this.tyre(k.tyre), r: this.tyre(k.rear?.tyre ?? k.tyre) }, rubber = this.material(Object.assign(new T.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .88 }), { name: 'tyre' }));
     for (const [c, side] of CORNERS) {
-      this.each(c[0] === 'r' ? rear : scene, (o, zone, detail) => { const m = this.add(o.geometry, this.material(o.material), 'wheel', `${detail}-${c}`); m.userData.corner = c; });
+      this.each(c[0] === 'r' ? rear : scene, (o, zone, detail) => { const m = this.add(o.geometry, this.material(o.material, o.material.name === 'lip' ? 'rim-lip' : undefined), 'wheel', `${detail}-${c}`); m.userData.corner = c; });
       const m = this.add(tyre[c[0]].geometry, rubber, 'tyre', c); m.userData.corner = c; m.userData.radius = tyre[c[0]].radius;
     }
     const mid = s => { const box = new T.Box3(); this.each(s, o => { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox); }); return (box.min.x + box.max.x) / 2; }; this.wheelMid = { f: mid(scene), r: mid(rear) };
@@ -87,7 +87,7 @@ export class Build {
     set('paint', m => { m.color.set(b.paint ?? s.carPaint ?? '#0b0b0d'); Object.assign(m, { iridescence: 0 }, FINISH[b.finish]?.[1] ?? FINISH.gloss[1]); m.needsUpdate = true; });
     const [, hex, metal, rough] = RIMS[b.rim ?? this.kit.get(b.wheel)?.colours?.[0]] ?? RIMS.silver;
     for (const n of ['rim', 'rim-dark']) set(n, m => { if (!m.userData.was) m.userData.was = [m.color.getHex(), m.metalness, m.roughness]; if (!b.wheel && !b.rim) { const w = m.userData.was; m.color.set(w[0]); m.metalness = w[1]; m.roughness = w[2]; } else { m.color.set(hex); if (n === 'rim-dark') m.color.multiplyScalar(.45); m.metalness = metal; m.roughness = rough; } });
-    set('lip', m => { const c = RIMS[b.lip] ?? RIMS.chrome; m.color.set(c[1]); m.metalness = c[2]; m.roughness = c[3]; });
+    set('rim-lip', m => { const c = RIMS[b.lip] ?? RIMS.chrome; m.color.set(c[1]); m.metalness = c[2]; m.roughness = c[3]; });
     // window surrounds: bright or black. Kidneys and lamps are chrome too, so the surrounds get a material of their own
     for (const m of s.meshes) {
       const u = m.userData; if (u.kit) continue;
