@@ -1,0 +1,9 @@
+{
+ "id": "lip-m-tech",
+ "slot": "lip",
+ "name": "M-Tech style carbon lip",
+ "replaces": [],
+ "note": "One piece, follows the stepped lower edge of the M-Tech bumper",
+ "needs": "front-m-tech",
+ "triangles": 5144
+}

@@ -1,0 +1,15 @@
+{
+ "id": "lip-race",
+ "slot": "lip",
+ "name": "Race splitter with rods",
+ "replaces": [],
+ "note": "Flat carbon board with side fences and support rods; track use only",
+ "needs": [
+  "front-m3",
+  "front-csl",
+  "front-gtr",
+  "front-m-tech",
+  "front-german"
+ ],
+ "triangles": 4448
+}

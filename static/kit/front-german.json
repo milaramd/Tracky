@@ -1,0 +1,10 @@
+{
+ "id": "front-german",
+ "slot": "front",
+ "name": "2000s German style front bumper",
+ "replaces": [
+  "bumper-front"
+ ],
+ "note": "Smooth one-piece look in body colour; keeps the original fog lamps",
+ "triangles": 23466
+}

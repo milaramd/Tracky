@@ -1,0 +1,16 @@
+{
+ "id": "canards-single",
+ "slot": "canards",
+ "name": "Carbon canards, single",
+ "replaces": [],
+ "note": "One dive plane per corner; screwed through the bumper",
+ "needs": [
+  "front-m3",
+  "front-csl",
+  "front-gtr",
+  "front-m-tech",
+  "front-street",
+  "front-german"
+ ],
+ "triangles": 1008
+}

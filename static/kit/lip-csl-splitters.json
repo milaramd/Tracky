@@ -1,0 +1,12 @@
+{
+ "id": "lip-csl-splitters",
+ "slot": "lip",
+ "name": "M3 CSL style corner splitters",
+ "replaces": [],
+ "note": "Two carbon flaps for the lower corners of the CSL or M3 style bumper",
+ "needs": [
+  "front-csl",
+  "front-m3"
+ ],
+ "triangles": 4260
+}
