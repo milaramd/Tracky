@@ -1,5 +1,5 @@
 """Skirts and small body parts. python3 -P tools/kit/body_misc.py [id ...]"""
-import sys; sys.path.insert(0, '/home/claude/e46/tools/kit'); from body_lib import *; import body_front as BF
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *; import body_front as BF
 def skirts():
     p = Part(); n = 84; t = np.linspace(0, 1, n * D + 1); y = -.985 + t * (.9915 + .985); xb = np.interp(y, [-.99, -.5, 0, .4, .7, .98], [.8365, .8385, .8425, .8460, .8468, .8455]); xb = np.convolve(np.pad(xb, 40, mode='reflect', reflect_type='odd'), np.hanning(81) / np.hanning(81).sum(), 'valid')
     w = ss(-.86, -.42, y) * (1 - ss(.50, .86, y)); zc = .243 + .021 * ss(-.90, -.15, y) - .026 * ss(.40, .90, y); zb = np.interp(y, [-.99, .98], [.1500, .1640])

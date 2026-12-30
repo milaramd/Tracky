@@ -6,5 +6,10 @@
   "exhaust-rear__tips"
  ],
  "note": "For the original or M-Tech style rear bumper",
- "triangles": 1512
+ "triangles": 1512,
+ "needs": [
+  null,
+  "rear-m-tech",
+  "rear-facelift"
+ ]
 }

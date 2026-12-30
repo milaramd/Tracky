@@ -27,5 +27,8 @@
   "tyre": "255/35 R18",
   "file": "wheel-m-double-18-rear",
   "triangles": 14048
- }
+ },
+ "kinds": [
+  "multi"
+ ]
 }

@@ -29,5 +29,9 @@
   "tyre": "255/40 R17",
   "file": "wheel-deep-17-rear",
   "triangles": 13750
- }
+ },
+ "kinds": [
+  "spoke",
+  "split"
+ ]
 }

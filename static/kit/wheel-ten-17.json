@@ -21,5 +21,8 @@
   "wheel"
  ],
  "note": "",
- "triangles": 13996
+ "triangles": 13996,
+ "kinds": [
+  "multi"
+ ]
 }

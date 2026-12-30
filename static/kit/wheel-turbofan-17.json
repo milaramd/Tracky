@@ -29,5 +29,8 @@
   "tyre": "255/40 R17",
   "file": "wheel-turbofan-17-rear",
   "triangles": 14390
- }
+ },
+ "kinds": [
+  "aero"
+ ]
 }

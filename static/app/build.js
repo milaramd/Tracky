@@ -3,7 +3,7 @@
 import * as T from '../vendor/three.js';
 import { surface } from './grime.js';
 
-export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, debadge: false, wood: false, parts: {} };
+export const STOCK = { paint: null, finish: 'gloss', trim: 'chrome', front: 0, rear: 0, camberF: 0, camberR: 0, spaceF: 0, spaceR: 0, wheel: null, rim: null, lip: null, caliper: null, tintF: 0, tintR: 0, smoke: 0, clearInd: false, lamps: false, bulb: 'halogen', debadge: false, wood: false, parts: {} };
 export const FINISH = {
   gloss: ['Gloss', { metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.45 }],
   metallic: ['Metallic', { metalness: .72, roughness: .36, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.1 }],
@@ -13,6 +13,7 @@ export const FINISH = {
   chrome: ['Chrome', { metalness: 1, roughness: .04, specularIntensity: 1, clearcoat: 0, clearcoatRoughness: 0, envMapIntensity: 1.2 }],
 };
 export const RIMS = { silver: ['Silver', '#b9bcc0', .8, .34], graphite: ['Graphite', '#3a3d42', .8, .36], black: ['Gloss black', '#08080a', .3, .22], matte: ['Matte black', '#0d0d0f', .1, .7], gold: ['Gold', '#b08436', .85, .34], bronze: ['Bronze', '#6d4a2c', .8, .4], white: ['White', '#e6e6e2', .1, .38], chrome: ['Polished', '#d6d8da', 1, .1] };
+export const BULBS = { halogen: ['Halogen', 0xffdca8, 0xfff1d6], xenon: ['Xenon', 0xe6efff, 0xd3e3ff] };   // name, side light, beam
 const AXLE = 1.3625, HUB = .782, CORNERS = [['fl', 1, AXLE], ['fr', -1, AXLE], ['rl', 1, -AXLE], ['rr', -1, -AXLE]];
 
 export class Build {
@@ -103,12 +104,15 @@ export class Build {
       m.opacity = smoke(m, b.lamps ? .6 : 0);
       m.emissive.set(b.lamps ? 0xff1206 : 0); m.emissiveIntensity = b.lamps ? 1.6 : 0;
     });
+    set('lens-red', m => { m.color.set(0x8c0405).lerp(new T.Color(0x120303), b.smoke / 100); m.opacity = smoke(m); });   // over LEDs: does not glow itself
     set('tailamber', m => { m.color.set(b.clearInd ? 0xd8dadc : 0xe06a10).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
     set('tailclear', m => { m.color.set(0xd9dbdb).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
     set('amber', m => { m.userData.was ??= m.color.getHex(); m.color.set(b.clearInd ? 0xdfe3e6 : m.userData.was); const opacity = stockOpacity(m); m.opacity = b.clearInd ? .35 : opacity; });
-    this.lamps(b.lamps);
+    // the parts that light up in tuned lamps; lamps 'side' lights them without the beam
+    for (const [name, lit] of Object.entries({ halo: BULBS[b.bulb]?.[1] ?? BULBS.halogen[1], 'led-white': 0xeef4ff, 'led-red': 0xff1408 })) set(name, m => { m.emissive.set(b.lamps ? lit : 0); m.emissiveIntensity = b.lamps ? 2.4 : 0; });
+    this.lamps(b.lamps === true, (BULBS[b.bulb] ?? BULBS.halogen)[2]);
   }
-  lamps(on) {
+  lamps(on, color) {
     if (on && !this.glow) {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,250,235,.75)'); g.addColorStop(.35, 'rgba(255,240,210,.18)'); g.addColorStop(1, 'rgba(255,235,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
       const map = new T.CanvasTexture(c), beam = document.createElement('canvas'); beam.width = 96; beam.height = 192; const y = beam.getContext('2d'), I = y.createImageData(96, 192);
@@ -132,6 +136,6 @@ export class Build {
       spot(1, 'headlight-l', .75, 0xfff1d6); spot(1, 'headlight-r', .75, 0xfff1d6); spot(-1, 'taillight-l', .36, 0xff2a14); spot(-1, 'taillight-r', .36, 0xff2a14); this.s.scene.add(this.glow);
       this.beam = new T.Mesh(new T.PlaneGeometry(5.6, 9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(beam), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 })); this.beam.rotation.set(-Math.PI / 2, 0, Math.PI); this.beam.position.set(0, .006, 6.6); this.beam.raycast = () => {}; this.s.ground.add(this.beam);
     }
-    if (this.glow) { this.glow.visible = this.beam.visible = !!on; }
+    if (this.glow) { this.glow.visible = this.beam.visible = on; for (const s of this.glow.children) if (s.position.z > 0) s.material.color.set(color); this.beam.material.color.set(color); }
   }
 }

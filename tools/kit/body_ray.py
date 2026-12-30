@@ -1,5 +1,5 @@
 """body_ray.py out.png "id,id" view[:opts] ... : quick ray-traced look (embree, a few seconds). opts: g grey paint, s stripes, z zebra only, + only the part; views as in body_shot.py"""
-import sys, json, re, numpy as np, cv2; sys.path.insert(0, '/home/claude/e46/tools/kit'); import body_lib as L, os, struct
+import sys, json, re, numpy as np, cv2; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import body_lib as L, os, struct
 from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
 src = open(L.R + 'tools/kit/body_shot.py').read(); exec(src[src.index('V = {'):src.index('class H(')])
 COL = {'paint': (.012, .012, .014, 1), 'trim': (.02, .02, .021, .25), 'gap': (.004, .004, .004, 0), 'chrome': (.75, .76, .78, 2), 'lens': (.6, .65, .7, .8), 'amber': (.8, .22, .01, .5), 'plate': (.7, .7, .68, .1), 'tail': (.35, .012, .01, .6), 'tailamber': (.6, .2, .03, .6), 'tailclear': (.6, .62, .62, .8), 'tailred': (.2, .006, .006, .3), 'glass': (.02, .025, .03, 1), 'mirror': (.6, .65, .7, 2), 'tyre': (.02, .02, .02, .05), 'rim': (.45, .46, .48, .6), 'carbon': (.02, .02, .022, .9), 'lip': (.012, .012, .013, .5), 'steelbolt': (.2, .2, .2, .5), 'soot': (.012, .011, .01, .05), 'interior': (.05, .05, .05, .05), 'lighttex': (.25, .25, .26, .5), 'badge': (.3, .35, .5, .5), 'mesh': (.02, .02, .02, .3)}

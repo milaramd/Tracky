@@ -1,5 +1,5 @@
 """clearances of the body parts: tyres and ground with the body 60 mm lower, seam to the body, triangle budget"""
-import sys, glob, json; sys.path.insert(0, '/home/claude/e46/tools/kit'); from body_lib import *; import body_ray as Q
+import sys, glob, json; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *; import body_ray as Q
 TY = {'f': -1.3625, 'r': 1.3625}
 for f in sorted(glob.glob(KIT + '*.json')):
     j = json.load(open(f)); 

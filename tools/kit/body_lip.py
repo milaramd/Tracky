@@ -1,5 +1,5 @@
 """Splitter blades: front-lip (original bumper), front-lip-m3 (front-m3)"""
-import sys; sys.path.insert(0, '/home/claude/e46/tools/kit'); from body_lib import *; import body_front as BF
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *; import body_front as BF
 PL = BF.PL
 def blade(id, name, zb, db, needs, ue, reach=.047, th=.0065, inner=.12):
     p = Part(); n = 96; t = np.linspace(-1, 1, n * D + 1); u = ue * np.sign(t) * (1 - (1 - np.abs(t)) ** 1.15); a = np.abs(u); x, y = np.abs(PL(u)[:, 0]), PL(u)[:, 1]; e = np.clip((ue - a) / .070, .02, 1); k = np.sqrt(1 - (1 - e) ** 2); z = zb(u, x) - .0006; d = db(u, x); o = d + reach * (1 - .30 * ss(.70, .82, x)) * k; h = th * .5

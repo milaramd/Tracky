@@ -27,5 +27,8 @@
   "tyre": "255/35 R18",
   "file": "wheel-parallel-18-rear",
   "triangles": 13662
- }
+ },
+ "kinds": [
+  "spoke"
+ ]
 }

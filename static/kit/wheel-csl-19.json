@@ -28,5 +28,9 @@
   "tyre": "255/30 R19",
   "file": "wheel-csl-19-rear",
   "triangles": 13908
- }
+ },
+ "kinds": [
+  "mesh",
+  "multi"
+ ]
 }

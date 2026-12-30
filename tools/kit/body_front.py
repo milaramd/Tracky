@@ -1,5 +1,5 @@
 """Front bumpers: front-m-tech, front-m3, front-facelift. python3 -P tools/kit/body_front.py [id ...]"""
-import sys; sys.path.insert(0, '/home/claude/e46/tools/kit'); from body_lib import *
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *
 PL = Plan([(0,-2.1355),(.1,-2.133),(.2,-2.1255),(.3,-2.109),(.4,-2.085),(.5,-2.0495),(.55,-2.027),(.6,-2.0025),(.65,-1.973),(.7,-1.938),(.735,-1.905),(.755,-1.88),(.776,-1.85),(.794,-1.82),(.811,-1.79),(.824,-1.76),(.834,-1.73),(.841,-1.70)], 9)
 _ay = CubicSpline([.10, .204, .28, .34, .371, .407, .4525, .498, .538], [-1.737, -1.7355, -1.7325, -1.7315, -1.7305, -1.726, -1.715, -1.6965, -1.6715])   # rear edge = the car's wheel arch
 def seam(PL=PL, node='bumper-front__cover', zmin=.515, umax=1.035):

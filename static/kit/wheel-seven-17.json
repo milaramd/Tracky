@@ -21,5 +21,8 @@
   "wheel"
  ],
  "note": "",
- "triangles": 12492
+ "triangles": 12492,
+ "kinds": [
+  "spoke"
+ ]
 }
