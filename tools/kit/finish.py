@@ -35,6 +35,10 @@ def work(gid, info): return bake(gid, info, car)
 if __name__ == '__main__':
     infos = [json.load(open(f)) for f in sorted(glob.glob(K + '*.json')) if os.path.basename(f) not in ('kit.json', 'mods.json')]; infos = [i for i in infos if os.path.exists(K + i['id'] + '.glb')]
     car = [x for f in ('body', 'mech') for x in prims(R + f'static/models/{f}.glb')[2]]; todo = []
+    ids, nodes, laws = {i['id'] for i in infos}, {n for n, *_ in car}, json.load(open(R + 'data/mods.json'))['slots']; nodes |= {n.split('__')[0] for n in nodes}
+    for i in infos:      # a typo here would only show as a part that never fits, or fits inside the original one
+        bad = [x for x in np.atleast_1d(i.get('needs') or []).tolist() if x and x not in ids] + [x for x in i.get('replaces', []) if x not in nodes]; assert not bad, (i['id'], bad)
+        if i['slot'] != 'wheels' and not {i.get('facts'), i['id'], i['slot']} & set(laws): print('no approval facts:', i['id'])
     from multiprocessing import get_context
     with get_context('fork').Pool(6) as pool: baked = pool.starmap(work, [(i['id'], i) for i in infos] + [(i['rear']['file'], i) for i in infos if i.get('rear', {}).get('file')], 1)
     for i, new in zip(infos, baked):
