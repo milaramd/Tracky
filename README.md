@@ -24,7 +24,7 @@ E46_BIND=0.0.0.0:8046 E46_PASSWORD=something-long ./target/release/e46
   old app if it has the same signature, so keep a copy somewhere safe and never commit it. Without them the build uses the debug key.
 - `android/app/src/main/assets/initial.zip`: data a fresh install of the phone app starts with. Optional.
 - `tools/*.blend`: the working files of the 3D model. Only the scripts in `tools/` need them; the finished models are in `static/`.
-  Those scripts use the path `/home/claude/e46`, so link it to your copy first: `sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/e46`.
+  Those scripts (not the ones in `tools/kit/`) use the path `/home/claude/e46`, so link it to your copy first: `sudo mkdir -p /home/claude && sudo ln -s "$PWD" /home/claude/e46`.
 
 ## Shopping and costs
 
@@ -37,7 +37,9 @@ Import CSV shows a preview first. **Only add** leaves everything that is there a
 ## Tuning and places
 
 - `static/kit/<id>.glb` and `.json`: wheels and body parts to try on. Made by the scripts in `tools/kit/`; `python3 tools/kit/finish.py` then bakes the shading into them,
-  takes the preview pictures and writes `kit.json`. What a part replaces on the car is in its `replaces`. Approval and product data: `data/mods.json`.
+  takes the preview pictures and writes `kit.json` (`--thumbs` takes all pictures again). `wheels*.py`, `body_*.py` and `lamps_*.py` rebuild only the ids you name.
+  In the `.json`: `replaces` is what comes off the car, `needs` the bumpers a lip, diffuser or exhaust fits (`null` is the original one), `facts` the entry
+  in `data/mods.json` (approval and products) when it is not the part's own id or slot. Materials `halo`, `led-white` and `led-red` light up with the lamps.
 - `static/places/<id>/`: surroundings. `pano.webp` is a 360 degree picture, `place.glb` the simple geometry it is projected on, `place.json` the lights.
   `tools/places/<id>.py` rebuilds one, `python3 tools/places/check.py <id> out.png` shows it with the car, `python3 tools/places/index.py` lists them for the app.
 - Shading (`_AO` in the models) comes from `tools/bake_ao.py`, the shadow on the ground from `tools/bake_shadow.py`; run both after `tools/build_models.py`.
