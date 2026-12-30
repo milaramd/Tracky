@@ -1,0 +1,29 @@
+{
+ "id": "wheel-ultraleggera-17",
+ "slot": "wheels",
+ "family": "ultraleggera",
+ "name": "OZ Ultraleggera style 17\"",
+ "inch": 17,
+ "width": 8,
+ "et": 40,
+ "tyre": "225/45 R17",
+ "colours": [
+  "bronze",
+  "white",
+  "graphite",
+  "black",
+  "silver"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "",
+ "triangles": 15688
+}

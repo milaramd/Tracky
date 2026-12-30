@@ -47,7 +47,7 @@ export class Build {
   each(scene, f) { scene.traverse(o => { if (!o.isMesh) return; const node = (o.name.includes('__') ? o.name : o.parent.name).replace(/_\d+$/, ''), [zone, detail = ''] = node.split('__'); if (!o.userData.baked) { o.geometry = o.geometry.clone().applyMatrix4(o.matrixWorld); o.userData.baked = true; } f(o, zone, detail); }); }
   fit(scene) { this.each(scene, (o, zone, detail) => this.add(o.geometry, this.material(o.material), zone, detail)); }
   mount(k, scene, rear = scene) {
-    const tyre = { f: this.tyre(k.tyre), r: this.tyre(k.rear?.tyre ?? k.tyre) }, rubber = this.material(Object.assign(new T.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .88 }), { name: 'tyre' }));
+    const tyre = { f: this.tyre(k.tyre, k.width), r: this.tyre(k.rear?.tyre ?? k.tyre, k.rear?.width ?? k.width) }, rubber = this.material(Object.assign(new T.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .88 }), { name: 'tyre' }));
     for (const [c, side] of CORNERS) {
       this.each(c[0] === 'r' ? rear : scene, (o, zone, detail) => { const m = this.add(o.geometry, this.material(o.material, o.material.name === 'lip' ? 'rim-lip' : undefined), 'wheel', `${detail}-${c}`); m.userData.corner = c; });
       const m = this.add(tyre[c[0]].geometry, rubber, 'tyre', c); m.userData.corner = c; m.userData.radius = tyre[c[0]].radius;
@@ -56,9 +56,9 @@ export class Build {
     this.radius = { f: tyre.f.radius, r: tyre.r.radius };
   }
   /** Tyre from its size, e.g. 225/45 R17, turning round x. */
-  tyre(size) {
+  tyre(size, rim) {
     const [, w, a, d] = /(\d+)\/(\d+)\D+(\d+)/.exec(size).map(Number), W = w / 2000, r0 = d * .0127, h = w * a / 1e5, R = r0 + h, p = [];
-    const side = [[.80, 0], [.90, .06], [.985, .22], [1, .42], [.975, .62], [.93, .78], [.885, .90], [.82, .965]].map(([x, t]) => [x * W * 1.02, r0 - .006 + t * (h + .006)]);
+    const b = rim * .0127, side = [[b + .003, r0 + .015], [b + .004, r0 + .019], ...[[.93, .1], [.985, .24], [1, .42], [.975, .62], [.93, .78], [.885, .90], [.82, .965]].map(([x, t]) => [x * W * 1.02, r0 + .019 + t * (h - .019)])];   // starts hidden behind the rim's flange, so it never covers the lip
     for (const [x, r] of side) p.push([-x, r]); const grooves = [-.52, -.2, .2, .52], g = .035;
     for (const c of grooves) p.push([(c - g) * W, R - .0012 * c * c * 4], [(c - g) * W + .0004, R - .0075], [(c + g) * W - .0004, R - .0075], [(c + g) * W, R - .0012 * c * c * 4]);
     for (const [x, r] of side.reverse()) p.push([x, r]);

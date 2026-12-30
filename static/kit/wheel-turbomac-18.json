@@ -1,0 +1,30 @@
+{
+ "id": "wheel-turbomac-18",
+ "slot": "wheels",
+ "family": "turbomac",
+ "name": "fifteen52 Turbomac style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 42,
+ "tyre": "225/40 R18",
+ "colours": [
+  "white",
+  "gold",
+  "silver",
+  "black",
+  "graphite"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "aero",
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Also sold in 5x120.",
+ "triangles": 15596
+}

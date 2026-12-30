@@ -1,0 +1,34 @@
+{
+ "id": "wheel-style-313-18",
+ "slot": "wheels",
+ "family": "style-313",
+ "name": "BMW style 313 M 18\"",
+ "inch": 18,
+ "width": 8,
+ "et": 34,
+ "tyre": "225/40 R18",
+ "colours": [
+  "graphite",
+  "black",
+  "silver"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "spoke"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "E90 wheel: sits about 13 mm further out than the factory 18 inch.",
+ "triangles": 15670,
+ "rear": {
+  "width": 8.5,
+  "et": 37,
+  "tyre": "255/35 R18",
+  "file": "wheel-style-313-18-rear",
+  "triangles": 15670
+ }
+}

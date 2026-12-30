@@ -1,0 +1,29 @@
+{
+ "id": "wheel-turini-15",
+ "slot": "wheels",
+ "family": "turini",
+ "name": "Speedline Turini style 15\"",
+ "inch": 15,
+ "width": 7,
+ "et": 42,
+ "tyre": "205/60 R15",
+ "colours": [
+  "white",
+  "gold",
+  "silver",
+  "black",
+  "graphite"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "The real 17 inch for 5x120 has ET20 and stands 20 mm further out.",
+ "triangles": 14522
+}
