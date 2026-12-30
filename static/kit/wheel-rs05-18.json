@@ -1,0 +1,28 @@
+{
+ "id": "wheel-rs05-18",
+ "slot": "wheels",
+ "family": "rs05",
+ "name": "Enkei RS05RR style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 40,
+ "tyre": "225/40 R18",
+ "colours": [
+  "graphite",
+  "silver",
+  "black",
+  "white"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Fifteen thin spokes.",
+ "triangles": 14336
+}

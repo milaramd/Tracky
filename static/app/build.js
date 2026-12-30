@@ -12,7 +12,7 @@ export const FINISH = {
   matte: ['Matte', { metalness: 0, roughness: .82, specularIntensity: .5, clearcoat: 0, clearcoatRoughness: 1, envMapIntensity: 1 }],
   chrome: ['Chrome', { metalness: 1, roughness: .04, specularIntensity: 1, clearcoat: 0, clearcoatRoughness: 0, envMapIntensity: 1.2 }],
 };
-export const RIMS = { silver: ['Silver', '#b9bcc0', .8, .34], graphite: ['Graphite', '#3a3d42', .8, .36], black: ['Gloss black', '#08080a', .3, .22], matte: ['Matte black', '#0d0d0f', .1, .7], gold: ['Gold', '#b08436', .85, .34], bronze: ['Bronze', '#6d4a2c', .8, .4], white: ['White', '#e6e6e2', .1, .38], chrome: ['Polished', '#d6d8da', 1, .1] };
+export const RIMS = { silver: ['Silver', '#b9bcc0', .8, .34], graphite: ['Graphite', '#666a70', .8, .36], black: ['Gloss black', '#08080a', .3, .22], matte: ['Matte black', '#0d0d0f', .1, .7], gold: ['Gold', '#b08436', .85, .34], bronze: ['Bronze', '#6d4a2c', .8, .4], white: ['White', '#e6e6e2', .1, .38], chrome: ['Polished', '#d6d8da', 1, .1] };
 export const BULBS = { halogen: ['Halogen', 0xffb865, 0xfff1d6], xenon: ['Xenon', 0xdfeaff, 0xd3e3ff] };   // name, side light, beam
 const AXLE = 1.3625, HUB = .782, CORNERS = [['fl', 1, AXLE], ['fr', -1, AXLE], ['rl', 1, -AXLE], ['rr', -1, -AXLE]];
 

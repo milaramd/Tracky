@@ -1,0 +1,30 @@
+{
+ "id": "wheel-ce28-18",
+ "slot": "wheels",
+ "family": "ce28",
+ "name": "Volk CE28N style 18\"",
+ "inch": 18,
+ "width": 8.5,
+ "et": 38,
+ "tyre": "225/40 R18",
+ "colours": [
+  "bronze",
+  "graphite",
+  "white",
+  "silver",
+  "black",
+  "gold"
+ ],
+ "lip": false,
+ "factory": false,
+ "kinds": [
+  "multi"
+ ],
+ "bolts": "5x120",
+ "bore": 72.6,
+ "replaces": [
+  "wheel"
+ ],
+ "note": "Ten thin forged spokes from a star around the hub.",
+ "triangles": 15862
+}
