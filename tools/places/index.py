@@ -1,7 +1,7 @@
 """Lists the finished places -> static/places/index.json, and takes the little preview pictures in the real renderer."""
 import json, os, sys, functools, http.server, threading, cv2
 from playwright.sync_api import sync_playwright
-R = '/home/claude/e46/'; ORDER = ['garage', 'river-blue', 'river-night', 'carpark', 'flyover', 'garraf', 'cement', 'oldtown', 'field', 'dock', 'street', 'forest']
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'; ORDER = ['garage', 'yellow-bay', 'river-blue', 'river-night', 'carpark', 'flyover', 'garraf', 'cement', 'oldtown', 'field', 'dock', 'street', 'forest']
 class H(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, p): p = p.split('?')[0]; return R + 'tools/places/view.html' if p == '/view' else R + 'static' + p
     def log_message(self, *a): pass

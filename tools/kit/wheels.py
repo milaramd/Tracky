@@ -33,6 +33,21 @@ def holes(M, z):
 def seven(M, z):
     h = z.et + 31; x = z.X - 9; sp = fan(7, lambda a: spoke([(60, 0, 50), (R(z, .25), 0, 47 + 3 * z.k), (R(z, .7), 0, 53 + 6 * z.k), (z.rw + 6, 0, 66 + 9 * z.k)], a))
     one(M, z, windows(82, z.rw, sp, 9), [(0, h - 3), (72, h - 3), (86, h - 1), (R(z, .4), h + .45 * (x - h)), (R(z, .8), x - 2), (z.rw + 4, x)], t=34, edge=4.5, crown=3.6, cw=27, capx=h - 1)
+def mixed(M, z):
+    # Broad, flat spokes with five reliefs between the wheel bolts, then a smaller dished rear.
+    h = z.et + 32
+    if z.inch == 16:
+        sp = fan(7, lambda a: spoke([(61, 0, 68), (107, 0, 58), (165, 0, 61), (220, 0, 66)], a))
+        pockets = [(disc(5.7, 60 * ang(UP + (k + .5) * TAU / 5)), h - 15, 1) for k in range(5)]
+        one(M, z, windows(96, z.rw, sp, 14), [(0, h), (64, h), (88, h + 6), (119, h + 11),
+            (170, z.X - 7), (z.rw + 4, z.X - 7)], edge=4, crown=1.5, cw=20, capx=h + 1, pockets=pockets)
+    else:
+        slot = rounded(Polygon([(103, -20), (168, -27), (168, 27), (103, 20)]), 17)
+        wins = [Polygon(rot(list(slot.exterior.coords), UP + TAU * k / 10 + .14)) for k in range(10)]
+        one(M, z, wins, [(0, h), (74, h + 3), (98, z.X - 3), (134, z.X - 6),
+            (170, z.X - 17), (z.rw + 4, z.X - 19)], edge=5, crown=2, cw=15, capx=h + 1,
+            a0=UP + .14 + TAU / 20, valve_at=-.77)
+
 # 2  classic round spokes
 def rounds(M, z):
     h = z.et + 33; x = z.X - 13; n = 20; sp = fan(n, lambda a: spoke([(60, 0, 11.5), (R(z, .4), 0, 10.5), (z.rw - 14, 0, 12.5), (z.rw + 6, 0, 19)], a))
@@ -139,7 +154,8 @@ def steel(M, z):
     lathe(M, 'wheel__rim', 'rim', fillet([(S + .3, W - 5), (S, W - 20, 3), (S - 16, W - 31, 6), (S - 16, W - 66, 6), (S - 1, W - 82, 5), (S, 5 - W, 4), (F - 2, -W - 2, 4), (F, -X + 2, 2), (F - 3, -X + 2, 2), (S - 3.2, 6 - W, 5), (S - 4.4, W - 82, 5), (S - 19.5, W - 67, 6), (S - 19.5, W - 34)], 2, .9), 48)
     bolts(M, e + 4.6); cap(M, e + 15, 33.8, 'dome', 'rim-dark'); valve(M, z.S - 8, z.W - 21, UP + TAU / 2 / n * 2, .5)
 
-S = {   # size: (width, et, tyre[, rear (width, et, tyre)])
+S = {   # size: (width, et, tyre[, rear (width, et, tyre[, inch])])
+ 'mixed': (mixed, 'Seven-spoke / ten-hole rear', ['silver', 'graphite', 'black'], {16: (7, 47, '205/55 R16', (6.5, 42, '195/65 R15', 15))}, 'Front diameter 16 inches. Other dimensions are visual estimates.'),
  'holes': (holes, 'Factory ten-hole', ['silver', 'graphite', 'black'], {15: (6.5, 42, '195/65 R15'), 16: (7, 47, '205/55 R16')}, ''),
  'seven': (seven, 'Factory seven-spoke', ['silver', 'graphite', 'black', 'bronze'], {15: (6.5, 42, '195/65 R15'), 16: (7, 47, '205/55 R16'), 17: (8, 47, '225/45 R17')}, ''),
  'round': (rounds, 'Round-spoke', ['silver', 'graphite', 'gold', 'white'], {16: (7, 47, '205/55 R16'), 17: (7, 47, '205/50 R17')}, ''),
@@ -168,5 +184,11 @@ if __name__ == '__main__':
             i = f'wheel-{fam}-{inch}'
             if want and not any(i.startswith('wheel-' + w.replace('wheel-', '')) for w in want): continue
             m = Mesh(); fn(m, Size(inch, v[0], v[1])); m.save(OUT + i + '.glb'); j = dict(id=i, slot='wheels', family=fam, name=f'{name} {inch}"', inch=inch, width=v[0], et=v[1], tyre=v[2], colours=cols, lip=fam in LIP, factory=v in FACTORY, bolts='5x120', bore=72.6, replaces=REPL, note=notes(fam, inch, v, note), triangles=m.tris())
-            if len(v) > 3: r = v[3]; q = Mesh(); fn(q, Size(inch, r[0], r[1])); q.save(OUT + i + '-rear.glb'); j['rear'] = dict(width=r[0], et=r[1], tyre=r[2], file=i + '-rear', triangles=q.tris())
+            if len(v) > 3:
+                r = v[3]
+                rear_inch = r[3] if len(r) > 3 else inch
+                q = Mesh()
+                fn(q, Size(rear_inch, r[0], r[1]))
+                q.save(OUT + i + '-rear.glb')
+                j['rear'] = dict(width=r[0], et=r[1], tyre=r[2], file=i + '-rear', triangles=q.tris())
             json.dump(j, open(OUT + i + '.json', 'w'), indent=1, ensure_ascii=False); print(i, m.tris(), j.get('rear', {}).get('triangles', ''), flush=True)

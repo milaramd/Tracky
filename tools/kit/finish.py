@@ -1,6 +1,6 @@
 """Everything in static/kit: baked shading into each glb (_AO), preview pictures, list for the app (kit.json), approval data (mods.json)."""
 import json, glob, os, sys, re, threading, http.server, shutil, numpy as np, cv2
-R = '/home/claude/e46/'; K = R + 'static/kit/'
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'; K = R + 'static/kit/'
 os.environ['MODEL_ROOT'] = R[:-1]      # bake_ao.py runs in here and would look for the root next to this file
 src = open(R + 'tools/bake_ao.py').read(); A, B = src.split("files = {f: load"); exec(A.replace('import json, re', 'import json, re'))
 ao_def = 'def ao(v, n):' + src.split('def ao(v, n):')[1].split('\ntot = 0')[0]; consts = [l for l in src.split('\n') if l.startswith('k = np.arange(N)')][0]; exec(consts); exec(ao_def)

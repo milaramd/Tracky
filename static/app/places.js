@@ -44,15 +44,34 @@ export class Places {
     const mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: T.FrontSide, toneMapped: false,
       uniforms: { pano: { value: pano }, shade: { value: shade }, eye: { value: new T.Vector3(...info.eye) }, sink: { value: new T.Matrix4() }, shadow: { value: info.shadow ?? .8 }, dim: { value: 1 }, cam: { value: new T.Vector3() }, far: { value: info.far ?? 45 }, below: { value: 0 }, sky: { value: 0 } } });
     const group = new T.Group(); group.name = 'place'; gltf.scene.updateMatrixWorld(true);
-    gltf.scene.traverse(o => { if (!o.isMesh) return; const m = new T.Mesh(o.geometry, mat); m.applyMatrix4(o.matrixWorld); m.raycast = () => {}; m.renderOrder = -1; group.add(m); });
+    // A close pillar has an aisle side that the panorama cannot see. These meshes
+    // carry light baked on all sides and cast their shadows into the panorama.
+    const props = [];
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const near = o.name.startsWith('near_') && o.geometry.hasAttribute('color');
+      const m = new T.Mesh(o.geometry, near ? new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) : mat);
+      m.applyMatrix4(o.matrixWorld); m.raycast = () => {}; m.renderOrder = -1; group.add(m);
+      if (near) {
+        const box = new T.Box3().setFromObject(m), centre = box.getCenter(new T.Vector3());
+        props.push({ mesh: m, centre, width: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) });
+      }
+    });
     const sky = new T.Mesh(new T.SphereGeometry(info.far ?? 45, 48, 32), mat.clone()); sky.material.side = T.BackSide; sky.material.uniforms.pano.value = pano; sky.material.uniforms.sky.value = 1; sky.material.depthWrite = false; sky.position.set(...info.eye); sky.renderOrder = -2; sky.raycast = () => {}; group.add(sky);
     const sun = new T.DirectionalLight(new T.Color(...(info.sun?.color ?? [1, 1, 1])), info.sun?.intensity ?? 0); sun.position.set(...(info.sun?.dir ?? [0, 1, 0])).multiplyScalar(10);
-    return { info, eye: new T.Vector3(...info.eye), group, mats: [mat, sky.material], pano, sun, env: this.light(info, pano) };
+    return { info, props, eye: new T.Vector3(...info.eye), group, mats: [mat, sky.material], pano, sun, env: this.light(info, pano) };
   }
   /** c: the camera, seen from the ground. Below it only the ground goes; the point of projection follows the camera down, so that no gap opens under the walls. */
-  look({ eye, mats }, c) {
+  look({ eye, mats, props }, c) {
     const below = 1 - T.MathUtils.smoothstep(c.y, .01, .1);
     for (const { uniforms: u } of mats) { u.cam.value.copy(c); u.eye.value.lerpVectors(eye, c, T.MathUtils.smoothstep(-c.y, 0, .5)); u.below.value = below; }
+    // Cut away any foreground object between the orbit camera and the car.
+    const r = Math.hypot(c.x, c.z);
+    for (const { mesh, centre: p, width } of props) {
+      const ahead = c.x * p.x + c.z * p.z;
+      const offset = Math.abs(c.x * p.z - c.z * p.x);
+      mesh.visible = !below && (ahead <= 0 || ahead > r * (r + width / 2) || offset > r * (Math.min(.72, p.y) + width / 2));
+    }
     return below;
   }
   light(info, pano) {
@@ -67,5 +86,5 @@ export class Places {
     q.frustumCulled = false; const was = this.r.getRenderTarget(), test = this.r.getScissorTest(), s = new T.Scene(); s.add(q); this.r.setScissorTest(false); this.r.setRenderTarget(rt); this.r.render(s, new T.Camera()); this.r.setRenderTarget(was);
     rt.texture.mapping = T.EquirectangularReflectionMapping; const env = this.pm.fromEquirectangular(rt.texture); this.r.setScissorTest(test); rt.dispose(); q.geometry.dispose(); q.material.dispose(); return env;
   }
-  close(p) { p.group.removeFromParent(); p.sun.removeFromParent(); p.group.traverse(o => o.geometry?.dispose()); p.mats.forEach(m => m.dispose()); p.pano.dispose(); p.env.dispose(); }
+  close(p) { p.group.removeFromParent(); p.sun.removeFromParent(); p.group.traverse(o => o.geometry?.dispose()); p.mats.forEach(m => m.dispose()); p.props.forEach(o => o.mesh.material.dispose()); p.pano.dispose(); p.env.dispose(); }
 }
