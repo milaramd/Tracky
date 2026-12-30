@@ -1,0 +1,13 @@
+{
+ "id": "lights-black-classic",
+ "slot": "lights",
+ "name": "Black with clear indicators",
+ "replaces": [
+  "headlight-l",
+  "headlight-r",
+  "indicator__front-l",
+  "indicator__front-r"
+ ],
+ "note": "Plain reflectors for H7 bulbs",
+ "triangles": 20436
+}

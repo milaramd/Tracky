@@ -1,0 +1,11 @@
+{
+ "id": "mirrors-red",
+ "slot": "mirrors",
+ "name": "Red mirror caps",
+ "replaces": [
+  "mirror-l__housing",
+  "mirror-r__housing"
+ ],
+ "note": "The original caps, painted or wrapped",
+ "triangles": 6272
+}

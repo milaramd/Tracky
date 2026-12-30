@@ -10,6 +10,8 @@
  "needs": [
   null,
   "rear-m-tech",
-  "rear-facelift"
+  "rear-facelift",
+  "rear-street",
+  "rear-gt"
  ]
 }

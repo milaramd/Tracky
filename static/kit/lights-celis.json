@@ -1,0 +1,13 @@
+{
+ "id": "lights-celis",
+ "slot": "lights",
+ "name": "Hella Celis style",
+ "replaces": [
+  "headlight-l",
+  "headlight-r",
+  "indicator__front-l",
+  "indicator__front-r"
+ ],
+ "note": "Milky light tubes instead of ribbed rings",
+ "triangles": 24512
+}

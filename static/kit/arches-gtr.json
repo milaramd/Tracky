@@ -1,0 +1,8 @@
+{
+ "id": "arches-gtr",
+ "slot": "arches",
+ "name": "M3 GTR style flared arches",
+ "replaces": [],
+ "note": "+38 mm per side; needs wheels with a low ET and an entry in the papers",
+ "triangles": 9412
+}

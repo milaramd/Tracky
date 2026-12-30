@@ -1,0 +1,11 @@
+{
+ "id": "lights-yellow",
+ "slot": "lights",
+ "name": "Yellow high beams",
+ "replaces": [
+  "headlight-l",
+  "headlight-r"
+ ],
+ "note": "Rally look; on the road headlights have to be white",
+ "triangles": 16058
+}

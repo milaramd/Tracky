@@ -1,0 +1,11 @@
+{
+ "id": "vents-long",
+ "slot": "vents",
+ "name": "Long slit in the wing",
+ "replaces": [
+  "fender-fl__panel",
+  "fender-fr__panel"
+ ],
+ "note": "Needs a cut wing or a wing made for it; stays clear of the side indicator",
+ "triangles": 18880
+}

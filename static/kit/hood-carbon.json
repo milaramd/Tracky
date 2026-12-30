@@ -1,0 +1,11 @@
+{
+ "id": "hood-carbon",
+ "slot": "hood",
+ "name": "Carbon bonnet with pins",
+ "replaces": [
+  "hood__panel",
+  "hood__badge-seat"
+ ],
+ "note": "Original shape; sellers recommend the pins with every light bonnet",
+ "triangles": 10356
+}

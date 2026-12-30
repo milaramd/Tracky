@@ -1,0 +1,13 @@
+{
+ "id": "lights-angel-xenon",
+ "slot": "lights",
+ "name": "Angel eyes, twin bi-xenon",
+ "replaces": [
+  "headlight-l",
+  "headlight-r",
+  "indicator__front-l",
+  "indicator__front-r"
+ ],
+ "note": "Custom retrofit, no approval; xenon also needs washers and self-levelling",
+ "triangles": 22826
+}

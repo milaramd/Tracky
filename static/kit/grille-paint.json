@@ -1,0 +1,10 @@
+{
+ "id": "grille-paint",
+ "slot": "grille",
+ "name": "Kidneys in car colour",
+ "replaces": [
+  "grille"
+ ],
+ "note": "Frames painted, black bars",
+ "triangles": 2748
+}

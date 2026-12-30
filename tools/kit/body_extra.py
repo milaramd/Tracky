@@ -17,7 +17,7 @@ def exhaust():
     for x in (.4655, .5605): pipe(q, x, 2.085, 2.322, .3155, .0415, dark=.060)
     for (n, m), L in q.m.items():
         for V, N, F, _ in L: w = ss(2.20, 2.30, V[:, 1]); V = V.copy(); V[:, 1] += (V[:, 2] - .3155) * .30 * w; N = N.copy(); N[:, 2] -= .30 * w * N[:, 1]; p.add(n, m, V, unit(N), F)
-    p.write('exhaust-twin', 'exhaust', 'Twin sport tips', ['exhaust-rear__tips'], 'For the original or M-Tech style rear bumper', needs=[None, 'rear-m-tech', 'rear-facelift']); return p
+    p.write('exhaust-twin', 'exhaust', 'Twin sport tips', ['exhaust-rear__tips'], 'For the original or M-Tech style rear bumper', needs=[None, 'rear-m-tech', 'rear-facelift', 'rear-street', 'rear-gt']); return p
 def hood():
     p = Part(); H = Rays(['hood__panel'], ('paint',)); V, F, N = car()[('hood__panel', 'paint')]; key = np.concatenate([np.round(V * 1e4), np.round(N * 40)], 1).astype(int); _, i, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); V, N, F = V[i], N[i], inv.ravel()[F]
     vent = rounded([(.185, -1.500), (.386, -1.457), (.410, -1.257), (.205, -1.285)], .030, .010, 6); P = Polygon(vent); shapely.prepare(P); b = P.exterior

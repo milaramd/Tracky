@@ -1,0 +1,10 @@
+{
+ "id": "grille-dual",
+ "slot": "grille",
+ "name": "Gloss black kidneys, double bars",
+ "replaces": [
+  "grille"
+ ],
+ "note": "M Performance look; buy the ones for the four-door before 09/2001",
+ "triangles": 3564
+}

@@ -1,0 +1,11 @@
+{
+ "id": "hood-m3",
+ "slot": "hood",
+ "name": "M3 style bonnet with power dome",
+ "replaces": [
+  "hood__panel",
+  "hood__washer-jets"
+ ],
+ "note": "The original M3 bonnet is aluminium and listed for two-door cars; check the fit on a four-door",
+ "triangles": 20690
+}
