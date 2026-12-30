@@ -1,0 +1,11 @@
+{
+ "id": "tail-cherry",
+ "slot": "taillights",
+ "name": "All red style",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "Not for the road in Europe: rear indicators must flash amber",
+ "triangles": 16480
+}

@@ -1,0 +1,11 @@
+{
+ "id": "tail-l-shape",
+ "slot": "taillights",
+ "name": "Modern BMW style L bars",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "The light signature of newer BMWs; a design idea, not sold for the E46",
+ "triangles": 20242
+}

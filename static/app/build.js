@@ -106,7 +106,7 @@ export class Build {
     });
     set('lens-red', m => { m.color.set(0x8c0405).lerp(new T.Color(0x120303), b.smoke / 100); m.opacity = smoke(m); });   // over LEDs: does not glow itself
     set('tailamber', m => { m.color.set(b.clearInd ? 0xd8dadc : 0xe06a10).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
-    set('tailclear', m => { m.color.set(0xd9dbdb).lerp(new T.Color(0x201004), b.smoke / 100); m.opacity = smoke(m); });
+    set('tailclear', m => { m.color.set(0xd9dbdb).lerp(new T.Color(0x0c0b0a), Math.min(1, b.smoke / 60)); m.opacity = smoke(m); });
     set('amber', m => { m.userData.was ??= m.color.getHex(); m.color.set(b.clearInd ? 0xdfe3e6 : m.userData.was); const opacity = stockOpacity(m); m.opacity = b.clearInd ? .35 : opacity; });
     // the parts that light up in tuned lamps; lamps 'side' lights them without the beam
     for (const [name, lit] of Object.entries({ halo: BULBS[b.bulb]?.[1] ?? BULBS.halogen[1], 'led-white': 0xeef4ff, 'led-red': 0xff0008 })) set(name, m => { m.userData.was ??= m.color.getHex(); m.color.set(b.lamps ? 0 : m.userData.was); m.emissive.set(b.lamps ? lit : 0); m.emissiveIntensity = b.lamps ? name === 'led-red' ? 1 : 1.7 : 0; });   // black while lit: white plastic would wash the colour out

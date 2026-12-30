@@ -1,0 +1,11 @@
+{
+ "id": "tail-led-bar",
+ "slot": "taillights",
+ "name": "LED bar style, red and clear",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "Sold for the sedan of 1998 to 2001; look for the E-mark on every lamp",
+ "triangles": 19556
+}

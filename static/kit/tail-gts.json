@@ -1,0 +1,11 @@
+{
+ "id": "tail-gts",
+ "slot": "taillights",
+ "name": "M4 GTS style LED blades",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "After the OLED lamps of the M4 GTS; a design idea, not sold for the E46",
+ "triangles": 23096
+}

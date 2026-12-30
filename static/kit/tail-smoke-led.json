@@ -1,0 +1,11 @@
+{
+ "id": "tail-smoke-led",
+ "slot": "taillights",
+ "name": "Smoked LED style",
+ "replaces": [
+  "taillight-l",
+  "taillight-r"
+ ],
+ "note": "Road legal only with an E-mark; tinting film or spray on a lamp is not allowed",
+ "triangles": 24662
+}
