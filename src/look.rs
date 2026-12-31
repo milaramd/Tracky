@@ -48,7 +48,7 @@ pub struct Look {
     /// The same for the buttons.
     #[serde(skip_serializing_if = "Option::is_none")]
     blur_buttons: Option<u8>,
-    /// Light or dark for the frosted glass.
+    /// Light or dark for the glass themes.
     mode: Mode,
     /// Damage marks on the model.
     #[serde(default = "yes")]

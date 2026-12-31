@@ -11,6 +11,10 @@ export function h(tag, props, ...kids) {
     else el.setAttribute(k, v === true ? '' : v);
   }
   el.append(...kids.flat(9).filter(k => k != null && k !== false));
+  if (el.type === 'range') {   // CSS cannot read the value, and the glass themes fill the track up to it
+    const fill = () => el.style.setProperty('--val', `${(el.value - el.min) / (el.max - el.min) * 100}%`);
+    fill(); el.addEventListener('input', fill);
+  }
   return el;
 }
 
@@ -32,6 +36,7 @@ let toastTimer;
 export function toast(message, action) {
   const t = document.getElementById('toast'); clearTimeout(toastTimer);
   t.replaceChildren(h('span', {}, message), ...(action ? [h('button', { type: 'button', onclick: () => { t.hidden = true; action.run(); } }, action.label)] : [])); t.hidden = false;
+  t.hidePopover?.(); t.showPopover?.();   // on top of a dialog that opened after the last message
   toastTimer = setTimeout(() => { t.hidden = true; }, action ? 7000 : 4000);
 }
 /** Run an async action, report failures, keep the button from being pressed twice. */

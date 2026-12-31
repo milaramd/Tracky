@@ -2,12 +2,12 @@
 // the Android app serves itself from a new port at every start, so browser storage is empty each time.
 import { h, icon, toast } from './ui.js';
 import * as api from './api.js';
-import { lenses } from './glass.js';
+import { bend, bends } from './glass.js';
 
-const THEMES = { frost: 'Frosted', liquid: 'Liquid', dark: 'Dark', light: 'Light' }, GLASS = { frost: { blur: 22, blur_buttons: 14 }, liquid: { blur: 9, blur_buttons: 2 } };   // blur in px, until the owner changes it
+const THEMES = { frost: 'Frosted', liquid: 'Liquid', dark: 'Dark', light: 'Light' }, FROST = { blur: 22, blur_buttons: 16 }, GLASS = { frost: FROST, liquid: bends ? { blur: 6, blur_buttons: 6 } : FROST };   // blur in px, until the owner changes it
 const DEFAULT = { place: 'garage', theme: 'liquid', clear: 60, clear_buttons: 60, mode: 'auto', marks: true }, root = document.documentElement;
 export class Look {
-  constructor(stage) { this.stage = stage; this.now = { ...DEFAULT }; this.list = []; lenses(); }
+  constructor(stage) { this.stage = stage; this.now = { ...DEFAULT }; this.list = []; }
   /** The saved look, before the car is there. */
   restore(saved) {
     if (saved && !saved.theme) {   // from before there were themes
@@ -22,10 +22,10 @@ export class Look {
   }
   theme() {
     const { theme, clear, clear_buttons, mode, marks } = this.now, glass = theme in GLASS; this.stage.showMarks = marks; if (glass) root.dataset.glass = theme; else delete root.dataset.glass;
-    // liquid glass is clearer than frosted glass at the same setting, but just as solid at 100 %
-    const solid = k => `${theme === 'liquid' ? (100 - k) ** 1.5 / 10 : 100 - k}%`, dim = k => 1 - .14 * Math.min(1, (100 - k) / 40), put = (k, v) => root.style.setProperty(k, v);
-    put('--solid', solid(clear)); put('--solid-chip', solid(clear_buttons)); put('--dim', dim(clear)); put('--dim-chip', dim(clear_buttons)); if (glass) { put('--b-pane', `${this.blur('blur')}px`); put('--b-chip', `${this.blur('blur_buttons')}px`); }
-    root.style.colorScheme = theme === 'light' ? 'light' : theme === 'frost' ? mode === 'auto' ? '' : mode : 'dark';
+    // text stays readable over any picture at the default setting: 60 % clear is a tint of 81 % on panels, 73 % on buttons
+    const put = (k, v) => root.style.setProperty(k, v), solid = (k, bow) => `${100 - 100 * (k / 100) ** bow}%`;
+    put('--solid', solid(clear, 3.3)); put('--solid-chip', solid(clear_buttons, 2.6)); bend(theme === 'liquid'); if (glass) { put('--b-pane', `${this.blur('blur')}px`); put('--b-chip', `${this.blur('blur_buttons')}px`); }
+    root.style.colorScheme = theme === 'light' ? 'light' : glass ? mode === 'auto' ? '' : mode : 'dark';
     const b = document.getElementById('b-theme'); b.title = `Theme: ${THEMES[theme]}`; b.setAttribute('aria-label', `Theme: ${THEMES[theme]}. Change`);
     this.stage.behind = glass; this.stage.cache?.clear(); if (this.stage.ready) this.stage.apply(); this.stage.resize(); this.onTheme?.();
   }
@@ -64,7 +64,7 @@ export class Look {
     this.redraw = () => {
       const { theme } = this.now, focus = box.contains(document.activeElement) && document.activeElement.id;
       box.replaceChildren(...[h('h2', {}, 'Theme'), pick('theme', Object.entries(THEMES).map(([id, l]) => [id, icon(id), l]), 'themes'),
-        theme === 'frost' && pick('mode', [['auto', 'As the phone'], ['dark', 'Dark'], ['light', 'Light']]),
+        theme in GLASS && pick('mode', [['auto', 'As the phone'], ['dark', 'Dark'], ['light', 'Light']]),
         theme in GLASS && [opacity('clear_buttons', 'Opacity of the buttons'), blur('blur_buttons', 'Blur behind the buttons'), opacity('clear', 'Opacity of the panels'), blur('blur', 'Blur behind the panels')]].flat().filter(Boolean));
       if (focus) document.getElementById(focus)?.focus();
     };
