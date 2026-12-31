@@ -737,6 +737,24 @@ def ahead(p): w=ztop(p[:,1])-p[:,2]; return 1.718+.040*np.clip(w/HS,0,1)**1.6+.0
 for offset in (-.0015,.0003,.0025,.006):
     front,behind=cut(front,lambda p:ahead(p)-offset); bands.append(behind)
 out[cover]=bands+[front,below]
+# The same on the sides, around the rubbing strips and the side lights.
+def split_edges(T,mx,near):
+    """halve the edges longer than mx whose middle is near(); both triangles at an edge do it, so no cracks as with refine()"""
+    while True:
+        P=T[...,:3]; Q=np.roll(P,-1,1); L=np.linalg.norm(P-Q,axis=2)*near((P+Q)/2); m=L.max(1)>mx
+        if not m.any(): return T
+        t=T[m]; i=L[m].argmax(1); r=np.arange(len(t)); a,b,c=t[r,i],t[r,(i+1)%3],t[r,(i+2)%3]; h=(a+b)/2; T=np.concatenate([T[~m],np.stack([a,h,c],1),np.stack([h,b,c],1)])
+for sg in(1,-1):
+    for n in('fender-f','door-f','door-r'):
+        key=(n+LR(sg)+'__panel','paint'); skin=np.concatenate(out[key]); strips=out[n+LR(sg)+'__strip','trim']; tr=tree(skin)
+        for T in strips:
+            if n=='fender-f' and T[...,2].mean()>.59:      # the surround of the side light is flat and the wing is not: half of it was under the paint
+                for v in T.reshape(-1,8): v[0]=tr.ray_cast(Vector((sg*1.3,v[1],v[2])),Vector((-sg,0,0)))[0].x+sg*.0007
+            f=sdf(shapely.convex_hull(shapely.MultiPoint(T[...,1:3].reshape(-1,2)))); y0,y1=T[...,1].min(),T[...,1].max(); bands=[]
+            skin=split_edges(skin,.012,lambda M:(f(M[...,1:])>-.02)&((n=='fender-f')|(np.minimum(M[...,1]-y0,y1-M[...,1])<.025)))      # the doors only need it at the ends of the strip
+            for offset in(-.0015,.0003,.0025,.006,.014): near,skin=cut(skin,lambda P:f(P[:,1:])+offset); bands.append(near)
+            skin=np.concatenate(bands+[skin])
+        out[key]=[skin]
 # ---------- standard sedan mirrors ----------
 def smoothn(T):
     """area-weighted vertex normals over welded positions (winding decides the side)"""

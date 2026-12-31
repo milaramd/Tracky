@@ -289,10 +289,10 @@ def seats(put):
         belt=Part(put,'seatbelts__front-'+hand,(0,0,0),p.axes)
         belt.block('trim',(.11,.276,.491),(.044,.049,.097),.01,.006)
         belt.block('tailred',(.11,.275,.541),(.035,.035,.008))
-        belt.tube('trim',[(.702,.375,.595),(.682,.376,1.116)],.019)
-        belt.block('switch',(.671,.373,1.084),(.036,.088,.07),.01,.007)
+        belt.tube('trim',[(.702,.375,.595),(.702,.375,.96),(.703,.375,1.03)],(.019,.019,.010))      # ends inside the trim of the pillar
+        belt.block('switch',(.657,.373,1.084),(.036,.088,.07),.01,.007)
         belt.sheet('trim-matte',[[[x,y-.025,z],[x,y+.025,z]] for x,y,z in
-                    [(.662,.37,1.09),(.665,.363,.906),(.684,.319,.65),(.677,.289,.318)]])
+                    [(.655,.37,1.09),(.665,.363,.906),(.684,.319,.65),(.677,.289,.318)]])
     # The rear floor steps up over the fuel tank and suspension rails.
     bench=Part(put,'seats__rear',(0,0,.039))
     padding(bench,'bolster',[(.269,0,.975,1.226,.466),(.385,0,.949,1.22,.526),
