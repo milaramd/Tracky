@@ -26,12 +26,12 @@
   "wheel"
  ],
  "note": "Wide at the rear: the arches need rolling, and camber.",
- "triangles": 12098,
+ "triangles": 12090,
  "rear": {
   "width": 9.5,
   "et": 35,
   "tyre": "255/35 R18",
   "file": "wheel-oz-futura-18-rear",
-  "triangles": 12226
+  "triangles": 12218
  }
 }

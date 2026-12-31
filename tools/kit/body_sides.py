@@ -129,7 +129,8 @@ def arches_bolt():
         for n in (('fender-fl__strip', 'fender-fr__strip') if c == 'f' else ('door-rl__strip', 'door-rr__strip')): shorten(p, n, c, (a, ro))
     p.write('arches-bolt', 'arches', 'Pandem style bolt-on arches', ['fender-fl__strip', 'fender-fr__strip', 'door-rl__strip', 'door-rr__strip'], '+55 mm per side, needs wide wheels and an entry in the papers; the rear pair is split so that the doors open'); return p
 def arches_gtr():
-    p = Part(); w = .038; line = shutline(); out = {'f': [(3, .520), (22, .500), (36, .490), (60, .500), (90, .492), (120, .480), (150, .455), (184, .450)], 'r': [(-6, .455), (25, .455), (45, .470), (70, .510), (95, .530), (125, .530), (150, .525), (173.4, .520)]}
+    # Taper the shoulder below the GTR louvre frame. Keep the 38 mm extension at the wheel opening.
+    p = Part(); w = .038; line = shutline(); out = {'f': [(3, .520), (22, .500), (36, .490), (60, .462), (75, .439), (90, .430), (105, .440), (120, .458), (150, .455), (184, .450)], 'r': [(-6, .455), (25, .455), (45, .470), (70, .510), (95, .530), (125, .530), (150, .525), (173.4, .520)]}
     for c, a0, a1, node in (('f', 3, 184, 'fender-fl__flare'), ('r', -6, 173.4, 'quarter-l__flare')):
         A = Arch(c, a0, a1, 60); a, re = A.a, A.re; t = np.array(out[c]).T; ro = PchipInterpolator(np.radians(t[0]), t[1])(a); e = np.minimum(a - a[0], a[-1] - a) / np.radians(55); k = .22 + .78 * ss(0, 1, e); xe = np.maximum(A.x(re + .004), A.x(re + .012)); xl = xe + w * k; L = ro - re; m = np.clip(A.slope(ro), -1.6, .3)
         B = [np.stack([r, x], 1) for r, x in ((ro, A.x(ro) - .0012), (ro - .40 * L, A.x(ro) - .0012 - m * .40 * L), (re + .42 * L, xl - .10 * L), (re, xl))]; t = np.linspace(0, 1, 11 * D + 1)[None, :, None]; b = B[0][:, None] * (1 - t) ** 3 + 3 * B[1][:, None] * t * (1 - t) ** 2 + 3 * B[2][:, None] * t * t * (1 - t) + B[3][:, None] * t ** 3

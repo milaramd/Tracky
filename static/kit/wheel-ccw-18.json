@@ -26,12 +26,12 @@
   "wheel"
  ],
  "note": "Rear arches need rolling. On an M3 it runs 9 and 11 inch wide.",
- "triangles": 15674,
+ "triangles": 15658,
  "rear": {
   "width": 9.5,
   "et": 35,
   "tyre": "255/35 R18",
   "file": "wheel-ccw-18-rear",
-  "triangles": 15914
+  "triangles": 15898
  }
 }

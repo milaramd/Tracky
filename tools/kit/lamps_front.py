@@ -30,7 +30,7 @@ def height(part, node, mat, fr, h, poly, sites, step=.005):
     q, T, L = flat(poly, sites, step); u, z, e = q[:, 0], q[:, 1], 5e-4; n = fr.o - ((h(u + e, z) - h(u - e, z)) / (2 * e))[:, None] * fr.e - ((h(u, z + e) - h(u, z - e)) / (2 * e))[:, None] * [0, 0, 1.]; part.both(node, mat, fr.to(u, z, h(u, z)), unit(n), T); return [fr.to(l[:, 0], l[:, 1], h(l[:, 0], l[:, 1])) for l in L]
 def grid(poly, d): a, b, c, e = poly.bounds; return np.stack(np.meshgrid(np.arange(a, c, d), np.arange(b, e, d)), -1).reshape(-1, 2)
 def band(part, node, mat, *rows, closed=True): part.both(node, mat, *gridmesh(np.stack(rows, 1), closed))
-def turned(part, node, mat, c, prof, n=44, fr=F0): part.both(node, mat, *lathe(prof[::-1], fr.to(c[0], c[1], c[2]), fr.o, n=n))
+def turned(part, node, mat, c, prof, n=44, fr=F0): part.both(node, mat, *lathe(prof, fr.to(c[0], c[1], c[2]), fr.o, n=n))
 
 def panel(part, node, mat, fr, H, poly, holes, d=.007, sink=.0025, flare=.017):
     """inner frame: follows the glass, then falls into a tube at every hole (u, z, plane, radius). Returns its height function"""
@@ -42,7 +42,15 @@ def panel(part, node, mat, fr, H, poly, holes, d=.007, sink=.0025, flare=.017):
     t = np.linspace(0, 2 * np.pi, 60, endpoint=False); C = np.stack([np.cos(t), np.sin(t)], 1); gap = lambda q: np.stack([np.hypot(q[:, 0] - a, q[:, 1] - c) - R_ for a, c, _, R_ in holes], 1); rows = np.concatenate([ring_pts(q, .0065) for v in (.003, .0075, .013, .0195) for q in getattr(inn.buffer(-v), 'geoms', [inn.buffer(-v)])]); g = grid(inn, .0095); g = np.concatenate([rows, g[shapely.contains(inn.buffer(-.024), shapely.points(g))]]); sites = [g[gap(g).min(1) > .022]]; area = inn
     for i, (a, c, pl, R_) in enumerate(holes): area = area.difference(Polygon(C * R_ + [a, c])); s = np.concatenate([C * (R_ + v) + [a, c] for v in (.0018, .0042, .0072, .0108, .0148, .019)]); sites.append(s[gap(s).argmin(1) == i])   # rows of points round every tube
     assert len(area.interiors) == len(holes), 'a tube cuts the outline'
-    E = height(part, node, mat, fr, h, area, np.concatenate(sites)); q = ring_pts(poly, .005); top = fr.to(q[:, 0], q[:, 1], H(q[:, 0], q[:, 1]) - .0003); i = ring_pts(inn, .005); i3 = fr.to(i[:, 0], i[:, 1], h(i[:, 0], i[:, 1])); near = cKDTree(i3).query(top)[1]; band(part, node, 'trim', top, i3[near])
+    E = height(part, node, mat, fr, h, area, np.concatenate(sites)); q = ring_pts(poly, .005); top = fr.to(q[:, 0], q[:, 1], H(q[:, 0], q[:, 1]) - .0003); i = ring_pts(inn, .005); i3 = fr.to(i[:, 0], i[:, 1], h(i[:, 0], i[:, 1]))
+    # Several outer samples can meet a single corner. Use the continuous outer tangent
+    # on both edges of the bevel so a collapsed inner edge cannot give a zero normal.
+    bottom = i3[cKDTree(i3).query(top)[1]]
+    tangent = np.roll(top, -1, 0) - np.roll(top, 1, 0)
+    normal = unit(np.cross(tangent, bottom - top))
+    if normal.mean(0) @ fr.o < 0: normal *= -1
+    V, _, F = gridmesh(np.stack([top, bottom], 1), True)
+    part.both(node, 'trim', V, np.repeat(normal, 2, axis=0), F)
     for e in E[1:]: x = fr.of(e)[0]; pl = min(holes, key=lambda k: np.hypot(*(x.mean(0) - k[:2])))[2]; band(part, node, mat, e, fr.to(x[:, 0], x[:, 1], pl - .005))
     return h
 def glass(part, mat, corner, node):
@@ -58,6 +66,8 @@ def halo(part, c, path, sec, mat='halo', closed=True, teeth=0., node='halo'):
     """light guide: section (sideways, forward) along a path; teeth: every other row lies deeper"""
     path = np.asarray(path, float); t = unit(np.roll(path, -1, 0) - np.roll(path, 1, 0)) if closed else unit(np.gradient(path, axis=0)); n = np.stack([t[:, 1], -t[:, 0]], 1); sec = np.asarray(sec, float); q = path[:, None] + n[:, None] * sec[None, :, :1]; f = np.broadcast_to(sec[:, 1], q.shape[:2]).copy(); f[1::2, 1:-1] -= teeth
     G = F0.to(c[0] + q[..., 0], c[1] + q[..., 1], c[2] + f)
+    # The guide section runs from the inside to the outside of a counterclockwise ring.
+    G = G[:, ::-1]
     if teeth: [part.both(LAMP + node, mat, *gridmesh(G[[i - 1, i]])) for i in range(len(G))]
     else: band(part, LAMP + node, mat, *G.transpose(1, 0, 2), closed=closed)
     if not closed:
@@ -99,7 +109,7 @@ def corner(part, mat, cover, amber, r=.0400):
 def lines(part, h):
     """fine rings on the wall between the two lamps"""
     for k in range(4):
-        t = np.radians(np.linspace(-37 + 3 * k, 37 - 3 * k, 19)); r = RT + .0085 + .0052 * k; G = [(lambda u, z: F0.to(u, z, h(u, z) + .0009))(HI[0] + (r + w) * np.cos(t), HI[1] + (r + w) * np.sin(t)) for w in (-.0006, .0006)]; band(part, LAMP + 'housing', 'chrome', *G, closed=False)
+        t = np.radians(np.linspace(-37 + 3 * k, 37 - 3 * k, 19)); r = RT + .0085 + .0052 * k; G = [(lambda u, z: F0.to(u, z, h(u, z) + .0009))(HI[0] + (r + w) * np.cos(t), HI[1] + (r + w) * np.sin(t)) for w in (.0006, -.0006)]; band(part, LAMP + 'housing', 'chrome', *G, closed=False)
 def beads(part, h):
     """embossed dots on the wall between the two lamps"""
     for j in range(3):
@@ -117,7 +127,7 @@ def yellow(p, c):
 def blank():
     """carbon plate over the whole opening with a cooling duct behind the low beam"""
     p = Part(); poly = BOTH.buffer(-.0008); c, R_ = np.array([-.6200, .6400]), .0420; at = lambda q, up=0.: FC.to(q[..., 0], q[..., 1], HC(q[..., 0], q[..., 1]) + up); nrm = lambda q: unit(np.cross(at(q + [.002, 0]) - at(q - [.002, 0]), at(q + [0, .002]) - at(q - [0, .002]))); C, n = at(c[None])[0], nrm(c[None])[0]
-    e = height(p, LAMP + 'plate', 'carbon', FC, HC, poly.difference(Polygon(circle(R_, 60) + c)), np.concatenate([grid(poly, .010), circle(R_ + .008, 48) + c])); band(p, LAMP + 'plate', 'carbon', e[0], e[0] - FC.o * .004); seal(p); put = lambda mat, o, prof, k, ax=n: p.both(LAMP + 'duct', mat, *lathe(prof[::-1], o, ax, n=k))
+    e = height(p, LAMP + 'plate', 'carbon', FC, HC, poly.difference(Polygon(circle(R_, 60) + c)), np.concatenate([grid(poly, .010), circle(R_ + .008, 48) + c])); band(p, LAMP + 'plate', 'carbon', e[0], e[0] - FC.o * .004); seal(p); put = lambda mat, o, prof, k, ax=n: p.both(LAMP + 'duct', mat, *lathe(prof, o, ax, n=k))
     put('trim', C, [(.0520, -.0080), (.0520, .0020), (.0510, .0034), (.0440, .0038), (.0420, .0026), (.0410, -.0010), (.0390, -.0600)], 48); put('gap', C, [(.0400, -.0590), (0, -.0590)], 48)
     u = unit(np.cross([0, 0, 1.], n)); v = np.cross(n, u); net = Part(); bars(net, 'x', 'mesh', lambda q: (C - n * .012 + q[:, :1] * u + q[:, 1:] * v, np.tile(n, (len(q), 1))), Polygon(circle(.0405, 40)), pitch=.0100); [p.both(LAMP + 'duct', 'mesh', *m[:3]) for m in net.m[('x', 'mesh')]]
     for t in np.arange(.04, 1, .1):

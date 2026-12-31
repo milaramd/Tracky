@@ -20,7 +20,8 @@ def lid_edge():
 def csl():
     p = Part(); ye, ze, _ = lid_edge(); lid = Rays(['trunk__lid'], ('paint',)); V, F, N = car()[('trunk__lid', 'paint')]; k = np.round(V * 1e4).astype(int); key = np.concatenate([k, np.round(N * 40).astype(int)], 1); _, i, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); V, N, F = V[i], N[i], inv.ravel()[F]
     tw = lambda z: np.interp(z, [.69, .72, .96, 1.06], [.445, .462, .578, .615]); up = lambda q: (q[:, 1] > 1.93) & (q[:, 2] > .955) & (q[:, 2] > 1.01 - .18 * (q[:, 1] - 2.26) - .055)
-    V, N, F = split_edges(V, N, F, lambda q: np.where(up(q), np.where((tw(q[:, 2]) - np.abs(q[:, 0]) < .03) | (q[:, 2] - ze(q[:, 0]) > -.03) & (q[:, 1] - ye(q[:, 0]) > -.03), .009, .024), 9.))
+    # Keep the tight 9 mm spacing on the silhouette and spend fewer faces on the broad lid.
+    V, N, F = split_edges(V, N, F, lambda q: np.where(up(q), np.where((tw(q[:, 2]) - np.abs(q[:, 0]) < .03) | (q[:, 2] - ze(q[:, 0]) > -.03) & (q[:, 1] - ye(q[:, 0]) > -.03), .009, .027), 9.))
     T_ = np.max([np.nan_to_num(lid.hit(V * [1, 1, 0] + [d, e, 1.6], [0, 0, -1])[:, 2]) for d in (-.006, 0, .006) for e in (-.006, 0)], 0); outer = (V[:, 2] > T_ - .024)
     def disp(q):
         x, y, z = q.T; e, h = ye(x), ze(x); t = np.clip((y - (e - .285)) / .279, 0, 1); f = .30 * t ** 2 + .70 * t ** 3.6; face = np.clip((z - (h - .020)) / .013, 0, 1); d = np.clip((tw(z) - np.abs(x)) / .014, 0, 1); H = .047 * (1 - .20 * (np.abs(x) / .6) ** 3) * (.80 + .20 * np.sqrt(1 - (1 - d) ** 2)); g = H * np.minimum(f, face); return np.stack([0 * g, .26 * g, g], 1)

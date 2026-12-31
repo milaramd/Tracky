@@ -24,12 +24,12 @@
   "wheel"
  ],
  "note": "The M3 original is too wide for a normal body; these are narrower. Rear arches need rolling.",
- "triangles": 15098,
+ "triangles": 15094,
  "rear": {
   "width": 9.5,
   "et": 35,
   "tyre": "255/35 R18",
   "file": "wheel-style-359-18-rear",
-  "triangles": 15098
+  "triangles": 15094
  }
 }

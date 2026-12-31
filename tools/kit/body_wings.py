@@ -79,8 +79,12 @@ def windows(outline, wall, r, bars=(), bw=.010):
 def bolt(p, c, axis, r=.0062, node=N_): p.both(node, 'steelbolt', *lathe([(r, -.002), (r, .0025), (r * .93, .0040), (r * .72, .0050), (0, .0053)], c, axis, (.3, 1, .2), n=12))
 def pad(p, b, mat, x, y0, y1, w, h, bolts=()):
     """foot plate that follows the lid, with bolts at (dx, y)"""
-    q = rounded([(x - w, y0), (x + w, y0), (x + w, y1), (x - w, y1)], .010, .02, 5); z = b.z(q); g = np.linalg.lstsq(np.c_[q, np.ones(len(q))], z, rcond=None)[0]; n = unit(np.array([-g[0], -g[1], 1.])); inn = np.array(Polygon(q).buffer(-.0015).exterior.coords)[:-1]; T = np.c_[inn, b.z(inn) + h]; M = np.c_[q, z + h - .0015]; fillp = Delaunay(inn + np.random.default_rng(3).normal(0, 1e-8, inn.shape)).simplices; p.both(N_, mat, T, np.tile(n, (len(T), 1)), fillp)
-    L = np.array([[*np.array(Point(a).coords[0]), 0] for a in q]); k = [np.argmin(np.linalg.norm(inn - a, axis=1)) for a in q]; V, N, F = gridmesh(np.stack([T[k], M, L * [1, 1, 0] + np.c_[0 * z, 0 * z, z - .002]], 1), True); c = np.array([x, (y0 + y1) / 2, 0]); N *= np.sign((N * (V - c) * [1, 1, 0]).sum()); p.both(N_, mat, V, N, F)
+    q = rounded([(x - w, y0), (x + w, y0), (x + w, y1), (x - w, y1)], .010, .02, 5); z = b.z(q); g = np.linalg.lstsq(np.c_[q, np.ones(len(q))], z, rcond=None)[0]; n = unit(np.array([-g[0], -g[1], 1.]))
+    # Offset each perimeter vertex inwards, keeping the top and the bevel one-to-one.
+    edges = unit(np.roll(q, -1, 0) - q)
+    bisector = unit(edges + np.roll(edges, 1, 0))
+    inn = q + .0015 * np.c_[-bisector[:, 1], bisector[:, 0]] / (bisector * edges).sum(1)[:, None]; T = np.c_[inn, b.z(inn) + h]; M = np.c_[q, z + h - .0015]; fillp = Delaunay(inn + np.random.default_rng(3).normal(0, 1e-8, inn.shape)).simplices; p.both(N_, mat, T, np.tile(n, (len(T), 1)), fillp)
+    V, N, F = gridmesh(np.stack([T, M, np.c_[q, z - .002]], 1), True); c = np.array([x, (y0 + y1) / 2, 0]); N *= np.sign((N * (V - c) * [1, 1, 0]).sum()); p.both(N_, mat, V, N, F)
     for dx, y in bolts: bolt(p, (x + dx, y, b.z([(x + dx, y)])[0] + h), n)
 def gtc():
     p = Part(); b = Boot(); w = Wing(p, 'carbon', .790, .270, 2.110, 1.372, 7., .105, .055); X = .405; A = lambda y: np.c_[y, b.z(np.c_[np.full(len(y), X), y]) - .006]

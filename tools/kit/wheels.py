@@ -11,7 +11,7 @@ def one(M, z, wins, pts, t=30, xs=13, capx=None, a0=UP, sig=2.5, relief=None, ca
     """a wheel in one piece: front profile through pts, windows, bolts, cap, rim bed"""
     r_out = r_out or z.rw + 4; fr = Prof(pts, sig); f = Relief(fr, relief) if relief else fr; bk = back_of(z, fr, t); xs = z.et + xs
     face(M, 'wheel__rim', 'rim', wins, f, bk, capr, r_out, pockets=(seats(xs, a0=a0) if seat else []) + list(pockets), **kw)
-    lathe(M, 'wheel__rim', 'rim', [(capr, float(fr(capr))), (capr, float(fr(capr)) - 12)][::-1], 48); lathe(M, 'wheel__rim', 'rim', [(BORE, z.et + 12), (BORE, z.et)], 48)
+    lathe(M, 'wheel__rim', 'rim', [(capr, float(fr(capr))), (capr, float(fr(capr)) - 12)][::-1], 48); lathe(M, 'wheel__rim', 'rim', [(BORE, z.et), (BORE, z.et + 12)], 48)
     ring_n(M, z, fr, r_out, float(bk(np.array([z.rw]))[0]), dish, lipmat); bolts(M, xs, a0); cap(M, float(fr(capr)) + 2 if capx is None else capx, capr - .4, capk, capring, capmid)
     a = UP + math.pi / 5 if valve_at is None else valve_at; valve(M, z.rw - 6, float(bk(np.array([z.rw]))[0]) - 9, a)
     return fr
@@ -94,7 +94,7 @@ def pieces(M, z, wins, pts, rd, xd, dish_bolts, t=24, lipx=None, edge=3, crown=2
     fr = Prof(pts); f = Relief(fr, relief) if relief else fr; bk = back_of(z, fr, t); xs = z.et + 13; pk = kw.pop('pockets', []); capx = kw.pop('capx', None)
     face(M, 'wheel__rim', 'rim', wins, f, bk, capr, rd, pockets=seats(xs, a0=a0) + pk, edge=edge, crown=crown, cw=cw, **kw)
     x0 = float(fr(rd)); lathe(M, 'wheel__rim', 'rim', fillet([(rd, x0), (rd + 1.6, x0 - 1.6), (rd + 1.6, x0 - 9)]), 96)
-    lathe(M, 'wheel__rim', 'rim', [(capr, float(fr(capr)) - 12), (capr, float(fr(capr)))], 48); lathe(M, 'wheel__rim', 'rim', [(BORE, z.et + 12), (BORE, z.et)], 48)
+    lathe(M, 'wheel__rim', 'rim', [(capr, float(fr(capr)) - 12), (capr, float(fr(capr)))], 48); lathe(M, 'wheel__rim', 'rim', [(BORE, z.et), (BORE, z.et + 12)], 48)
     st = x0 - 4; S, F, W, X = z.S, z.F, z.W, z.X
     barrel(M, z, (rd - 3, st), float(bk(np.array([rd - 14]))[0]), r_from=rd - 13, lip='lip', dish=[(S - 8, st, 5), (S - 4.5, X - 13, 7), (F - 10, X - 8.5, 5)]); rimbolts(M, rd - 5.2, x0 - .4, nb); bolts(M, xs, a0)
     cap(M, float(fr(capr)) + 2 if capx is None else capx, capr - .4, capk); valve(M, (rd - 14) * 0 + z.S - 13, st - 11, UP + TAU / nb * 6, .15)
@@ -149,9 +149,9 @@ def steel(M, z):
     pts = [(0, e + 14), (33, e + 14), (41, e + 8), (48, e + 4.5), (73, e + 4.5), (82, e + 9), (R(z, .30), e + 27), (R(z, .46), e + 31), (R(z, .60), e + 25), (R(z, .92), e + 17), (z.rw - 3, e + 8), (z.rw + 4, e + 4)]
     fr = Prof(pts, 3.2); bk = lambda r: fr(np.asarray(r, float)) - 4.; r_out = z.rw + 1; dimple = lambda p: sum(2.2 * np.exp(-(np.hypot(*(p - PCD * ang(UP + k * TAU / 5)).T) / 9.) ** 4) for k in range(5))
     face(M, 'wheel__rim', 'rim', w, Relief(fr, dimple), bk, 34.2, r_out, edge=3., crown=0, cw=6, arcs=(0, 40, 90), draft=.4, tol=.12, grid=9.5, n_out=80)
-    S, F, W, X = z.S, z.F, z.W, z.X; xo = e + 6
-    lathe(M, 'wheel__rim', 'rim', fillet([(S - 19.5, e - 30), (S - 19.5, W - 34, 6), (S - 4, W - 23, 7), (S - 3.2, W - 6, 6), (F - 7, W + 1.5, 5), (F - 3, X - 3, 3), (F, X - 3.4, 2), (F, W + 1, 3), (S + 4.5, W - .5, 4), (S + .3, W - 5)], 2, .6), 80)
-    lathe(M, 'wheel__rim', 'rim', fillet([(S + .3, W - 5), (S, W - 20, 3), (S - 16, W - 31, 6), (S - 16, W - 66, 6), (S - 1, W - 82, 5), (S, 5 - W, 4), (F - 2, -W - 2, 4), (F, -X + 2, 2), (F - 3, -X + 2, 2), (S - 3.2, 6 - W, 5), (S - 4.4, W - 82, 5), (S - 19.5, W - 67, 6), (S - 19.5, W - 34)], 2, .9), 48)
+    S, F, W, X = z.S, z.F, z.W, z.X
+    lathe(M, 'wheel__rim', 'rim', fillet([(S - 19.5, W - 43), (S - 19.5, W - 31, 6), (S - 4, W - 19, 7), (S - 3.2, W - 6, 6), (F - 7, W + 1.5, 5), (F - 3, X - 3, 3), (F, X - 3.4, 2), (F, W + 1, 3), (S + 4.5, W - 7, 4), (S + .3, W - 12)], 2, .6), 80)
+    lathe(M, 'wheel__rim', 'rim', fillet([(S + .3, W - 12), (S, W - 20, 3), (S - 16, W - 31, 6), (S - 16, W - 66, 6), (S - 1, W - 82, 5), (S, 5 - W, 4), (F - 2, -W - 2, 4), (F, -X + 2, 2), (F - 3, -X + 2, 2), (S - 3.2, 6 - W, 5), (S - 4.4, W - 82, 5), (S - 19.5, W - 67, 6), (S - 19.5, W - 43)], 2, .9), 80)
     bolts(M, e + 4.6); cap(M, e + 15, 33.8, 'dome', 'rim-dark'); valve(M, z.S - 8, z.W - 21, UP + TAU / 2 / n * 2, .5)
 
 S = {   # size: (width, et, tyre[, rear (width, et, tyre[, inch])])
@@ -183,7 +183,10 @@ def build(S, want=(), lips=(), kinds={}, tight={}):
         for inch, v in sizes.items():
             i = f'wheel-{fam}-{inch}'
             if want and not any(i.startswith('wheel-' + w.replace('wheel-', '')) for w in want): continue
-            m = Mesh(); fn(m, Size(inch, v[0], v[1])); m.save(OUT + i + '.glb'); j = dict(id=i, slot='wheels', family=fam, name=f'{name} {inch}"', inch=inch, width=v[0], et=v[1], tyre=v[2], colours=cols, lip=fam in lips, factory=v in FACTORY, kinds=kinds.get(fam, ['spoke']), bolts='5x120', bore=72.6, replaces=REPL, note=tight.get((fam, inch), note), triangles=m.tris())
-            if len(v) > 3: r = v[3]; q = Mesh(); fn(q, Size(r[3] if len(r) > 3 else inch, r[0], r[1])); q.save(OUT + i + '-rear.glb'); j['rear'] = dict(width=r[0], et=r[1], tyre=r[2], file=i + '-rear', triangles=q.tris())
-            json.dump(j, open(OUT + i + '.json', 'w'), indent=1, ensure_ascii=False); print(i, m.tris(), j.get('rear', {}).get('triangles', ''), flush=True)
+            m = Mesh(); fn(m, Size(inch, v[0], v[1])); triangles = m.save(OUT + i + '.glb')
+            j = dict(id=i, slot='wheels', family=fam, name=f'{name} {inch}"', inch=inch, width=v[0], et=v[1], tyre=v[2], colours=cols, lip=fam in lips, factory=v in FACTORY, kinds=kinds.get(fam, ['spoke']), bolts='5x120', bore=72.6, replaces=REPL, note=tight.get((fam, inch), note), triangles=triangles)
+            if len(v) > 3:
+                r = v[3]; q = Mesh(); fn(q, Size(r[3] if len(r) > 3 else inch, r[0], r[1])); rear_triangles = q.save(OUT + i + '-rear.glb')
+                j['rear'] = dict(width=r[0], et=r[1], tyre=r[2], file=i + '-rear', triangles=rear_triangles)
+            json.dump(j, open(OUT + i + '.json', 'w'), indent=1, ensure_ascii=False); print(i, triangles, j.get('rear', {}).get('triangles', ''), flush=True)
 if __name__ == '__main__': build(S, sys.argv[1:], LIP, KINDS, TIGHT)

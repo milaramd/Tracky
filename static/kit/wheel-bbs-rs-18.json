@@ -27,12 +27,12 @@
   "wheel"
  ],
  "note": "Wide at the rear: the arches need rolling, and camber.",
- "triangles": 15661,
+ "triangles": 15653,
  "rear": {
   "width": 9.5,
   "et": 35,
   "tyre": "255/35 R18",
   "file": "wheel-bbs-rs-18-rear",
-  "triangles": 15661
+  "triangles": 15653
  }
 }

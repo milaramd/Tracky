@@ -110,7 +110,7 @@ export class Build {
     set('amber', m => { m.userData.was ??= m.color.getHex(); m.color.set(b.clearInd ? 0xdfe3e6 : m.userData.was); const opacity = stockOpacity(m); m.opacity = b.clearInd ? .35 : opacity; });
     // the parts that light up in tuned lamps; lamps 'side' lights them without the beam
     for (const [name, lit] of Object.entries({ halo: BULBS[b.bulb]?.[1] ?? BULBS.halogen[1], 'led-white': 0xeef4ff, 'led-red': 0xff0008 })) set(name, m => { m.userData.was ??= m.color.getHex(); m.color.set(b.lamps ? 0 : m.userData.was); m.emissive.set(b.lamps ? lit : 0); m.emissiveIntensity = b.lamps ? name === 'led-red' ? 1 : 1.7 : 0; });   // black while lit: white plastic would wash the colour out
-    this.lamps(b.lamps === true && b.parts.lights !== 'lights-blank', (BULBS[b.bulb] ?? BULBS.halogen)[2]);
+    this.lamps(b.lamps === true, (BULBS[b.bulb] ?? BULBS.halogen)[2]);
   }
   lamps(on, color) {
     if (on && !this.glow) {
@@ -127,15 +127,22 @@ export class Build {
         }
         if (b.isEmpty()) return;
         const p = b.getCenter(new T.Vector3());
-        if (z > 0) { p.z = b.max.z - .09; p.x *= .93; }
+        // The dipped beam is the outer projector. Sit just ahead of the glass so
+        // the divider between the two bowls doesn't slice through the flare.
+        if (z > 0) { p.z = b.max.z - .066; p.x += Math.sign(p.x) * .09 * (b.max.x - b.min.x); }
         // Centre the glow on the red chamber, clear of the fluted backing.
         else { p.z = b.min.z + .01; p.y -= .03; }
         const s = new T.Sprite(new T.SpriteMaterial({ map, color, opacity: z > 0 ? 1 : .43, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
         s.position.copy(p); s.scale.setScalar(size); s.renderOrder = 4; this.glow.add(s);
       };
-      spot(1, 'headlight-l', .75, 0xfff1d6); spot(1, 'headlight-r', .75, 0xfff1d6); spot(-1, 'taillight-l', .36, 0xff2a14); spot(-1, 'taillight-r', .36, 0xff2a14); this.s.scene.add(this.glow);
+      spot(1, 'headlight-l', .34, 0xfff1d6); spot(1, 'headlight-r', .34, 0xfff1d6); spot(-1, 'taillight-l', .36, 0xff2a14); spot(-1, 'taillight-r', .36, 0xff2a14); this.s.scene.add(this.glow);
       this.beam = new T.Mesh(new T.PlaneGeometry(5.6, 9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(beam), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 })); this.beam.rotation.set(-Math.PI / 2, 0, Math.PI); this.beam.position.set(0, .006, 6.6); this.beam.raycast = () => {}; this.s.ground.add(this.beam);
     }
-    if (this.glow) { this.glow.visible = this.beam.visible = on; for (const s of this.glow.children) if (s.position.z > 0) s.material.color.set(color); this.beam.material.color.set(color); }
+    if (this.glow) {
+      this.glow.visible = on;
+      this.beam.visible = on && this.now.parts.lights !== 'lights-blank';
+      for (const s of this.glow.children) if (s.position.z > 0) { s.visible = this.beam.visible; s.material.color.set(color); }
+      this.beam.material.color.set(color);
+    }
   }
 }

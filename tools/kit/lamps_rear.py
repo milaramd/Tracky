@@ -27,7 +27,12 @@ class Lamp(Part):
         """area at height h (number or function of the glass coordinates)"""
         for p in polys(g):
             e = [ring(c, min(st, .007)) for c in (p.exterior, *p.interiors)]; x0, y0, x1, y1 = p.bounds; m = np.stack(np.meshgrid(np.arange(x0, x1, st), np.arange(y0, y1, st), indexing='ij'), -1).reshape(-1, 2); q = np.concatenate(e + [m[shapely.contains(p.buffer(-st * .4), shapely.points(m))]])
-            T = Delaunay(q + np.random.default_rng(1).normal(0, 1e-7, q.shape)).simplices; T = T[shapely.contains(p.buffer(1e-5), shapely.points(q[T].mean(1)))]; e = 2e-4; d = [at(q + v, h)[0] for v in ((e, 0), (-e, 0), (0, e), (0, -e))]; s.put(mat, at(q, h)[0], unit(np.cross(d[2] - d[3], d[0] - d[1])), T, node)
+            T = Delaunay(q + np.random.default_rng(1).normal(0, 1e-7, q.shape)).simplices; T = T[shapely.contains(p.buffer(1e-5), shapely.points(q[T].mean(1)))]
+            # Jitter breaks ties for Delaunay. Discard its collinear faces before wrapping
+            # the sheet round the quarter panel, where they would span the curved reflector.
+            a, b, c = q[T].transpose(1, 0, 2)
+            T = T[np.abs(np.linalg.det(np.stack([b - a, c - a], 1))) > 1e-10]
+            e = 2e-4; d = [at(q + v, h)[0] for v in ((e, 0), (-e, 0), (0, e), (0, -e))]; s.put(mat, at(q, h)[0], unit(np.cross(d[2] - d[3], d[0] - d[1])), T, node)
     def rim(s, mat, g, *runs, st=.007, node='inner'):
         """strips along every edge of an area; run = [(distance into the area, height), ...], smooth inside a run"""
         for p in polys(g):
@@ -57,7 +62,7 @@ class Lamp(Part):
                     P, N = at(q, h); u = unit(at(q + [1e-3, 0])[0] - at(q)[0]); v = np.cross(u, N); o = (q - c) / [w / 2, l / 2] * np.array(bulge); I = np.arange(k); s.put(mat, P, unit(N + u * o[:, :1] + v * o[:, 1:]), np.stack([0 * I, 1 + I, 1 + (I + 1) % k], 1))
     def turned(s, mat, c, R, rows, n=28):
         """round part at c: rows = (share of R, height)"""
-        t = np.linspace(0, 2 * np.pi, n, endpoint=False); o = np.stack([np.cos(t), np.sin(t)], 1); s.put(mat, *gridmesh(np.stack([at(np.asarray(c) + o * R * max(r, 1e-3), h)[0] for r, h in rows], 1), True))
+        t = np.linspace(0, 2 * np.pi, n, endpoint=False); o = np.stack([np.cos(t), np.sin(t)], 1); s.put(mat, *gridmesh(np.stack([at(np.asarray(c) + o * R * max(r, 1e-3), h)[0] for r, h in rows], 1), True, flip=True))
     def fresnel(s, mat, c, R, h, n=4, bulb=.26, seg=32, top=None):
         """round optic with fine rings and a bulb cap in the middle"""
         e = np.linspace(.96, bulb, n + 1); s.turned(mat, c, R, [(1, top or h + .003), (.96, h)], seg)

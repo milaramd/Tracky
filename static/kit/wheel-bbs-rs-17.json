@@ -27,12 +27,12 @@
   "wheel"
  ],
  "note": "Three pieces: the lips can be changed for deeper ones.",
- "triangles": 15517,
+ "triangles": 15509,
  "rear": {
   "width": 9.5,
   "et": 38,
   "tyre": "245/40 R17",
   "file": "wheel-bbs-rs-17-rear",
-  "triangles": 15645
+  "triangles": 15637
  }
 }

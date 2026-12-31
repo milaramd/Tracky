@@ -23,12 +23,12 @@
   "wheel"
  ],
  "note": "E90 wheel: sits about 13 mm further out than the factory 18 inch.",
- "triangles": 15670,
+ "triangles": 15666,
  "rear": {
   "width": 8.5,
   "et": 37,
   "tyre": "255/35 R18",
   "file": "wheel-style-313-18-rear",
-  "triangles": 15670
+  "triangles": 15666
  }
 }

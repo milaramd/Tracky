@@ -23,7 +23,7 @@ def step(M, fr, bk, wins, depth, inset):
         M.add('wheel__rim', 'rim', np.concatenate(P), np.r_[up, up, side, side], np.r_[strip(i, i + m), strip(i + m, i + 2 * m), strip(i + 2 * m, i + 3 * m)])
 def plug(M, x, r=33.8, mid='trim', ring='rim', screws=False):
     """flat motorsport cap in the bore"""
-    lathe(M, 'wheel__cap', ring, fillet([(r, x - 14), (r, x, 1.6), (r - 6, x + .4, 1), (r - 7, x - 1.6)], 1, 1.2), 32); q = np.linspace(r - 7, .01, 3); lathe(M, 'wheel__cap', mid, np.c_[q, x - 1.6 + 1.6 * (1 - (q / (r - 7)) ** 2)], 32)
+    cap_lathe(M, ring, fillet([(r, x - 14), (r, x, 1.6), (r - 6, x + .4, 1), (r - 7, x - 1.6)], 1, 1.2), 32); q = np.linspace(r - 7, .01, 3); cap_lathe(M, mid, np.c_[q, x - 1.6 + 1.6 * (1 - (q / (r - 7)) ** 2)], 32)
     if screws: rimbolts(M, r - 3.3, x + .2, 5, 1.9, 'steelbolt')
 def track(M, z, wins, pts, lip, t=28, sig=2., hub=None, low=None, seat=13.6, pockets=(), a0=UP, capx=None, capr=34.2, lipmat='rim', mid='trim', ring='rim', screws=False, valve_at=UP + math.pi, **kw):
     """pts: front profile up to where the lip starts; lip: (r, x) points from there to the flange; hub: (opening, profile) sinks the bolt face into a bowl of its own; low: (inner radius, x, rise) of the ledge"""
@@ -31,7 +31,7 @@ def track(M, z, wins, pts, lip, t=28, sig=2., hub=None, low=None, seat=13.6, poc
     face(M, 'wheel__rim', 'rim', wins + ([hub[0]] if hub else []), fr, bk, capr, ro, pockets=([] if hub else bolt) + list(pockets), **kw); refine(M, n0, fr)
     n1 = len(M.p[('wheel__rim', 'rim')])
     if hub: face(M, 'wheel__rim', 'rim', [], hf, bk, capr, hub[1][-1][0], pockets=bolt, edge=2., crown=0, cw=8, grid=12., tol=.2, arcs=(0, 45, 90), back_side=False); refine(M, n1, hf)
-    x = float(hf(capr)); lathe(M, 'wheel__rim', 'rim', [(capr, x - 12), (capr, x)], 48); lathe(M, 'wheel__rim', 'rim', [(BORE, z.et + 12), (BORE, z.et)], 48)
+    x = float(hf(capr)); lathe(M, 'wheel__rim', 'rim', [(capr, x - 12), (capr, x)], 48); lathe(M, 'wheel__rim', 'rim', [(BORE, z.et), (BORE, z.et + 12)], 48)
     if low: ledge(M, r0, low[1], rw, low[2], xb)
     barrel(M, z, (ro, float(fr(ro))), xb, r_from=r0 + 1.5, lip=lipmat, dish=lip, n=72); bolts(M, xs, a0); plug(M, x + 1 if capx is None else capx, capr - .4, mid, ring, screws); valve(M, r0 - 5, xb - 7, valve_at); return fr
 def openings(r0, r1, spokes, ri, ro, ra=None, rm=150):

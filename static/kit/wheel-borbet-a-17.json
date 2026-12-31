@@ -25,12 +25,12 @@
   "wheel"
  ],
  "note": "One piece with a very deep dish.",
- "triangles": 8200,
+ "triangles": 8320,
  "rear": {
   "width": 9.5,
   "et": 38,
   "tyre": "245/40 R17",
   "file": "wheel-borbet-a-17-rear",
-  "triangles": 8200
+  "triangles": 8320
  }
 }

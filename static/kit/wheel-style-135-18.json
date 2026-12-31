@@ -23,12 +23,12 @@
   "wheel"
  ],
  "note": "Factory size of the E46.",
- "triangles": 15282,
+ "triangles": 15278,
  "rear": {
   "width": 8.5,
   "et": 50,
   "tyre": "255/35 R18",
   "file": "wheel-style-135-18-rear",
-  "triangles": 15282
+  "triangles": 15278
  }
 }

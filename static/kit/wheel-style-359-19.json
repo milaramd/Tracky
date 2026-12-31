@@ -24,12 +24,12 @@
   "wheel"
  ],
  "note": "The M3 original is too wide for a normal body; these are narrower. Very tight all the same.",
- "triangles": 15320,
+ "triangles": 15316,
  "rear": {
   "width": 9.5,
   "et": 40,
   "tyre": "255/30 R19",
   "file": "wheel-style-359-19-rear",
-  "triangles": 15320
+  "triangles": 15316
  }
 }

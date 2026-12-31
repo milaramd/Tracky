@@ -1,7 +1,7 @@
 """Front bumpers: front-m-tech, front-m3, front-facelift. python3 -P tools/kit/body_front.py [id ...]"""
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from body_lib import *
 PL = Plan([(0,-2.1355),(.1,-2.133),(.2,-2.1255),(.3,-2.109),(.4,-2.085),(.5,-2.0495),(.55,-2.027),(.6,-2.0025),(.65,-1.973),(.7,-1.938),(.735,-1.905),(.755,-1.88),(.776,-1.85),(.794,-1.82),(.811,-1.79),(.824,-1.76),(.834,-1.73),(.841,-1.70)], 9)
-_ay = CubicSpline([.10, .204, .28, .34, .371, .407, .4525, .498, .538], [-1.737, -1.7355, -1.7325, -1.7315, -1.7305, -1.726, -1.715, -1.6965, -1.6715])   # rear edge = the car's wheel arch
+_ay = CubicSpline([.10, .204, .28, .34, .371, .407, .4525, .498, .538], [-1.737, -1.7355, -1.7325, -1.7315, -1.7305, -1.726, -1.715, -1.698, -1.6845])   # outer arch edge, before rounding into the wheel well
 def seam(PL=PL, node='bumper-front__cover', zmin=.515, umax=1.035):
     """top edge of the original cover as offset from the plan curve: the body starts exactly here"""
     E = boundary(node); E = E[(E[:, :, 2] > zmin).all(1)]; u = np.linspace(0, umax, 420); c, n = PL(u), PL.n(u); o = np.full((len(u), 2), np.nan)
@@ -10,9 +10,17 @@ def seam(PL=PL, node='bumper-front__cover', zmin=.515, umax=1.035):
         if m.any(): b = np.argmax(np.where(m, d, -9)); o[i] = d[b], q[b, 2]
     k = np.isfinite(o[:, 0]); u, o = u[k], o[k]; g = lambda v: np.stack([np.interp(np.abs(v), u, o[:, 0]), np.interp(np.abs(v), u, o[:, 1])], -1); return g
 SEAM = seam()
-def shell(Lc, rows, rad, cells, U, bump=None):
+def shell_profile(Lc, rad, U):
     """Lc(u, x) -> corners after the seam and the shelf edge, each (offset, z)"""
-    x = np.abs(PL(U)[:, 0]); T = SEAM(U); K = np.stack([np.interp(x, [0, .7, .80, .842], [0, 0, 0, .001]), np.full(len(U), .5135)], 1); Q = np.stack([T, K] + [np.stack(np.broadcast_arrays(np.asarray(a, float), np.asarray(b, float), x)[:2], 1) for a, b in Lc(U, x)], 1); return sweep(PL, U, Q, rad, cells, bump), Q
+    x = np.abs(PL(U)[:, 0])
+    # At the arch the shelf fades into the side panel. Spread the bend over a
+    # wider radius so the return wall cannot fold back through itself.
+    rad = [rad[0] + .052 * ss(.765, .84, x), *rad[1:]]
+    T = SEAM(U); K = np.stack([np.interp(x, [0, .7, .80, .842], [0, 0, 0, .001]), np.full(len(U), .5135)], 1); Q = np.stack([T, K] + [np.stack(np.broadcast_arrays(np.asarray(a, float), np.asarray(b, float), x)[:2], 1) for a, b in Lc(U, x)], 1)
+    return Q, rad
+def shell(Lc, rows, rad, cells, U, bump=None):
+    Q, rad = shell_profile(Lc, rad, U)
+    return sweep(PL, U, Q, rad, cells, bump), Q
 def arch_domain(S):
     """index-space outline: seam, arch edge, bottom, arch edge"""
     out = []
@@ -57,9 +65,9 @@ def plate_and_holder(part, y, z=.415, front=True, depth=.03, node='bumper-front_
 def fog(part, c, axis, r=.040, side='l', recess=.0, bez=.007):
     """round lamp: ring, domed lens, reflector, bulb cap. c = centre of the ring's front plane"""
     a = unit(np.array(axis, float)); c = np.array(c, float); s = np.linspace(0, 1, 7); th = np.linspace(0, np.pi, 7)
-    ring = [(r + bez + .001, -.045)] + [(r + bez / 2 + (bez / 2 + .001) * np.cos(t), .0045 * np.sin(t)) for t in th] + [(r - .0015, -.012)]; ring = ring[::-1]
-    def go(node, mat, prof, n=36): part.both(node, mat, *lathe(prof[::-1], c, a, n=n))
-    go(f'fog-l__bezel', 'trim', ring[::-1], 40); go('fog-l__lens', 'lens', [(r * v, -.004 - .0 + .0075 * (1 - v * v) - .003) for v in np.linspace(1, 0, 6)], 36)
+    ring = [(r + bez + .001, -.045)] + [(r + bez / 2 + (bez / 2 + .001) * np.cos(t), .0045 * np.sin(t)) for t in th] + [(r - .0015, -.012)]
+    def go(node, mat, prof, n=36): part.both(node, mat, *lathe(prof, c, a, n=n))
+    go(f'fog-l__bezel', 'trim', ring, 40); go('fog-l__lens', 'lens', [(r * v, -.004 - .0 + .0075 * (1 - v * v) - .003) for v in np.linspace(1, 0, 6)], 36)
     go('fog-l__inner', 'chrome', [((r - .001) * v, -.010 - .034 * (1 - v ** 2.2)) for v in np.linspace(1, .22, 7)], 36); go('fog-l__inner', 'chrome', [(.0095, -.043), (.0095, -.017), (.0095, -.017), (.0085, -.0145), (.0, -.0135)], 20); go('fog-l__bezel', 'gap', [(r + bez, -.044), (0, -.0445)], 24)
 def dens(*bumps):
     """cell density along u from (position, width, gain), symmetric"""

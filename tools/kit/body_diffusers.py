@@ -115,8 +115,12 @@ def quad():
     p.write('exhaust-quad-black', 'exhaust', 'Four black tips', [], 'Sleeves over the four pipes of the M3 or CSL style bumper', needs=['rear-m3', 'rear-csl']); return p
 def dual():
     p = Part()
-    for s in (1, -1): tip(p, s * .512, .3120, 2.180, 2.335, .0440, [('chrome', 0)], .22, (1.06, 1), .0034, welds=(2.200,), n=48)
-    tube(p, 'steelbolt', rounded([(.400, 2.160), (.400, 2.200), (-.512, 2.200), (-.512, 2.250)], [0, .02, .024, 0], .02, 6, closed=False), .305, .0235); p.write('exhaust-dual', 'exhaust', 'One tip on each side', [TIPS], 'Needs a cross pipe behind the bumper and a bumper with room on both sides', needs=['rear-gt']); return p
+    # One outlet runs straight back from the silencer. Branch off it for the far side.
+    for s, start in ((1, 2.085), (-1, 2.200)):
+        tip(p, s * .512, .3120, start, 2.335, .0440, [('chrome', 0)], .22, (1.06, 1), .0034, welds=(2.212,), n=48)
+    path = rounded([(.512, 2.164), (-.512, 2.164), (-.512, 2.235)], [0, .05, 0], .02, 8, closed=False)
+    tube(p, 'steelbolt', path, .312, .0235)
+    p.write('exhaust-dual', 'exhaust', 'One tip on each side', [TIPS], 'Needs a cross pipe behind the bumper and a bumper with room on both sides', needs=['rear-gt']); return p
 def side():
     p = Part()
     for x, y in ((.4690, 2.348), (.5580, 2.372)): tip(p, x, .3095, 2.075, y, .0415, [('steelbolt', 0), ('chrome', 2.135), ('burnt', y - .070)], .0, wall=.0011, roll=False, dark=.12, welds=(2.135, y - .070), n=40)

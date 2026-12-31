@@ -15,11 +15,28 @@ def prims(f):
         for c in n.get('children', []): walk(c, m, name)
     for r in g['scenes'][g.get('scene', 0)]['nodes']: walk(r, np.eye(4))
     return g, d, out
+def occluders(g, parts):
+    # Clear lenses must let light reach the reflectors, bulbs and light guides.
+    return [(v, t) for _, p, v, _, t in parts if g['materials'][p['material']].get('alphaMode') != 'BLEND']
+
 def bake(gid, info, car):
     global scene
     g, d, P = prims(K + gid + '.glb'); wheel = info['slot'] == 'wheels'
+    for name, _, v, n, _ in P:
+        if not (np.isfinite(v).all() and np.isfinite(n).all() and (np.linalg.norm(n, axis=1) > .99).all()):
+            raise ValueError(f'{gid} / {name} has invalid positions or normals')
     if P and '_AO' in P[0][1]['attributes']: return False
-    rep = info.get('replaces', []); occ = [(v, t) for _, _, v, _, t in P] + ([] if wheel else [(v, t) for n, _, v, _, t in car if n not in rep and n.split('__')[0] not in rep and not OPEN.match(n)])
+    rep = set(info.get('replaces', []))
+    occ = occluders(g, P)
+    # Bake on the same bumper as the preview. The original cover and tips may be gone.
+    host = info.get('needs')
+    if isinstance(host, list): host = next(iter(host), None)
+    if host:
+        bumper, _, mounted = prims(K + host + '.glb')
+        occ += occluders(bumper, mounted)
+        rep.update(json.load(open(K + host + '.json'))['replaces'])
+    if not wheel:
+        occ += [(v, t) for n, _, v, _, t in car if n not in rep and n.split('__')[0] not in rep and not OPEN.match(n)]
     scene = rs.EmbreeScene(); TriangleMesh(scene, np.concatenate([v[t] for v, t in occ]).astype(np.float32))
     for _, p, v, n, t in P:
         key = np.round(np.concatenate([v * 2000, n * 20], 1)).astype(np.int64); u, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); s = np.zeros(len(u)); w = s + 1e-9; size = np.sqrt(np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1)) + 1e-6
@@ -30,7 +47,12 @@ def bake(gid, info, car):
         g['bufferViews'].append({'buffer': 0, 'byteOffset': len(d), 'byteLength': len(x), 'target': 34962}); d += np.round(x * 255).astype(np.uint8).tobytes(); g['accessors'].append({'bufferView': len(g['bufferViews']) - 1, 'componentType': 5121, 'normalized': True, 'count': len(x), 'type': 'SCALAR'}); p['attributes']['_AO'] = len(g['accessors']) - 1
     while len(d) % 4: d.append(0)
     g['buffers'][0]['byteLength'] = len(d); j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
-    open(K + gid + '.glb', 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(d)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(d), 0x004E4942) + bytes(d)); return True
+    # Other workers may be reading this bumper to bake its accessories.
+    path = K + gid + '.glb'
+    with open(path + '.tmp', 'wb') as out:
+        out.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(d)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(d), 0x004E4942) + bytes(d))
+    os.replace(path + '.tmp', path)
+    return True
 def work(gid, info): return bake(gid, info, car)
 if __name__ == '__main__':
     infos = [json.load(open(f)) for f in sorted(glob.glob(K + '*.json')) if os.path.basename(f) not in ('kit.json', 'mods.json')]; infos = [i for i in infos if os.path.exists(K + i['id'] + '.glb')]

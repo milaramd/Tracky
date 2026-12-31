@@ -51,9 +51,11 @@ def m_tech():
     if s[len(s) // 2, 2] > 0: G, N, s = edge(I, q, .004, .030, -1, closed=False)
     BF.put_edge(p, 'bumper-rear__diffuser', 'trim', G, N, closed=False)
     p.write('rear-m-tech', 'rear', 'M-Tech style rear bumper', ['bumper-rear'], 'Black insert with a cut-out for the pipes on the left'); return p
-def pipe(p, x, y0, y1, z, r, node='exhaust-rear__tips', n=36, dark=.045, scale=(1, 1)):
+def pipe(p, x, y0, y1, z, r, node='exhaust-rear__tips', n=36, dark=.045, scale=(1, 1), depth=.08):
     """polished tail pipe with a rolled end, dark inside"""
-    th = np.linspace(0, np.pi, 7); w = .0022; roll = [(r - w + (w + .0004) * np.cos(a), y1 - w + w * np.sin(a) * 1.2) for a in th]; a = [(r, y0), (r, (y0 + y1) / 2)] + roll + [(r - 2 * w, y1 - dark)]; o = np.array([x, 0, z]); p.add(node, 'chrome', *lathe(a, o, (0, 1, 0), n=n, scale=scale)); p.add(node, 'soot', *lathe([(r - 2 * w, y1 - dark), (r - 2 * w - .0006, y0 + .01), (r - 2 * w - .0006, y0 + .01), (0, y0 + .008)], o, (0, 1, 0), n=n, scale=scale))
+    # Close off the dark bore before the silencer can show through the open end.
+    end = max(y0 + .01, y1 - depth)
+    th = np.linspace(0, np.pi, 7); w = .0022; roll = [(r - w + (w + .0004) * np.cos(a), y1 - w + w * np.sin(a) * 1.2) for a in th]; a = [(r, y0), (r, (y0 + y1) / 2)] + roll + [(r - 2 * w, y1 - dark)]; o = np.array([x, 0, z]); p.add(node, 'chrome', *lathe(a, o, (0, 1, 0), n=n, scale=scale)); p.add(node, 'soot', *lathe([(r - 2 * w, y1 - dark), (r - 2 * w - .0006, end), (r - 2 * w - .0006, end), (0, end - .002)], o, (0, 1, 0), n=n, scale=scale))
 def m3():
     global RADII
     p = Part(); U = spaced(-PR.L + .012, PR.L - .012, 150, lambda t: 1 + 1.4 * np.exp(-((np.abs(t) - .76) / .10) ** 2) + .6 * np.exp(-((np.abs(t) - .30) / .16) ** 2))

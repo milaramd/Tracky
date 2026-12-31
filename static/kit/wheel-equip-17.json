@@ -25,12 +25,12 @@
   "wheel"
  ],
  "note": "The real one is made in 14 and 15 inch for four bolts.",
- "triangles": 15461,
+ "triangles": 15445,
  "rear": {
   "width": 9,
   "et": 35,
   "tyre": "245/40 R17",
   "file": "wheel-equip-17-rear",
-  "triangles": 15461
+  "triangles": 15445
  }
 }

@@ -16,7 +16,7 @@ def centre(M, z, wins, pts, rm, t=24, hub=74, r_in=34.2, pockets=(), seat=None, 
     return fr, float(bk(np.array([rm - 1.]))[0])
 def bed(M, z, lip, xb, r_from, xw, mat='lip', n=64):
     """rim bed for deep lips: lip = visible profile up to the flange, xw = where the drop centre starts, so that it stays behind the lip"""
-    S, F, W, X = z.S, z.F, z.W, z.X; xw = min(xw, W - 34); xr = xb + 4; x1 = min(xr - 14, xw); r0 = r_from - 1.5; well = S - 21.5
+    S, F, W, X = z.S, z.F, z.W, z.X; xw = min(xw, W - 34, xb - 10); xr = xb + 4; x1 = xw; r0 = r_from - 1.5; well = S - 21.5
     lathe(M, RIM, mat, fillet(lip + [(F - 4.2, X - 1, 3.5), (F, X - 1.2, 2.6), (F + .1, W + 1, 0), (S + 4.5, W - .5, 0), (S + .3, W - 5)], 1.5, 1.), n)
     lathe(M, RIM, 'rim', [(S + .3, W - 5), (S, xw + 13), (S - 17, xw), (S - 17, xw - 34), (S - 1, xw - 50), (S, 5 - W), (S + 4.5, .5 - W), (F, -W - 1), (F, 1.2 - X), (F - 4, 1 - X)], 36)
     lathe(M, RIM, 'rim', fillet([(F - 4, 1 - X), (S + 3, 4 - X, 5), (S - 6, 14 - X, 8), (S - 8.5, x1 - 50, 10), (well, x1 - 36, 10), (well, x1, 10), (r0, xr, 4), (r0 + 6, xr + 3)], 2, .9), 42)
@@ -25,7 +25,7 @@ def flange(z, rm, xf, wide=15, wall=9, step=12):
     r = rm + wide; e = z.S - step; return [(rm + .5, xf - 8), (rm + .5, xf, 1), (r, xf, 3.5), (r + 2.5, xf + wall, 3.5), (e, xf + wall + 2.5, 6), (e + 2.5, z.X - 12, 7), (z.F - 10, z.X - 7.5, 4)]
 def studs(M, r, x, n, s=1., mat='chrome', a0=UP):
     """assembly bolts: washer and round head"""
-    for k in range(n): lathe(M, RIM, mat, np.array([(5.9, 0), (5.5, 1.4), (3.8, 1.7), (3.5, 4.8), (.01, 5.6)]) * s + [0, x], 6, r * ang(a0 + k * TAU / n), k)
+    for k in range(n): lathe(M, RIM, mat, np.array([(.01, 5.6), (3.5, 4.8), (3.8, 1.7), (5.5, 1.4), (5.9, 0)]) * s + [0, x], 6, r * ang(a0 + k * TAU / n), k)
 def pad(M, poly, base, top, e=3., mat='rim', tol=.25, grid=12., arcs=(0, 30, 60, 90), holes=()):
     """a raised solid: poly = outline, base = profile it stands on, top = profile or relief of its surface, e = radius of the edge, holes = [(centre, radius)]"""
     p, n = resample(poly, tol, 24.); m = len(p); i = np.arange(m); P, N = [np.c_[p, base.at(p) - 1.5]], [np.c_[n, np.zeros(m)]]
@@ -35,12 +35,12 @@ def pad(M, poly, base, top, e=3., mat='rim', tol=.25, grid=12., arcs=(0, 30, 60,
     V, T, _ = cdt(np.r_[np.concatenate(L), s], [np.arange(o[k], o[k + 1]) for k in range(len(L))], lambda c: shapely.contains(g, shapely.points(c))); M.add(RIM, mat, np.c_[V, top.at(V)], unit(np.c_[-top.grad(V), np.ones(len(V))]), T)
 def nut(M, x, r, R, q, h=15., mat='machined', mid='trim'):
     """big hexagonal centre nut on a round collar (r), R = corner radius, q = radius of the plain cap in it"""
-    lathe(M, 'wheel__cap', mat, fillet([(r, x - 5), (r, x + 1.5, 1.2), (R + .5, x + 4, 1.5), (.85 * R, x + 4.4)], 1, .9), 32); a = np.arange(6) * TAU / 6 + UP; k = np.arange(6); t = x + h
+    cap_lathe(M, mat, fillet([(r, x - 5), (r, x + 1.5, 1.2), (R + .5, x + 4, 1.5), (.85 * R, x + 4.4)], 1, .9), 32); a = np.arange(6) * TAU / 6 + UP; k = np.arange(6); t = x + h
     for j in range(6):
         d = ang(a[j] + TAU / 12); A, B = R * ang(a[j]), R * ang(a[j] + TAU / 6); c = .945; s = unit(np.array([*d, .75]))
         M.add('wheel__cap', mat, [[*A, x + 2], [*B, x + 2], [*B, t - 2.2], [*A, t - 2.2]], [[*d, 0]] * 4, [(0, 1, 2), (0, 2, 3)]); M.add('wheel__cap', mat, [[*A, t - 2.2], [*B, t - 2.2], [*(B * c), t], [*(A * c), t]], [s] * 4, [(0, 1, 2), (0, 2, 3)])
     H = .945 * R * np.c_[np.cos(a), np.sin(a)]; m = 36; b = np.arange(m) * TAU / m; I = q * np.c_[np.cos(b), np.sin(b)]; V, T, _ = cdt(np.r_[H, I], [k, np.arange(6, 6 + m)], lambda c: np.hypot(*c.T) > q * .985); M.add('wheel__cap', mat, np.c_[V, np.full(len(V), t)], [[0, 0, 1]] * len(V), T)
-    lathe(M, 'wheel__cap', mat, [(q, t), (q - .5, t - 1.6)], m); w = np.linspace(q - .5, .01, 5); lathe(M, 'wheel__cap', mid, np.c_[w, t - 1.6 + 2.4 * (1 - (w / q) ** 2)], m)
+    cap_lathe(M, mat, [(q, t), (q - .5, t - 1.6)], m); w = np.linspace(q - .5, .01, 5); cap_lathe(M, mid, np.c_[w, t - 1.6 + 2.4 * (1 - (w / q) ** 2)], m)
 def rib(pts, w, n, a0=UP):
     """one rib of a lattice, pts = [(r, phase in steps of the pattern)], smooth, and its mirror image, n times round"""
     r = np.array(pts, float); q = np.linspace(r[0, 0], r[-1, 0], 10) if len(r) > 2 else r[:, 0]; c = (PchipInterpolator(*r.T)(q) if len(r) > 2 else r[:, 1]) * TAU / n
@@ -76,7 +76,7 @@ def bbs_rc(M, z):
     pits = [(disc(4.6, 78 * ang(UP + (k + .5) * TAU / n)), h - 3.5, 1.2) for k in range(n)]
     fr, xb = centre(M, z, cells(92, r1, ribs, 2.2), [(0, h), (88, h), (rf, h + 4), (r1 - 22, x - 5), (r1, x), (rd, x + 1)], rd, t=20, r_in=52, pockets=pits, arcs=(0, 38, 90), edge=3, crown=0, full=True, cw=5, tol=.32, mx=60, grid=14, n_in=40)
     bed(M, z, [(rd, float(fr(rd)) - 3), (rd + 1, float(fr(rd)) + .8, .8), (z.F - 9, z.X - 5, 5)], xb, rd - 6, z.W - 32)
-    L = lambda m, q: lathe(M, 'wheel__cap', m, fillet(q, 1, .8), 40); L('rim', [(52, h - 6), (51.6, h + 4, 2), (44, h + 6, 3), (41, h + 13, 3), (33, h + 15, 2), (31.5, h + 12.5)]); q = np.linspace(31.5, .01, 5); lathe(M, 'wheel__cap', 'rim-dark', np.c_[q, h + 12.5 + 2.4 * (1 - (q / 31.5) ** 2)], 40); valve(M, z.rw - 9, xb - 6, UP)
+    L = lambda m, q: cap_lathe(M, m, fillet(q, 1, .8), 40); L('rim', [(52, h - 6), (51.6, h + 4, 2), (44, h + 6, 3), (41, h + 13, 3), (33, h + 15, 2), (31.5, h + 12.5)]); q = np.linspace(31.5, .01, 5); cap_lathe(M, 'rim-dark', np.c_[q, h + 12.5 + 2.4 * (1 - (q / 31.5) ** 2)], 40); valve(M, z.rw - 9, xb - 6, UP)
 def bbs_chr(M, z):
     """seven Y-spokes in one piece with a steel ring on the edge"""
     n = 7; r1 = z.rw + 3; h = z.et + 32; x = z.X - 7; k = r1 - 84; rf = 84 + .33 * k; w = 1 + .1 * (z.inch - 18)
@@ -96,15 +96,15 @@ def oz_futura(M, z):
     """five broad flat spokes, a big round cover with a black ring, 35 bolts"""
     rm = z.S - 45; r1 = rm - 5; h = z.et + 34; xf = z.et + 32
     sp = fan(5, lambda a: spoke([(60, 0, 74), (88, 0, 66), (r1 + 5, 0, 52 + 4 * z.k)], a)); fr, xb = centre(M, z, soft(windows(88, r1, sp, 11), 118, 11, 17), [(0, h), (84, h), (.5 * (84 + r1), h + 1.5), (r1, xf - 2), (rm, xf - 2)], rm, t=30, r_in=75, edge=4.5, crown=.7, cw=12, tol=.2, n_in=60)
-    L = lambda m, p: lathe(M, 'wheel__cap', m, fillet(p, 1, .8), 48); L('rim', [(74.4, h - 4), (74.2, h + 1.4, 1.2), (70, h + 1.7), (47, h + 2.4), (44, h + 2.5)]); L('trim', [(44, h + 1), (43.6, h + 4, 1), (29, h + 4.4, .8), (28.6, h + 3)]); q = np.linspace(28.6, .01, 4); lathe(M, 'wheel__cap', 'rim', np.c_[q, h + 3.4 + 2.2 * (1 - (q / 28.6) ** 2)], 48)
-    for k in range(5): lathe(M, 'wheel__cap', 'chrome', np.array([(2.7, 0), (2.4, 1.1), (1.1, 1.1), (.9, .4), (.01, .4)]) + [0, h + 4.1], 8, 36.4 * ang(UP + (k + .5) * TAU / 5))
+    L = lambda m, p: cap_lathe(M, m, fillet(p, 1, .8), 48); L('rim', [(74.4, h - 4), (74.2, h + 1.4, 1.2), (70, h + 1.7), (47, h + 2.4), (44, h + 2.5)]); L('trim', [(44, h + 1), (43.6, h + 4, 1), (29, h + 4.4, .8), (28.6, h + 3)]); q = np.linspace(28.6, .01, 4); cap_lathe(M, 'rim', np.c_[q, h + 3.4 + 2.2 * (1 - (q / 28.6) ** 2)], 48)
+    for k in range(5): cap_lathe(M, 'chrome', np.array([(2.7, 0), (2.4, 1.1), (1.1, 1.1), (.9, .4), (.01, .4)]) + [0, h + 4.1], 8, 36.4 * ang(UP + (k + .5) * TAU / 5))
     bed(M, z, flange(z, rm, xf, wall=12, step=11), xb, rm - 2, xf - 7); studs(M, rm + 8, xf, 35); valve(M, z.S - 19.5, xf + 12, UP, .1)
 def hartge(M, z):
     """eleven tapered blades from a big flat cap"""
     n = 11; r1 = z.rw + 1; h = z.et + 34; x = z.X - 11; sp = fan(n, lambda a: spoke([(70, 0, 44), (84, 0, 35), (R(z, .22), 0, 26.5), (R(z, .6), 0, 17.5), (R(z, .92), 0, 12.5), (r1 + 6, 0, 15)], a))
     fr, xb = centre(M, z, windows(83, r1, sp, 4.5), [(0, h), (80, h), (R(z, .3), h + .22 * (x - h)), (R(z, .85), x - 2), (z.rw + 4, x)], z.rw + 4, t=36, r_in=70, edge=2.6, crown=4.2, cw=13, draft=4)
     ring_n(M, z, fr, z.rw + 4, xb, None, 'rim'); valve(M, z.rw - 6, xb - 9, UP + TAU / 22)
-    lathe(M, 'wheel__cap', 'rim', fillet([(73.5, h - 3), (73.2, h + 5, 2.4), (66, h + 6.6, 5), (61, h + 6.8), (18, h + 7.6), (15, h + 7.7), (14.5, h + 9.6, .8), (12.5, h + 9.8, .6), (12, h + 8.8)], 1, .8), 64); lathe(M, 'wheel__cap', 'rim-dark', [(12, h + 8.8), (7, h + 9.7), (.01, h + 10)], 24)
+    cap_lathe(M, 'rim', fillet([(73.5, h - 3), (73.2, h + 5, 2.4), (66, h + 6.6, 5), (61, h + 6.8), (18, h + 7.6), (15, h + 7.7), (14.5, h + 9.6, .8), (12.5, h + 9.8, .6), (12, h + 8.8)], 1, .8), 64); cap_lathe(M, 'rim-dark', [(12, h + 8.8), (7, h + 9.7), (.01, h + 10)], 24)
 def hamann(M, z):
     """five flat bars that end square on the wall of a deep one-piece dish"""
     r1 = z.S - 27; rd = z.S - 12; h = z.et + 31; low = h - 4; xs = z.et + 13; w = 29 + z.k; re = rd + 4; star = rounded(unary_union([disc(80)] + fan(5, lambda a: Polygon(rot([(40, -w - 2), (re, -w), (re, w), (40, w + 2)], a)))), 2, 4); top = Prof([(0, h), (84, h), (re, h + 6)])
@@ -117,7 +117,9 @@ def borbet(M, z):
     rd = z.S - 10; r1 = rd - 4; h = z.et + 32; tip = 28.; q = []
     for k in range(5): a = UP + k * TAU / 5; q += [*rot([(r1 + 8, -tip), (r1 + 8, tip)], a), 106 * ang(a + TAU / 10)]
     fr, xb = centre(M, z, [w for w in polys(rounded(disc(r1).difference(Polygon(q)), 3.5))], [(0, h), (100, h), (rd, h - 1)], rd, t=34, r_in=78, edge=3, crown=0, cw=10, tol=.25, mx=30, n_in=60)
-    lathe(M, 'wheel__cap', 'rim', fillet([(77, h - 4), (76.6, h + 1, 1.2), (72, h + 1.2), (44, h + 1.7)], 1, .8), 60); nut(M, h + 1.5, 47, 43, 28, 26, 'rim'); lathe(M, 'wheel__cap', 'steelbolt', [(4.4, h + 1.4), (4.1, h + 2.8), (2, h + 2.8), (1.8, h + 1.8), (.01, h + 1.8)], 10, 61 * ang(-UP))
+    # Recessed seat under the cover closes the 1 mm seam above the back of the hub.
+    lathe(M, RIM, 'rim', [(76.8, h - 4), (78.2, h - 4)], 60)
+    cap_lathe(M, 'rim', fillet([(77, h - 4), (76.6, h + 1, 1.2), (72, h + 1.2), (44, h + 1.7)], 1, .8), 60); nut(M, h + 1.5, 47, 43, 28, 26, 'rim'); cap_lathe(M, 'steelbolt', [(4.4, h + 1.4), (4.1, h + 2.8), (2, h + 2.8), (1.8, h + 1.8), (.01, h + 1.8)], 10, 61 * ang(-UP))
     bed(M, z, [(rd, float(fr(rd))), (z.S - 3, z.X - 16, 10), (z.F - 10, z.X - 7, 5)], xb, rd - 3, h - 8, 'rim'); valve(M, z.S - 17, h, -UP + TAU / 10 * .8, .3)
 
 S = {   # size: (width, et, tyre[, rear (width, et, tyre)])

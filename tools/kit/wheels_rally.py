@@ -24,7 +24,7 @@ def cast(M, z, wins, pts, ramp, t=30, xs=13, a0=UP, mat='rim', foot=lambda r: 0 
     if low:
         r1 = low[-1][0]; x1 = float(fl(r1)); face(M, 'wheel__rim', 'rim', [], fl, back_of(z, fl, 14), cr, r1, pockets=st, edge=1.2, crown=0, tol=.3, grid=13, back_side=not bowl, n_out=72); lathe(M, 'wheel__rim', 'rim', fillet(bowl or [(r1, x1), (r1 + 1.5, x1 - 1.5, 1), (r1 + 1.5, x1 - 14)], 3.9, .3), 72)
     if capk: x = float(fl(cr)); lathe(M, 'wheel__rim', 'rim', [(cr, x - 12), (cr, x)], 48); cap(M, x + 2 if capx is None else capx, cr - .4, capk, 'rim', mid)
-    lathe(M, 'wheel__rim', 'rim', [(BORE, z.et + 12), (BORE, z.et)], 48); barrel(M, z, (ramp[0][0] - 1, ramp[0][1] - 7), ramp[0][1] - 6, n=90, dish=[(r, float(rp(r)), 0) for r in ramp[0][0] + (ramp[-1][0] - ramp[0][0]) * np.linspace(0, 1, 11)] if soft else [p if len(p) > 2 else (*p, 3) for p in ramp]); bolts(M, z.et + xs, a0, mat=bolt); valve(M, z.rw - 8, ramp[0][1] - 11, va)
+    lathe(M, 'wheel__rim', 'rim', [(BORE, z.et), (BORE, z.et + 12)], 48); barrel(M, z, (ramp[0][0] - 1, ramp[0][1] - 7), ramp[0][1] - 6, n=90, dish=[(r, float(rp(r)), 0) for r in ramp[0][0] + (ramp[-1][0] - ramp[0][0]) * np.linspace(0, 1, 11)] if soft else [p if len(p) > 2 else (*p, 3) for p in ramp]); bolts(M, z.et + xs, a0, mat=bolt); valve(M, z.rw - 8, ramp[0][1] - 11, va)
 def flat(z, r):
     """ramp of a wheel with a flat flange that starts at the radius r"""
     return [(z.rw - 4, z.X - 34), (z.rw + 1, z.X - 26), (r + 2, z.X - 10), (z.F - 6, z.X - 5), (z.F - 5, z.X - .9, 0)]

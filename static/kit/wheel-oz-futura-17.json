@@ -26,12 +26,12 @@
   "wheel"
  ],
  "note": "Three pieces with 35 bolts; the cover hides the wheel bolts.",
- "triangles": 12008,
+ "triangles": 12000,
  "rear": {
   "width": 9.5,
   "et": 38,
   "tyre": "245/40 R17",
   "file": "wheel-oz-futura-17-rear",
-  "triangles": 12136
+  "triangles": 12128
  }
 }

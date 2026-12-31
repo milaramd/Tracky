@@ -24,7 +24,7 @@ def leaning(u0, z0, slope):
     return lambda u, z: np.sign(u) * slope * (z - z0) * (1 - ss(.345, .495, z)) * np.exp(-((np.abs(u) - u0) / .12) ** 2)
 def cover(p, Lc, rad, cells, U, bump, holes, low, lean=lambda u, z: 0 * z):
     """shell with holes [(loop, hole options)]; low = rows at the bottom that no hole may use. Returns the surface and place(points, depth) for grilles"""
-    _, Q = shell(Lc, None, rad, cells, U); q = fillets(Q, rad, cells); z = q[..., 1]; u = U[:, None] + lean(U[:, None], z); c, n = PL(u), PL.n(u); P = c + n * q[..., :1]; P = P + n * bump(P[..., 0], z, u)[..., None]; S = Surface(np.concatenate([P, z[..., None]], -1)); S.sg = np.sign(-S.nrm(np.array([[S.nu / 2, S.nv / 2]]))[0, 1])
+    Q, rad = BF.shell_profile(Lc, rad, U); q = fillets(Q, rad, cells); z = q[..., 1]; u = U[:, None] + lean(U[:, None], z); c, n = PL(u), PL.n(u); P = c + n * q[..., :1]; P = P + n * bump(P[..., 0], z, u)[..., None]; S = Surface(np.concatenate([P, z[..., None]], -1)); S.sg = np.sign(-S.nrm(np.array([[S.nu / 2, S.nv / 2]]))[0, 1])
     dom, r, l = arch_domain(S); rows = (6, S.nv - low); V, N, F, B = trimmed(S, dom, [opening(S, h, rows, 0) for h, _ in holes]); p.add(C, 'paint', *comb(V, N, F)); arch_return(p, C, S, r, l)
     for b, (_, o) in zip(B[1:], holes): hole(p, S, b, **{'cap': 'flat', **o})
     def place(q, off): i = opening(S, q, rows, 0); return S.at(i) + np.array([0, off, 0]), S.nrm(i)

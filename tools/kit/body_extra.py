@@ -43,7 +43,9 @@ def hood():
 def mirrors():
     p = Part(); C, W, Ht = np.array([.888, -.404, .990]), .108, .059; nv = 72; t = np.linspace(-np.pi, np.pi, nv, endpoint=False); pw = lambda w, e: np.sign(w) * np.abs(w) ** (2 / e); ca, cz = pw(np.cos(t), 3.4), pw(np.sin(t), 3.0)
     def ring(ins, f, k=1.):
-        a = ca * (W - ins) / W * k; z = cz * (Ht - ins) * k; z = z * (1 - .15 * a - .06 * a * a) + .004 * a; D_ = .108 - .034 * a - .012 * a * a; fw = np.where(f > 0, f * D_, f); return np.stack([C[0] + a * W, C[1] + .020 * a - fw - .10 * z * (f > 0), C[2] + z - .10 * np.maximum(fw, 0) * (cz > -2)], -1)
+        a = ca * (W - ins) / W * k; z = cz * (Ht - ins) * k; z = z * (1 - .15 * a - .06 * a * a) + .004 * a; D_ = .108 - .034 * a - .012 * a * a; fw = np.where(f > 0, f * D_, f)
+        # Fade the shell tilt into the rim so the lower edge doesn't fold over the lip.
+        return np.stack([C[0] + a * W, C[1] + .020 * a - fw - .10 * z * ss(0, .45, f), C[2] + z - .10 * np.maximum(fw, 0)], -1)
     ps = np.linspace(np.pi / 2, 0, 20); fr = [ring(0, max(np.sin(q) ** (2 / 2.7), 1e-9), np.cos(q) ** (2 / 2.7) if q < 1.57 else 0.) for q in ps]; lip = [ring(.004 * (1 - np.cos(q)), -.004 * np.sin(q)) for q in np.linspace(0, np.pi, 6)[1:]]; R_ = np.array(fr + lip); V, N, F = gridmesh(R_.transpose(1, 0, 2), True); n3 = N.reshape(nv, -1, 3); sg = np.sign((n3 * (R_.transpose(1, 0, 2) - (C + [0, -.04, 0]))).sum()); N = N * sg; N[0::R_.shape[0]] = unit(np.array([0, -1., -.06])); p.both('mirror-l__housing', 'paint', V, N, F)
     fwd = lambda r, d: r - [0, d, 0]; well = np.array([ring(.008, 0), fwd(ring(.0095, 0), .006), fwd(ring(.0125, 0), .010)]); V, N, F = gridmesh(well.transpose(1, 0, 2), True); N *= np.sign((N * (C - V)).sum()); p.both('mirror-l__housing', 'trim', V, N, F); g = np.array([fwd(ring(.0115, 0, k), .0085 - .0012 * (1 - k * k)) for k in (1, .8, .5, 0.)]); V, N, F = gridmesh(g.transpose(1, 0, 2), True); p.both('mirror-l__glass', 'mirror', V, np.tile(unit(np.array([-.06, 1, 0.])), (len(V), 1)), F)
     arm = [];
