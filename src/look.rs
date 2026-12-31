@@ -48,6 +48,9 @@ pub struct Look {
     /// The same for the buttons.
     #[serde(skip_serializing_if = "Option::is_none")]
     blur_buttons: Option<u8>,
+    /// Colour of what is selected, `#rrggbb`. Missing: blue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    accent: Option<String>,
     /// Light or dark for the glass themes.
     mode: Mode,
     /// Damage marks on the model.
@@ -70,6 +73,13 @@ impl Validate for Look {
         }
         if self.blur.max(self.blur_buttons) > Some(40) {
             return Err("blur and blur_buttons must be 0 to 40".into());
+        }
+        let hex = |c: &str| {
+            c.strip_prefix('#')
+                .is_some_and(|c| c.len() == 6 && c.bytes().all(|b| b.is_ascii_hexdigit()))
+        };
+        if self.accent.as_deref().is_some_and(|c| !hex(c)) {
+            return Err("accent must be a colour like #0a84ff".into());
         }
         Ok(())
     }

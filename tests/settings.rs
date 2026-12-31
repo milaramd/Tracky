@@ -13,7 +13,7 @@ async fn look_and_tuning_survive_a_restart() {
     app.put("/api/settings/look", look.clone()).await.ok();
     // From before there were themes: read back as it was saved.
     assert_eq!(app.state().await["look"], look);
-    let look = json!({"place": "river-blue", "theme": "liquid", "clear": 100, "clear_buttons": 40, "blur": 0, "blur_buttons": 40, "mode": "dark", "marks": false});
+    let look = json!({"place": "river-blue", "theme": "liquid", "clear": 100, "clear_buttons": 40, "blur": 0, "blur_buttons": 40, "accent": "#BF5AF2", "mode": "dark", "marks": false});
     app.put("/api/settings/look", look.clone()).await.ok();
     for (key, value) in [
         ("place", json!("../x")),
@@ -22,6 +22,9 @@ async fn look_and_tuning_survive_a_restart() {
         ("clear_buttons", json!(101)),
         ("blur", json!(41)),
         ("blur_buttons", json!(41)),
+        ("accent", json!("red")),
+        ("accent", json!("#12345")),
+        ("accent", json!("#12345é")),
         ("mode", json!("neon")),
         ("theme", json!("neon")),
     ] {

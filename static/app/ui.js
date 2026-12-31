@@ -73,6 +73,15 @@ export const cents = v => {
   if (last >= 0 && /[.,]/.test(t.slice(0, last))) t = t.slice(0, last).replace(/[.,]/g, '') + t.slice(last);
   t = t.replace(',', '.'); return /^\d+(\.\d*)?$|^\.\d+$/.test(t) ? Math.round(+t * 100) : null;
 };
+// colours: "#rrggbb" -> how bright it is (WCAG), mixed with another one, and how well two can be told apart
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+export const bright = c => rgb(c).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+export const contrast = (a, b) => { const [lo, hi] = [bright(a), bright(b)].sort((x, y) => x - y); return (hi + .05) / (lo + .05); };
+/** the colour itself, or as much darker (to '#000000') or lighter (to '#ffffff') as it takes to be read on `back` */
+export function readable(colour, to, back, goal) {
+  const a = rgb(colour), b = rgb(to);
+  for (let k = 0; ; k += .02) { const c = `#${a.map((v, i) => Math.round(v + (b[i] - v) * Math.min(1, k)).toString(16).padStart(2, '0')).join('')}`; if (k >= 1 || contrast(c, back) >= goal) return c; }
+}
 /** 31126758513 -> 31 12 6 758 513, the way BMW prints it */
 export const fmtRef = r => r && r.length === 11 ? `${r.slice(0, 2)} ${r.slice(2, 4)} ${r.slice(4, 5)} ${r.slice(5, 8)} ${r.slice(8)}` : r;
 export async function copy(text) {
