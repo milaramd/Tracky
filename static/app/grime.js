@@ -19,9 +19,9 @@ export function surface(mat, dirty = mat.userData.dirty) {
   const rust = RUST.find(([re]) => re.test(mat.name))?.[1] ?? 0;
   mat.userData.dirty = !!dirty; mat.userData.surface = true;
   mat.onBeforeCompile = s => {
-    shade(s); if (dirty) dirt(s, rust); else if (mat.name === 'carbon') weave(s);
+    shade(s); if (dirty) dirt(s, rust); else if (mat.name === 'carbon') weave(s); else if (mat.name === 'paint') line(s);
   };
-  mat.customProgramCacheKey = () => dirty ? 'dirty' : mat.name === 'carbon' ? 'carbon' : 'shaded';
+  mat.customProgramCacheKey = () => dirty ? 'dirty' : /^(carbon|paint)$/.test(mat.name) ? mat.name : 'shaded';
   return mat;
 }
 function shade(s) {
@@ -33,6 +33,13 @@ function shade(s) {
       clearcoatSpecularIndirect *= spec; clearcoatSpecularDirect *= key;
     #endif
   }`);
+}
+/** The inside of a painted panel is dark trim: it is what you see through the windows in the corners of the cabin. */
+function line(s) {
+  s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (!gl_FrontFacing) { diffuseColor.rgb = vec3(.012); roughnessFactor = .9; }').replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+#ifdef USE_CLEARCOAT
+  if (!gl_FrontFacing) material.clearcoat = 0.;
+#endif`);
 }
 /** Carbon: 2x2 twill of 5 mm tows laid on the side the surface faces, each tow shiny across its own direction. Melts into one grey from afar. */
 function weave(s) {

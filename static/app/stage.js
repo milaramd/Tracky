@@ -100,7 +100,7 @@ export class Stage extends EventTarget {
     this.floorShadow(); this.apply(); this.ready = true;
   }
   /** Colour under clear lacquer: the lacquer is what mirrors the surroundings. */
-  paint(base) { const m = new T.MeshPhysicalMaterial({ color: base.color, metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.15 }); m.name = 'paint'; return m; }
+  paint(base) { const m = new T.MeshPhysicalMaterial({ color: base.color, metalness: 0, roughness: .5, specularIntensity: .35, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.15, side: base.side }); m.name = 'paint'; return m; }
   floorShadow() {
     this.shade = new T.TextureLoader().load('/models/shadow.webp', () => this.draw());
     this.shadow = new T.Mesh(new T.PlaneGeometry(3.4, 6.8), new T.MeshBasicMaterial({ color: 0, alphaMap: this.shade, transparent: true, opacity: .8, depthWrite: false }));
