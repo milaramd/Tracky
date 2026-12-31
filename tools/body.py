@@ -447,6 +447,9 @@ def upright(ya,yb_,edge,n=15):
         l.append(surf(V,ref_(0)))
     return f,(np.concatenate(l) if l else np.zeros((0,3,8)))
 cov=[upright(frontline,lambda z:gapy(z)-GAPW,'gd'),upright(lambda z:gapy(z)+GAPW,rearline,'dg'),upright(lambda z:div(z)-DW,lambda z:div(z)+DW,'gg',11)]
+# inside of the B-pillar, from the door cards up into the headliner. Part of the window frame: it stays when the roof comes off
+_z=np.linspace(.89,1.35,14); _f,_r=frontline(_z)+.0035,rearline(_z)-.0035; _u=[(0,-.001),(.001,-.014),(.009,-.024),(.028,-.030)]; _in=lambda hs:np.stack([GP(_f+d,_z,np.full(14,h)) for d,h in hs]+[GP((_f+_r)/2,_z,np.full(14,hs[-1][1]))]+[GP(_r-d,_z,np.full(14,h)) for d,h in hs[::-1]],1)
+_v=_in(_u); post=np.concatenate([surf(_v,np.array([-1.,0,0])),surf(np.stack([_v[-1],_in([(d,-.001) for d,_ in _u])[-1]]),np.array([0,0,1.]))])
 # dark channel behind the shut gap
 zz_=np.linspace(.945,1.375,18); GV=np.stack([GP(gapy(zz_)+d,zz_,np.full(18,h)) for d,h in((-.012,-.006),(0,-.006),(.012,-.006))],1); topg=lambda P:topz_v(P[:,1])-P[:,2]
 _q=C+BT*.004; _k=_q[:,2]>1.0; _o=np.argsort(_q[_k,1]); topz_v=lambda y:np.interp(y,_q[_k,1][_o],_q[_k,2][_o]); channel=cut(surf(GV,ref_(0)),topg)[0]
@@ -492,7 +495,7 @@ for sg in(1,-1):
     for t in chrome: put('glass-side__trim-'+s,'chrome',MIR(t,sg))
     for t in(lip_,lipb,*[c[1] for c in cov]): put('glass-side__trim-'+s,'trim',MIR(t,sg))
     for t in(face,*[c[0] for c in cov]): put('glass-side__frame-'+s,'trim-matte',MIR(t,sg))
-    put('glass-side__frame-'+s,'gap',MIR(channel,sg)); put('glass-side__frame-'+s,'trim-matte',MIR(footpl,sg))
+    put('glass-side__frame-'+s,'gap',MIR(channel,sg)); put('glass-side__frame-'+s,'trim-matte',MIR(footpl,sg)); put('glass-side__frame-'+s,'vinyl',MIR(post,sg))
     for n,p in PANE.items(): put(f'glass-side__{n}{s}','glass',MIR(clip(GG,p)[0],sg))
 print('panes',{n:round(p.area,3) for n,p in PANE.items()})
 for p in op:
@@ -631,6 +634,7 @@ for k in np.unique(c):
     if len(p)>1000:
         # The old cockpit was a single connected skin including the headliner.
         _,shell=cut(p,lambda P:-.32-P[:,1])
+        shell=shell[~((np.abs(shell[...,0])>.5)&(shell[...,1]>.5)&(shell[...,1]<.8)).all(1)|(shell[...,2].min(1)>1.318)]      # without the coupé's B-pillar, a hand further back than the sedan's
         sides,centre=cut(shell,lambda P:np.abs(P[:,0])-.63)
         upper=cut(sides,lambda P:P[:,2]-1.02)[0]
         put('roof__headliner','interior',np.concatenate([upper,cut(centre,lambda P:P[:,2]-.95)[0]]))
